@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Статистический анализ с Excel и R/Python</title>
+<meta name="description" content="Интерактивный курс «Статистический анализ с Excel и R/Python». Almaty Management University.">
+<meta name="theme-color" content="#061B40">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">К содержанию</a>
+<header class="top"><div class="wrap">
+<a class="logo" href="index.html" aria-label="На главную"><img src="assets/img/almau.jpg" alt="" onerror="this.remove()"><b>A</b></a>
+<div class="ttl"><span class="eyebrow c">AlmaU · SEF 2134 · магистратура</span><h1>Статистический анализ<br>с <em>Excel</em> и <em>R/Python</em></h1></div>
+<span></span>
+</div></header>
+<main id="main" class="wrap">
+<div class="row">
+<figure class="stage reveal">
+<div class="cap"><span>Интерактивная диаграмма</span><b>гистограмма</b></div>
+<canvas id="hero-canvas" role="img" aria-label="Анимированная гистограмма: наблюдения выбранного распределения образуют столбцы, выборочные среднее и стандартное отклонение приближаются к теоретическим"></canvas>
+<div class="ctl">
+<label>Распределение <select id="d-kind"><option value="normal">Нормальное</option><option value="uniform">Равномерное</option><option value="expo">Экспоненциальное</option></select></label>
+<label>n <input id="d-n" type="range" min="100" max="2000" step="100" value="800"><output id="d-nv">800</output></label>
+<label><input id="d-curve" type="checkbox" checked> теор. кривая</label>
+<button id="d-go" type="button">Заново</button>
+</div>
+<p class="hint">Наведите на столбец: сколько наблюдений и сколько ожидается</p>
+</figure>
+<div class="stage reveal">
+<div class="cap"><span>Приветственное видео</span><b>Статистика · Intro</b></div>
+<div class="video" id="vid" data-id="rv-FhAVGFxM">
+<img src="https://i.ytimg.com/vi/rv-FhAVGFxM/maxresdefault.jpg" alt="">
+<button class="vplay" type="button" aria-label="Смотреть приветственное видео"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l14-8z"/></svg></span></button>
+</div>
+<p class="vlink">Видео не открывается? <a href="https://youtu.be/rv-FhAVGFxM" target="_blank" rel="noopener">Открыть на YouTube</a></p>
+</div>
+</div>
+<nav class="tiles" aria-label="Разделы курса">
+<a class="tile reveal" href="modules.html"><span class="tt">Модули</span><img src="assets/img/cards/modules.jpg" alt="" onerror="this.closest('.tile').classList.add('nopic');this.remove()"></a>
+<a class="tile reveal" href="syllabus.html"><span class="tt">Силлабус</span><img src="assets/img/cards/syllabus.jpg" alt="" onerror="this.closest('.tile').classList.add('nopic');this.remove()"></a>
+<a class="tile reveal" href="sources.html"><span class="tt">Источники</span><img src="assets/img/cards/sources.jpg" alt="" onerror="this.closest('.tile').classList.add('nopic');this.remove()"></a>
+<a class="tile reveal" href="glossary.html"><span class="tt">Глоссарий</span><img src="assets/img/cards/glossary.jpg" alt="" onerror="this.closest('.tile').classList.add('nopic');this.remove()"></a>
+<a class="tile reveal" href="videos.html"><span class="tt">Видеоматериалы</span><img src="assets/img/cards/videos.jpg" alt="" onerror="this.closest('.tile').classList.add('nopic');this.remove()"></a>
+<a class="tile reveal" href="data.html"><span class="tt">Данные</span><img src="assets/img/cards/data.jpg" alt="" onerror="this.closest('.tile').classList.add('nopic');this.remove()"></a>
+<a class="tile reveal" href="assessment.html"><span class="tt">Текущий контроль</span><img src="assets/img/cards/assessment.jpg" alt="" onerror="this.closest('.tile').classList.add('nopic');this.remove()"></a>
+<a class="tile reveal" href="grades.html"><span class="tt">Оценки</span><img src="assets/img/cards/grades.jpg" alt="" onerror="this.closest('.tile').classList.add('nopic');this.remove()"></a>
+<a class="tile reveal" href="blog.html"><span class="tt">Блог</span><img src="assets/img/cards/blog.jpg" alt="" onerror="this.closest('.tile').classList.add('nopic');this.remove()"></a>
+<a class="tile reveal" href="about.html"><span class="tt">О преподавателе</span><img src="assets/img/cards/about.jpg" alt="" onerror="this.closest('.tile').classList.add('nopic');this.remove()"></a>
+</nav>
+</main>
+<footer>
+<div class="wrap">
+<p>Разработано для студентов SE, IS, DS, PM &nbsp;|&nbsp; Курс: Статистический анализ (SEF 2134)</p>
+<p>© Almaty Management University &nbsp;|&nbsp; Школа цифровых технологий и экономики &nbsp;|&nbsp; 2026</p>
+</div>
+</footer>
+<script src="assets/js/hero.js"></script>
+<script src="assets/js/site.js"></script>
+</body>
+</html>
