@@ -60,3 +60,5 @@ dt{color:var(--mute)}dd{margin:0;font-weight:600;text-align:right}
 @media(max-width:600px){.stepper{grid-template-columns:1fr 1fr}.stepper p{grid-column:1/-1;order:-1}.card{padding:12px}}
 @media(max-width:900px){.grid2{grid-template-columns:1fr}.top .wrap{grid-template-columns:1fr}.back{justify-self:start}.gbar{position:static}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.grid2>.col{min-width:0}
+@media(max-width:900px){.grid2>.col{display:contents}.grid2>.col>.card:last-child{order:2;margin-bottom:16px}.grid2>aside{order:1}}

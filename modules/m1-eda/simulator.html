@@ -46,10 +46,11 @@
     <label class="ck"><input type="checkbox" id="d-norm" checked>нормальная кривая</label>
   </div>
   <div class="grid2">
-    <div class="card"><div id="d-hist" class="chart"></div>
+    <div class="col"><div class="card"><div id="d-hist" class="chart"></div>
       <div class="stepper"><button type="button" id="d-prev" class="ghost">← Назад</button><p id="d-step" aria-live="polite"></p><button type="button" id="d-next" class="ghost">Далее →</button></div>
       <button type="button" id="d-restore" class="ghost" style="display:none"></button></div>
-    <aside><div class="card" id="d-stats"></div><div class="card" id="d-pred"></div><div class="card" id="d-concl"></div></aside>
+    <div class="card" id="d-concl"></div></div>
+    <aside><div class="card" id="d-stats"></div><div class="card" id="d-pred"></div></aside>
   </div>
   <div class="card"><h3>Сравнение регионов: боксплоты по районам каждого региона</h3><p class="k">Розовая черта — медиана, коробка — Q1–Q3, кружки — выбросы. Нажмите на строку, чтобы выбрать регион.</p><div id="d-reg" class="chart"></div></div>
 </section>
@@ -99,8 +100,9 @@
     <button type="button" class="ghost" id="rl-reset" style="display:none"></button>
   </div>
   <div class="grid2">
-    <div class="card"><div id="rl-chart" class="chart"></div></div>
-    <aside><div class="card" id="rl-stats"></div><div class="card" id="rl-pred"></div><div class="card" id="rl-concl"></div></aside>
+    <div class="col"><div class="card"><div id="rl-chart" class="chart"></div></div>
+    <div class="card" id="rl-concl"></div></div>
+    <aside><div class="card" id="rl-stats"></div><div class="card" id="rl-pred"></div></aside>
   </div>
   <div class="card" id="rl-matrix-card"><h3>Матрица корреляций регионов</h3><p class="k">Синий — прямая связь, розовый — обратная; насыщенность — теснота. Нажмите на ячейку, чтобы открыть диаграмму рассеяния. Отраслевой показатель берётся из верхней панели.</p><div id="rl-matrix" class="chart narrow"></div></div>
 </section>
