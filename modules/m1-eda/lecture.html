@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M1 · Лекция · Статистический анализ с Excel и R/Python</title>
+<meta name="theme-color" content="#061B40">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="stylesheet" href="../../assets/css/modules.css">
+<link rel="stylesheet" href="../../assets/css/lecture.css">
+</head>
+<body>
+<a class="skip" href="#main">К содержанию</a>
+<header class="top"><div class="wrap"><a class="logo" href="../../index.html" aria-label="На главную"><img src="../../assets/img/almau.jpg" alt="" onerror="this.parentNode.style.opacity=0"></a><div class="ttl"><span class="eyebrow c">AlmaU · SEF 2134 · M1 · Лекция</span><h1 style="font-size:clamp(26px,3.6vw,42px)">Основы статистического анализа и EDA</h1></div><a class="back" href="index.html#lecture">← К модулю M1</a></div></header>
+
+<div class="wrap lec">
+<nav class="toc" aria-label="Содержание лекции">
+<b>Содержание</b>
+<a href="#s0">Цели и план</a>
+<a href="#s1">1. Анализ данных</a>
+<a href="#s2">2. Объекты и признаки</a>
+<a href="#s3">3. Структуры данных</a>
+<a href="#s4">4. Шкалы измерения</a>
+<a href="#s5">5. Совокупность и выборка</a>
+<a href="#s6">6. Описательная статистика</a>
+<a href="#s7">7. Визуализация</a>
+<a href="#s8">8. Этапы EDA</a>
+<a href="#s9">9. Excel, Python, R</a>
+<a href="#s10">10. Самопроверка</a>
+<a href="#s11">Источники</a>
+</nav>
+
+<main id="main" class="body">
+
+<section id="s0" class="lsec">
+<h2>Цели и план лекции</h2>
+<p class="lead">После лекции вы сможете определить тип данных и шкалу измерения, рассчитать и интерпретировать описательные статистики, выбрать подходящий график и выполнить первичный разведочный анализ (EDA) набора данных в Excel и Python.</p>
+<div class="goals">
+<div><b>Знать</b><span>виды аналитики, структуры данных, шкалы измерения, показатели центра, разброса и формы</span></div>
+<div><b>Уметь</b><span>классифицировать признаки, находить выбросы по правилу 1,5·IQR, строить гистограмму и ящик с усами</span></div>
+<div><b>Применять</b><span>функции Excel, «Пакет анализа», pandas и seaborn для первичного анализа данных</span></div>
+</div>
+<p class="meta">Время: около 60 минут · Интерактивные блоки отмечены значком ▶ · Формулы с пояснениями даны для Excel</p>
+</section>
+
+<section id="s1" class="lsec">
+<h2>1. Анализ данных и виды аналитики</h2>
+<p><b>Наука о данных</b> объединяет статистику, информационные технологии, исследование операций и машинное обучение, чтобы извлекать полезную информацию из данных. <b>Анализ данных</b> — это очистка, преобразование и обработка исходных данных для принятия обоснованных решений.</p>
+<p class="hint">▶ Нажмите на карточку, чтобы увидеть вопрос, на который отвечает вид аналитики.</p>
+<div class="flip4" id="analytics">
+<button class="flip" type="button"><span class="n">1</span><b>Описательная</b><em>Что произошло?</em><span class="back-t">Оценка существующих данных и показателей: средние, структура, динамика. Помогает найти неиспользованный потенциал и скрытые проблемы.<br><i>Пример: средний чек за квартал.</i></span></button>
+<button class="flip" type="button"><span class="n">2</span><b>Диагностическая</b><em>Почему это произошло?</em><span class="back-t">Поиск причин и проверка статистической значимости показателей описательной аналитики.<br><i>Пример: связан ли спад продаж с ростом цены.</i></span></button>
+<button class="flip" type="button"><span class="n">3</span><b>Предиктивная</b><em>Что может произойти?</em><span class="back-t">Прогнозирование будущего поведения объектов с помощью моделей классификации (класс) и регрессии (число).<br><i>Пример: прогноз спроса на август.</i></span></button>
+<button class="flip" type="button"><span class="n">4</span><b>Предписательная</b><em>Что нужно сделать?</em><span class="back-t">Определяет действия, которые приведут к нужному результату, и оценивает их последствия.<br><i>Пример: какую цену назначить, чтобы максимизировать прибыль.</i></span></button>
+</div>
+<p>Курс идёт по этой лестнице: модуль M1 — описательная аналитика и EDA, M2 — выводы о совокупности, M3–M4 — объяснение зависимостей, M5–M6 — прогнозирование.</p>
+</section>
+
+<section id="s2" class="lsec">
+<h2>2. Объекты, признаки и значения</h2>
+<ul class="defs">
+<li><b>Данные</b> — исходный материал, из которого формируется информация.</li>
+<li><b>Объект</b> (запись, наблюдение, строка таблицы) описывается набором признаков.</li>
+<li><b>Признак</b> (атрибут, переменная, поле) — свойство, общее для всех объектов, значение которого меняется от объекта к объекту.</li>
+<li><b>Значение</b> признака у конкретного объекта называют <b>вариантом</b>.</li>
+</ul>
+<p class="hint">▶ Нажмите на заголовок столбца: определим его тип и допустимые операции.</p>
+<div class="tbl-wrap"><table class="dt" id="objtbl">
+<thead><tr><th>Объект</th><th data-k="id">Код клиента</th><th data-k="age">Возраст</th><th data-k="mar">Семейное положение</th><th data-k="inc">Доход, тыс. тенге</th><th data-k="cls">Класс</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>1</td><td>18</td><td>Single</td><td>125</td><td>1</td></tr>
+<tr><td>2</td><td>2</td><td>22</td><td>Married</td><td>100</td><td>1</td></tr>
+<tr><td>3</td><td>3</td><td>30</td><td>Single</td><td>70</td><td>1</td></tr>
+<tr><td>4</td><td>4</td><td>32</td><td>Married</td><td>120</td><td>1</td></tr>
+<tr><td>5</td><td>5</td><td>24</td><td>Divorced</td><td>95</td><td>2</td></tr>
+<tr><td>6</td><td>6</td><td>25</td><td>Married</td><td>60</td><td>1</td></tr>
+<tr><td>7</td><td>7</td><td>32</td><td>Divorced</td><td>220</td><td>1</td></tr>
+<tr><td>8</td><td>8</td><td>19</td><td>Single</td><td>85</td><td>2</td></tr>
+<tr><td>9</td><td>9</td><td>22</td><td>Married</td><td>75</td><td>1</td></tr>
+<tr><td>10</td><td>10</td><td>40</td><td>Single</td><td>90</td><td>2</td></tr>
+</tbody></table></div>
+<div class="out" id="objout" aria-live="polite">Выберите столбец таблицы.</div>
+<p>Число — ещё не значит «количественный признак»: код клиента и класс записаны цифрами, но это только метки. Арифметика с ними не имеет смысла.</p>
+</section>
+
+<section id="s3" class="lsec">
+<h2>3. Структуры данных</h2>
+<div class="tabs" role="tablist" id="struct-tabs">
+<button class="tb on" data-t="cs" type="button">Перекрёстные</button><button class="tb" data-t="ts" type="button">Временной ряд</button><button class="tb" data-t="pn" type="button">Панельные</button>
+</div>
+<div class="tp on" id="t-cs"><p><b>Перекрёстные данные (cross-section)</b> — наблюдения за несколькими однотипными объектами в один период или момент времени.</p>
+<div class="tbl-wrap"><table class="dt"><thead><tr><th>Банк</th><th>Работающие активы, млн тенге</th><th>Чистая прибыль, млн тенге</th><th>Кредитный портфель, млн тенге</th></tr></thead><tbody><tr><td>Народный банк</td><td>20 759 308</td><td>81 583</td><td>14 170 300</td></tr><tr><td>Казкоммерцбанк</td><td>7 722 473</td><td>21 055</td><td>3 466 974</td></tr><tr><td>Сбербанк</td><td>1 060 544</td><td>8 643</td><td>717 639</td></tr><tr><td>АТФ</td><td>267 518</td><td>4 465</td><td>160 841</td></tr></tbody></table></div>
+<p class="k">Один момент, много объектов. Типичные методы: сравнение групп, регрессия, кластеризация.</p></div>
+<div class="tp" id="t-ts"><p><b>Временной ряд</b> — наблюдения за одним объектом в несколько периодов времени.</p>
+<div class="tbl-wrap"><table class="dt"><thead><tr><th>Год</th><th>Уровень бедности, %</th><th>ВРП, млрд тенге</th><th>Товарооборот (розничный), млрд тенге</th></tr></thead><tbody><tr><td>2007</td><td>8,5</td><td>2 675,91</td><td>875,4</td></tr><tr><td>2010</td><td>2,6</td><td>3 923,41</td><td>968,2</td></tr><tr><td>2013</td><td>0,6</td><td>7 127,92</td><td>1 407,6</td></tr><tr><td>2017</td><td>1,0</td><td>11 558,30</td><td>2 458,5</td></tr></tbody></table></div>
+<p class="k">Источник данных слайда: Бюро по статистике МНЭ РК (выборка лет). Много моментов, один объект. Методы: тренд, сезонность, прогноз (модуль M5).</p></div>
+<div class="tp" id="t-pn"><p><b>Панельные данные</b> — наблюдения за несколькими объектами в течение нескольких периодов.</p>
+<div class="tbl-wrap"><table class="dt"><thead><tr><th>Город</th><th>Период</th><th>Y, товарооборот, млн тенге</th><th>X1, площадь, тыс. м²</th><th>X2, посетители, тыс. чел.</th></tr></thead><tbody><tr><td>Астана</td><td>1</td><td>22,836</td><td>0,2472</td><td>12,276</td></tr><tr><td>Астана</td><td>2</td><td>30,899</td><td>0,3193</td><td>13,068</td></tr><tr><td>Алматы</td><td>1</td><td>71,511</td><td>0,9682</td><td>12,432</td></tr><tr><td>Алматы</td><td>2</td><td>75,955</td><td>1,2463</td><td>13,632</td></tr></tbody></table></div>
+<p class="k">Много объектов и много периодов. Фрагмент примера «Товарооборот магазина» (Y — годовой товарооборот).</p></div>
+</section>
+
+<section id="s4" class="lsec">
+<h2>4. Шкалы измерения</h2>
+<p><b>Измерение</b> — присвоение чисел характеристикам объектов по правилу; <b>шкала</b> — само это правило. Шкала определяет, какие операции и какие статистики допустимы.</p>
+<div class="tbl-wrap"><table class="dt ops" id="opstbl">
+<thead><tr><th>Шкала</th><th>Пример</th><th>=, ≠</th><th>&gt;, &lt;</th><th>+, −</th><th>×, ÷</th><th>Центр</th></tr></thead>
+<tbody>
+<tr><td><b>Номинальная</b></td><td>профессия, город, семейное положение</td><td class="y">✓</td><td></td><td></td><td></td><td>мода</td></tr>
+<tr><td><b>Дихотомическая</b></td><td>пол, да/нет</td><td class="y">✓</td><td></td><td></td><td></td><td>мода, доля</td></tr>
+<tr><td><b>Порядковая</b></td><td>место в рейтинге, уровень образования</td><td class="y">✓</td><td class="y">✓</td><td></td><td></td><td>мода, медиана</td></tr>
+<tr><td><b>Интервальная</b></td><td>температура в °C, год</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td></td><td>+ среднее</td></tr>
+<tr><td><b>Относительная</b></td><td>вес, цена, доход</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td>+ среднее геометрическое</td></tr>
+</tbody></table></div>
+<p>Интервальная шкала не имеет абсолютного нуля: 24 °C теплее, чем 19 °C, на 5 градусов, но не «в 1,26 раза». В относительной шкале есть естественный ноль, поэтому 4 кг действительно в 1,33 раза тяжелее, чем 3 кг.</p>
+<p>По природе значений числовые признаки делятся на <b>дискретные</b> (значения можно перечислить: число клиентов) и <b>непрерывные</b> (любое значение в интервале: рост, температура).</p>
+
+<div class="game" id="game">
+<div class="gh"><b>▶ Тренажёр: определите шкалу</b><span id="g-score">0 / 9</span></div>
+<div class="gq" id="g-q"></div>
+<div class="gb" id="g-btns"></div>
+<div class="out" id="g-fb" aria-live="polite"></div>
+<button class="btn sm" id="g-next" type="button" hidden>Далее</button>
+</div>
+</section>
+
+<section id="s5" class="lsec">
+<h2>5. Генеральная совокупность и выборка</h2>
+<p><b>Генеральная совокупность</b> — все объекты, которые интересуют исследователя. <b>Выборка</b> — часть совокупности, отобранная для исследования. Числовые характеристики совокупности называют <b>параметрами</b> (μ, σ), характеристики выборки — <b>статистиками</b> (x̄, s). Параметры обычно неизвестны, статистики мы считаем и по ним оцениваем параметры.</p>
+<div class="lab small" id="samp">
+<div class="ctl"><label>Объём выборки n: <b id="sn-v">30</b><input id="sn" type="range" min="5" max="200" value="30"></label><button class="btn sm" id="s-go" type="button">Взять случайную выборку</button><button class="btn sm ghost" id="s-clr" type="button">Очистить</button></div>
+<p class="hint">▶ Учебная совокупность: N = 2000 условных доходов (симуляция, не реальные данные). Каждая выборка даёт немного другое среднее.</p>
+<div class="stat-row"><div><i>μ совокупности</i><b id="s-mu">—</b></div><div><i>σ совокупности</i><b id="s-sg">—</b></div></div>
+<div class="tbl-wrap"><table class="dt" id="s-hist"><thead><tr><th>№</th><th>n</th><th>x̄</th><th>s</th><th>x̄ − μ</th></tr></thead><tbody></tbody></table></div>
+<p class="k">Чем больше n, тем ближе x̄ к μ. Как измерить эту неопределённость, мы разберём в модуле M2.</p>
+</div>
+</section>
+
+<section id="s6" class="lsec">
+<h2>6. Описательная статистика</h2>
+<p>Задача описательной статистики — свести сотни значений к нескольким числам, которые описывают <b>центр</b>, <b>разброс</b> и <b>форму</b> распределения.</p>
+<div class="cards3">
+<div class="card"><h3>Центр</h3><ul class="f">
+<li><b>Среднее</b> x̄ = Σxᵢ / n <code>СРЗНАЧ</code></li>
+<li><b>Медиана</b> — значение посередине упорядоченного ряда <code>МЕДИАНА</code></li>
+<li><b>Мода</b> — самое частое значение <code>МОДА.ОДН</code></li></ul></div>
+<div class="card"><h3>Разброс</h3><ul class="f">
+<li><b>Размах</b> R = max − min</li>
+<li><b>Среднее линейное отклонение</b> d = Σ|xᵢ − x̄| / n <code>СРОТКЛ</code></li>
+<li><b>Дисперсия</b> s² = Σ(xᵢ − x̄)² / (n − 1) <code>ДИСП.В</code></li>
+<li><b>Стандартное отклонение</b> s = √s² <code>СТАНДОТКЛОН.В</code></li>
+<li><b>Коэффициент вариации</b> V = s / x̄ · 100% </li>
+<li><b>IQR</b> = Q3 − Q1 <code>КВАРТИЛЬ.ВКЛ</code></li></ul></div>
+<div class="card"><h3>Форма</h3><ul class="f">
+<li><b>Асимметрия</b>: &gt; 0 — длинный хвост вправо, &lt; 0 — влево <code>СКОС</code></li>
+<li><b>Эксцесс</b>: &gt; 0 — острая вершина и тяжёлые хвосты <code>ЭКСЦЕСС</code></li>
+<li>Если среднее &gt; медианы, распределение обычно скошено вправо</li></ul></div>
+</div>
+<p class="note">Коэффициент вариации: до 10% — слабая вариация, 10–25% — умеренная, свыше 25% — значительная; при V &gt; 33% совокупность считают неоднородной (ориентиры, зависят от предметной области). Для выборки в знаменателе дисперсии стоит n − 1 (Excel: <code>ДИСП.В</code>), для всей совокупности — n (<code>ДИСП.Г</code>).</p>
+
+<div class="lab" id="lab">
+<div class="gh"><b>▶ Лаборатория: перетаскивайте точки</b><span>Как выброс двигает среднее, но не медиану</span></div>
+<canvas id="lab-dot" height="210" aria-label="Точечная диаграмма с ящиком с усами"></canvas>
+<canvas id="lab-hist" height="150" aria-label="Гистограмма"></canvas>
+<div class="ctl">
+<button class="btn sm" id="l-add" type="button">+ Добавить выброс</button>
+<button class="btn sm ghost" id="l-del" type="button">Убрать последнюю точку</button>
+<button class="btn sm ghost" id="l-rst" type="button">Сбросить</button>
+<label class="inl">Свои данные: <input id="l-txt" type="text" placeholder="125 100 70 120 …" inputmode="decimal"></label><button class="btn sm ghost" id="l-apply" type="button">Применить</button>
+</div>
+<div class="stats" id="l-stats"></div>
+<div class="out" id="l-msg" aria-live="polite"></div>
+<p class="k">Данные по умолчанию — доход 10 клиентов из таблицы раздела 2. Розовая линия — среднее, бирюзовая — медиана. Пустой кружок на ящике с усами — выброс по правилу 1,5·IQR: значение за пределами [Q1 − 1,5·IQR; Q3 + 1,5·IQR].</p>
+</div>
+</section>
+
+<section id="s7" class="lsec">
+<h2>7. Визуализация: какой график выбрать</h2>
+<p>График выбирают по типу переменных и по вопросу, на который нужно ответить.</p>
+<div class="chooser" id="chooser">
+<label>Что показываем?
+<select id="ch-sel">
+<option value="q1">Одна качественная переменная</option>
+<option value="n1" selected>Одна количественная переменная</option>
+<option value="n2">Две количественные переменные</option>
+<option value="qn">Количественная по группам</option>
+<option value="q2">Две качественные переменные</option>
+<option value="ts">Изменение во времени</option>
+<option value="nn">Много количественных переменных</option>
+</select></label>
+<div class="out big" id="ch-out" aria-live="polite"></div>
+</div>
+<p class="note">Правила хорошего графика: подписанные оси с единицами измерения, ось столбчатой диаграммы начинается с нуля, не больше 5–6 категорий в секторной диаграмме, один график — одна мысль.</p>
+</section>
+
+<section id="s8" class="lsec">
+<h2>8. Этапы разведочного анализа данных (EDA)</h2>
+<p><b>EDA</b> (Exploratory Data Analysis) — процесс обобщения основных характеристик набора данных, чаще всего с помощью визуализации, до построения формальных моделей. Он помогает оценить качество данных, выбрать признаки, сформулировать гипотезы и подготовить данные к моделированию. Это итеративный процесс: по мере работы над моделью к нему возвращаются.</p>
+<p class="hint">▶ Выберите этап.</p>
+<div class="steps" id="steps">
+<ol class="stl" id="stl"></ol>
+<div class="stp" id="stp" aria-live="polite"></div>
+</div>
+</section>
+
+<section id="s9" class="lsec">
+<h2>9. Как это делается в Excel, Python и R</h2>
+<div class="tabs" role="tablist" id="code-tabs">
+<button class="tb on" data-t="xl" type="button">Excel</button><button class="tb" data-t="py" type="button">Python</button><button class="tb" data-t="rr" type="button">R</button>
+</div>
+<div class="tp on" id="c-xl">
+<ol class="stl2">
+<li>Включите «Пакет анализа»: <i>Файл → Параметры → Надстройки → Надстройки Excel → Перейти → Пакет анализа</i>. Кнопка «Анализ данных» появится на вкладке «Данные».</li>
+<li><i>Данные → Анализ данных → Описательная статистика</i>: входной интервал со столбцом, «Метки в первой строке», «Итоговая статистика». Получите среднее, стандартную ошибку, медиану, моду, стандартное отклонение, дисперсию, эксцесс, асимметрию, интервал, минимум, максимум, сумму и счёт.</li>
+<li><i>Данные → Анализ данных → Гистограмма</i> строит частоты по заданным «карманам» (границам интервалов).</li>
+<li><i>Вставка → Диаграмма → Ящик с усами</i> — для выбросов и сравнения групп; <i>Вставка → Сводная таблица</i> — для распределения по категориям.</li>
+</ol>
+<div class="tbl-wrap"><table class="dt"><thead><tr><th>Показатель</th><th>Функция</th><th>Английское имя</th></tr></thead><tbody>
+<tr><td>Среднее</td><td><code>=СРЗНАЧ(A2:A11)</code></td><td>AVERAGE</td></tr>
+<tr><td>Медиана</td><td><code>=МЕДИАНА(A2:A11)</code></td><td>MEDIAN</td></tr>
+<tr><td>Мода</td><td><code>=МОДА.ОДН(A2:A11)</code></td><td>MODE.SNGL</td></tr>
+<tr><td>Квартили</td><td><code>=КВАРТИЛЬ.ВКЛ(A2:A11;1)</code></td><td>QUARTILE.INC</td></tr>
+<tr><td>Среднее линейное отклонение</td><td><code>=СРОТКЛ(A2:A11)</code></td><td>AVEDEV</td></tr>
+<tr><td>Дисперсия (выборка)</td><td><code>=ДИСП.В(A2:A11)</code></td><td>VAR.S</td></tr>
+<tr><td>Стандартное отклонение</td><td><code>=СТАНДОТКЛОН.В(A2:A11)</code></td><td>STDEV.S</td></tr>
+<tr><td>Коэффициент вариации, %</td><td><code>=СТАНДОТКЛОН.В(A2:A11)/СРЗНАЧ(A2:A11)*100</code></td><td></td></tr>
+<tr><td>Асимметрия, эксцесс</td><td><code>=СКОС(A2:A11)</code>, <code>=ЭКСЦЕСС(A2:A11)</code></td><td>SKEW, KURT</td></tr>
+<tr><td>Частоты по интервалам</td><td><code>=СЧЁТЕСЛИМН(A:A;"&gt;="&amp;D4;A:A;"&lt;="&amp;E4)</code></td><td>COUNTIFS</td></tr>
+</tbody></table></div></div>
+<div class="tp" id="c-py"><pre><code>import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+df = pd.read_excel("ДанныеРабочие.xlsx")   # или pd.read_csv(...)
+df.info()                      # размер, типы столбцов, пропуски
+df.isna().sum()                # число пропусков по столбцам
+df.describe(include="all")     # сводная статистика
+
+x = df["Зарплата"]             # подставьте имя своего столбца
+print(x.mean(), x.median(), x.mode()[0])
+print(x.var(), x.std(), x.std() / x.mean() * 100)   # ddof=1, как в Excel
+q1, q3 = x.quantile([.25, .75]); iqr = q3 - q1
+outliers = x[(x &lt; q1 - 1.5*iqr) | (x &gt; q3 + 1.5*iqr)]
+print(x.skew(), x.kurt(), len(outliers))
+
+sns.histplot(x, bins="sturges", kde=True); plt.show()
+sns.boxplot(x=x); plt.show()
+df["Пол"].value_counts().plot.pie(autopct="%.0f%%"); plt.show()</code></pre>
+<p class="k">pandas по умолчанию считает дисперсию с n − 1, асимметрию и эксцесс по тем же формулам, что Excel (<code>СКОС</code>, <code>ЭКСЦЕСС</code>); квартили <code>quantile</code> совпадают с <code>КВАРТИЛЬ.ВКЛ</code>. Запускать код удобно в Google Colab.</p></div>
+<div class="tp" id="c-rr"><pre><code>df &lt;- readxl::read_excel("ДанныеРабочие.xlsx")
+str(df)                  # типы столбцов
+colSums(is.na(df))       # пропуски
+summary(df)              # минимум, квартили, медиана, среднее
+
+x &lt;- df$Зарплата
+c(mean(x), median(x), var(x), sd(x), sd(x) / mean(x) * 100, IQR(x))
+boxplot.stats(x)$out     # выбросы по правилу 1,5·IQR
+
+hist(x, breaks = "Sturges"); boxplot(x)
+pie(table(df$Пол))</code></pre>
+<p class="k">Функция <code>quantile(x)</code> по умолчанию использует тот же метод, что <code>КВАРТИЛЬ.ВКЛ</code> (тип 7).</p></div>
+</section>
+
+<section id="s10" class="lsec">
+<h2>10. Самопроверка</h2>
+<p class="hint">▶ Ответьте на вопросы: результат виден сразу. Это тренировка, оценка в рейтинг не идёт.</p>
+<div id="quiz"></div>
+<div class="out big" id="q-res" aria-live="polite"></div>
+</section>
+
+<section id="s11" class="lsec">
+<h2>Источники</h2>
+<ol class="src">
+<li>Тютюнникова М.В. Statistical analysis in business and economics = Статистический анализ в бизнесе и экономике: учебное пособие. — Алматы: ИП «Балауса», 2021. — 223 с., гл. 1.</li>
+<li>Брюс П., Брюс Э., Гедек П. Практическая статистика для специалистов Data Science. — 2-е изд. — СПб.: БХВ-Петербург, 2021. — 352 с., с. 34–44.</li>
+<li>Яковлев В.Б. Статистика. Расчёты в Microsoft Excel. — 2-е изд. — М.: Юрайт, 2019. — 353 с.</li>
+<li>Тютюнникова М.В. Презентации «Тема 1. Основы статистического анализа и моделирования данных» и «EDA. Разведочный анализ данных» (AlmaU, 2026).</li>
+<li><a href="https://www.coursera.org/learn/understanding-visualization-data" target="_blank" rel="noopener noreferrer">Understanding and Visualizing Data with Python (Coursera)</a></li>
+<li><a href="https://youtu.be/uJpDzHGUamg" target="_blank" rel="noopener noreferrer">EDA, разведочный и первичный анализ данных: Matplotlib, Seaborn (видео)</a></li>
+<li><a href="https://youtu.be/iWMBvK35gJc" target="_blank" rel="noopener noreferrer">Всё, что вы хотели знать о дисперсии, Анатолий Карпов (видео)</a></li>
+</ol>
+<nav class="pn"><a href="index.html">← К модулю M1</a><a href="../m2-inference/">M2 →</a></nav>
+</section>
+
+</main>
+</div>
+
+<footer><div class="wrap"><p>Разработано для студентов SE, IS, DS, PM &nbsp;|&nbsp; Курс: Статистический анализ (SEF 2134)</p><p>© Almaty Management University &nbsp;|&nbsp; Школа цифровых технологий и экономики &nbsp;|&nbsp; 2026</p></div></footer>
+<script src="../../assets/js/lecture-m1.js"></script>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>
