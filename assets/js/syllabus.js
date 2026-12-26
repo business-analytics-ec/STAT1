@@ -8,7 +8,6 @@
     tabs.forEach(x => { const on = x === t; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; });
     panels.forEach(p => p.classList.toggle('on', p.id === 'p-' + t.dataset.t));
     if (push) history.replaceState(null, '', '#' + t.dataset.t);
-    t.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
   }
   tabs.forEach((t, i) => {
     t.addEventListener('click', () => open(t.dataset.t, true));
@@ -64,5 +63,4 @@
   }
   ins.forEach(i => i && i.addEventListener('input', calc)); calc();
 
-  const pr = $('#print'); if (pr) pr.addEventListener('click', () => window.print());
 })();
