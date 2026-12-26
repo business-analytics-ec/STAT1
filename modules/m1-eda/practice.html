@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M1 · Практическое задание · Статистический анализ с Excel и R/Python</title>
+<meta name="theme-color" content="#061B40">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="stylesheet" href="../../assets/css/modules.css">
+<link rel="stylesheet" href="../../assets/css/simulator.css">
+<link rel="stylesheet" href="../../assets/css/practice.css">
+</head>
+<body>
+<a class="skip" href="#main">К содержанию</a>
+<header class="top"><div class="wrap"><a class="logo" href="../../index.html" aria-label="На главную"><img src="../../assets/img/almau.jpg" alt="" onerror="this.parentNode.style.opacity=0"></a><div class="ttl"><span class="eyebrow c">AlmaU · SEF 2134 · M1 · Практическое задание</span><h1 style="font-size:clamp(26px,3.6vw,42px)">Разведочный анализ данных: ваш регион</h1></div><a class="back" href="index.html#practice">← К модулю M1</a></div></header>
+
+<div class="wrap" id="main">
+<p class="lead">Тренировочное задание с оценкой (100 баллов, до 3 попыток, засчитывается лучшая). У каждого студента свой вариант: область, год и показатель. Работать можно в Python прямо на этой странице или в Excel, а ответы ввести в форму ниже. Все ответы проверяются автоматически на сервере.</p>
+
+<section class="card" id="p-login">
+  <h2>1. Вход и вариант</h2>
+  <div id="login-form" class="ctl">
+    <label>E-mail в домене @almau.edu.kz<input type="email" id="p-email" autocomplete="username" placeholder="name.surname@almau.edu.kz"></label>
+    <label>Код доступа (выдаётся при регистрации)<input type="text" id="p-code" autocomplete="current-password" maxlength="12" style="text-transform:uppercase" placeholder="ABC123"></label>
+    <button type="button" class="btn sm" id="p-go">Получить вариант</button>
+    <a class="k" href="../../register.html">Нет кода? Зарегистрируйтесь</a>
+  </div>
+  <p id="p-msg" class="k" role="status"></p>
+  <div id="variant" hidden></div>
+</section>
+
+<div id="work" hidden>
+<section class="card">
+  <h2>2. Данные вашего варианта</h2>
+  <p>В набор входят районы и города вашей области за ваш год (таблица <code>district_year</code>), показатели регионов за этот год (<code>region_year</code>) и ВДС по видам деятельности вашей области (<code>industry_year</code>). Источник: Бюро национальной статистики РК (stat.gov.kz).</p>
+  <div class="ctl"><button type="button" class="ghost" id="dl-d">Скачать районы (CSV)</button><button type="button" class="ghost" id="dl-r">Скачать регионы (CSV)</button><button type="button" class="ghost" id="dl-i">Скачать ВДС по отраслям (CSV)</button></div>
+  <p class="k">CSV открываются в Excel (кодировка UTF-8). Для Python запустите среду ниже: данные загрузятся автоматически.</p>
+</section>
+
+<section class="card">
+  <h2>3. Python-среда</h2>
+  <p>Python работает в вашем браузере (Pyodide), ничего устанавливать не нужно. Первая загрузка занимает до минуты: скачиваются pandas и matplotlib. Эта часть требует интернет-доступа к <code>cdn.jsdelivr.net</code>.</p>
+  <div class="ctl"><button type="button" class="btn sm" id="py-start">Запустить Python</button><span id="py-status" class="k" role="status">Не запущен</span></div>
+</section>
+
+<section class="card task" id="task1">
+  <h2>Задание 1. Типы данных и шкалы <small>20 баллов</small></h2>
+  <p>Для каждого поля таблицы <code>district_year</code> выберите тип данных и шкалу измерения.</p>
+  <div class="tw"><table class="tb" id="t1tab"><thead><tr><th>Поле</th><th>Что означает</th><th>Тип данных</th><th>Шкала</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="card task" id="task2">
+  <h2>Задание 2. Описательная статистика <small>30 баллов</small></h2>
+  <p>Рассчитайте характеристики показателя варианта <b class="ivar"></b> по районам и городам вашей области (таблица <code>d</code>): число наблюдений n, среднее, медиану, моду, выборочное стандартное отклонение (ddof = 1), коэффициент вариации в %, квартили Q1 и Q3 (метод <code>.quantile()</code>, в Excel <code>КВАРТИЛЬ.ВКЛ</code>) и асимметрию (<code>.skew()</code>, в Excel <code>СКОС</code>).</p>
+  <p class="k"><b>Мода</b> считается по интервальному ряду: число интервалов k = округление вверх от 1 + log₂(n) (формула Стерджеса), ширина h = (max − min) / k, интервалы [a, a+h), последний закрыт; мода — середина интервала с наибольшей частотой (при равенстве — первого). Допуск ответа — ±h.</p>
+  <div class="cell" data-cell="c2"></div>
+</section>
+
+<section class="card task" id="task3">
+  <h2>Задание 3. Выбросы <small>20 баллов</small></h2>
+  <p>Постройте боксплот. Границы выбросов: Q1 − 1,5·IQR и Q3 + 1,5·IQR. Определите число выбросов, название района или города с наибольшим отклонением от медианы среди выбросов и среднее без выбросов. Если выбросов нет, в поле названия напишите «нет».</p>
+  <div class="cell" data-cell="c3"></div>
+</section>
+
+<section class="card task" id="task4">
+  <h2>Задание 4. Структура: ваш регион и Казахстан <small>20 баллов</small></h2>
+  <p>По таблице <code>r</code> (регионы за ваш год, код Казахстана <code>00</code>) найдите долю городского населения региона и Казахстана и возрастную структуру региона: доли 0–14 лет, 15–64 года (население 15–64 / всё население × 100) и 65+. По таблице <code>ind</code> найдите вид деятельности с наибольшим ВДС в вашей области и его долю в сумме ВДС по всем строкам <code>ind</code> (в %).</p>
+  <div class="cell" data-cell="c4"></div>
+</section>
+
+<section class="card task" id="task5">
+  <h2>Задание 5. Вывод для главы администрации <small>10 баллов</small></h2>
+  <p>Напишите 5–7 предложений: что показывают ваши расчёты о районах региона, есть ли выбросы и что они значат, чем структура региона отличается от республики. Назовите регион и приведите не меньше двух чисел. Сервер автоматически проверяет объём, упоминание региона и цифры; содержание оценит преподаватель.</p>
+  <textarea id="t5" rows="7" maxlength="2500" placeholder="Например: В … области …"></textarea>
+  <p class="k"><span id="t5n">0</span> предложений</p>
+</section>
+
+<section class="card" id="answers">
+  <h2>4. Ответы</h2>
+  <p>Введите числа с точностью до сотых (допуск проверки 1%) или нажмите «Подставить из Python», если вы записали результаты в словарь <code>ANS</code>. Для Excel вводите вручную.</p>
+  <div class="agrid" id="agrid"></div>
+  <div class="ctl"><button type="button" class="ghost" id="fill">Подставить из Python (ANS)</button><button type="button" class="btn sm" id="send">Отправить на проверку</button><span id="att" class="k"></span></div>
+  <p id="s-msg" class="k" role="status"></p>
+  <div id="result"></div>
+</section>
+</div>
+<p class="src">Задание тренировочное: баллы попадают в раздел «Оценки» сайта. Официальные оценки выставляются в Platonus/Moodle. Данные открытые, ответы и ключи на сайте не хранятся.</p>
+</div>
+<script src="../../assets/js/config.js"></script>
+<script src="../../assets/js/practice-m1.js"></script>
+</body>
+</html>

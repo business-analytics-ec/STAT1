@@ -8,6 +8,8 @@
 <meta name="theme-color" content="#061B40">
 <script>document.documentElement.classList.add("js")</script>
 <link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/simulator.css">
+<link rel="stylesheet" href="assets/css/grades.css">
 </head>
 <body>
 <a class="skip" href="#main">К содержанию</a>
@@ -15,7 +17,17 @@
 <main id="main" class="wrap page">
 <h1 style="font-size:clamp(28px,4vw,44px)">Оценки</h1>
 <p class="lead">Как формируются баллы и как узнать свой результат</p>
-<div class="stub"><h3>Раздел в разработке</h3><p>Здесь появятся материалы раздела «Оценки».</p></div>
+<div id="g-err" class="warn" hidden></div>
+<div class="ctl"><button type="button" class="ghost" id="g-refresh">Обновить</button><span class="k" id="g-upd" role="status">Загрузка…</span></div>
+<section aria-label="Сводка"><div class="mts" id="g-kpi"></div></section>
+<div class="g2">
+<section class="card"><h2>Состав группы</h2><div id="g-prog"></div><h3>Уровень Excel</h3><div id="g-excel"></div><h3>Уровень Python/R</h3><div id="g-py"></div><h3>Занятость</h3><div id="g-emp"></div></section>
+<section class="card"><h2>Задание M1: разведочный анализ</h2><p class="k">Тренировочное задание с оценкой, 100 баллов. Показаны только обобщённые данные без имён.</p><h3>Распределение итоговых баллов</h3><div id="g-hist"></div><h3>Средний результат по заданиям, % от максимума</h3><div id="g-task"></div></section>
+</div>
+<section class="card"><h2>Мой результат</h2><p class="k">Введите e-mail и код доступа из регистрации.</p>
+<div class="ctl"><label>E-mail<input type="email" id="m-email" placeholder="name.surname@almau.edu.kz"></label><label>Код доступа<input type="text" id="m-code" maxlength="12" style="text-transform:uppercase"></label><button type="button" class="btn sm" id="m-go">Показать</button></div>
+<p id="m-msg" class="k" role="status"></p><div id="m-res"></div></section>
+<p class="src">Официальные оценки выставляются в Platonus/Moodle. Ведомость со списком студентов хранится в закрытой папке преподавателя и на сайт не выгружается.</p>
 </main>
 <footer>
 <div class="wrap">
@@ -23,6 +35,8 @@
 <p>© Almaty Management University &nbsp;|&nbsp; Школа цифровых технологий и экономики &nbsp;|&nbsp; 2026</p>
 </div>
 </footer>
+<script src="assets/js/config.js"></script>
 <script src="assets/js/site.js"></script>
+<script src="assets/js/grades.js"></script>
 </body>
 </html>

@@ -1,0 +1,30 @@
+/* Практическое задание M1 */
+#main{padding-bottom:40px}
+.card h2{font-size:clamp(19px,2.2vw,24px);margin:0 0 10px}
+.card h2 small{font:600 12px var(--mono);color:var(--teal);border:1px solid rgba(0,229,192,.45);border-radius:999px;padding:3px 10px;margin-left:8px;vertical-align:middle}
+.card{margin-bottom:16px}
+input[type=text],input[type=email],input[type=number],textarea{font:inherit;font-size:14px;color:var(--white);background:#0B2A5E;border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+textarea{width:100%;resize:vertical;line-height:1.5}
+input:focus-visible,textarea:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.btn.sm{padding:10px 22px;font-size:15px;gap:8px}
+#variant{margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.cell{margin:10px 0}
+.cell textarea.code{font:13.5px/1.5 var(--mono);background:var(--ink);color:#cfe3ff;min-height:150px;white-space:pre;overflow:auto;tab-size:4}
+.cell .bar{display:flex;gap:10px;align-items:center;margin-top:8px}
+.cell pre.out{margin:8px 0 0;padding:10px 12px;border-radius:10px;background:#030E24;border:1px solid var(--line);font:13px/1.45 var(--mono);color:#cfe3ff;white-space:pre-wrap;max-height:280px;overflow:auto}
+.cell pre.out.err{border-color:var(--pink);color:#ffd2e3}
+.cell img{max-width:100%;border-radius:10px;margin-top:8px;background:#fff}
+.agrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:12px 0}
+.agrid fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0;min-width:0}
+.agrid legend{font:600 12px var(--mono);color:var(--teal);padding:0 6px}
+.agrid label{flex-direction:row;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px;color:var(--white);padding:3px 0}
+.agrid input{width:140px;text-align:right}
+.agrid input.ok,#t1tab select.ok{border-color:var(--teal);background:rgba(0,229,192,.14)}
+.agrid input.bad,#t1tab select.bad{border-color:var(--pink);background:rgba(255,79,145,.14)}
+#t1tab select{max-width:220px;width:100%}
+#t1tab td:nth-child(2){color:var(--mute);font-size:13px;text-align:left}
+#t1tab td:nth-child(1){font-family:var(--mono);color:#9fe6ff;text-align:left}
+#t1tab td:nth-child(n+3){text-align:left}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.msg-ok{color:var(--teal)}.msg-bad{color:#ffb3cf}
+#t1tab th{text-align:left}
