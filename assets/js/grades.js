@@ -14,7 +14,7 @@
     bars($('#g-prog'), s.byProgram); bars($('#g-excel'), s.byExcel); bars($('#g-py'), s.byPython); bars($('#g-emp'), s.byEmployment);
     const mx = Math.max(1, ...s.hist);
     $('#g-hist').innerHTML = s.submitted ? '<div class="hist" role="img" aria-label="Распределение баллов">' + s.hist.map((n, i) => `<div><b>${n || ''}</b><i style="height:${n / mx * 100}%"></i><span>${i * 10}${i === 9 ? '–100' : ''}</span></div>`).join('') + '</div>' : '<p class="empty-note">Пока никто не сдал задание.</p>';
-    const names = { t1: 'Т1 Типы и шкалы', t2: 'Т2 Описательная статистика', t3: 'Т3 Выбросы', t4: 'Т4 Структура', t5: 'Т5 Вывод (авто)' };
+    const names = { t1: 'Т1 Типы и шкалы', t2: 'Т2 Качеств. ряды', t3: 'Т3 Дискретный и интервальный ряды', t4: 'Т4 Описательная статистика', t5: 'Т5 Выбросы', t6: 'Т6 Вывод (авто)' };
     const o = {}; Object.keys(names).forEach(t => { if (s.perTask[t] != null) o[names[t]] = s.perTask[t]; });
     $('#g-task').innerHTML = Object.keys(o).length ? '<div class="bars">' + Object.keys(o).map(n => `<div class="row"><span class="nm">${n}</span><span class="tr"><i style="width:${o[n]}%"></i></span><span class="v">${Math.round(o[n])}</span></div>`).join('') + '</div>' : '<p class="empty-note">Пока нет данных.</p>';
   }
@@ -34,7 +34,7 @@
       if (!j.ok) { m.textContent = j.msg || 'Не удалось.'; return; }
       if (!j.parts) { m.textContent = j.msg || 'Работ пока нет.'; return; }
       m.textContent = 'Здравствуйте, ' + (j.name || '') + '. Вариант № ' + j.variant + ', попыток: ' + j.attempts + ', обновлено: ' + j.updated + '.';
-      const N = { t1: 'Задание 1', t2: 'Задание 2', t3: 'Задание 3', t4: 'Задание 4', t5: 'Задание 5' };
+      const N = { t1: 'Задание 1', t2: 'Задание 2', t3: 'Задание 3', t4: 'Задание 4', t5: 'Задание 5', t6: 'Задание 6' };
       $('#m-res').innerHTML = '<div class="mts">' + Object.keys(N).map(k => `<div class="mt"><span>${N[k]}</span><b>${j.parts[k]} / ${j.max[k]}</b></div>`).join('') + `<div class="mt"><span>Итого (лучшая попытка)</span><b>${j.total} / 100</b></div></div>`;
     } catch (x) { m.textContent = 'Ошибка: ' + x.message; }
   }
