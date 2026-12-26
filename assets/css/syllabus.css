@@ -102,3 +102,5 @@ table.signs{min-width:420px}.approve>*{min-width:0}
   .panel{display:block!important;border:0;background:#fff;box-shadow:none;break-inside:avoid-page}
   .panel *,.panel h2,.panel h3{color:#000!important;background:none!important}.js .reveal{opacity:1}
 }
+.panel .hl,.panel h3.hl{color:var(--pink)!important;font-weight:700}
+.panel li.hl::marker{color:var(--pink)}
