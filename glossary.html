@@ -4,25 +4,79 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Глоссарий · Статистический анализ с Excel и R/Python</title>
-<meta name="description" content="Интерактивный курс «Статистический анализ с Excel и R/Python». Almaty Management University.">
+<meta name="description" content="Интерактивный глоссарий курса «Статистический анализ с Excel и R/Python»: 240 терминов RU/EN, формулы, команды Excel, R и Python, тренажёр и готовые расчёты.">
 <meta name="theme-color" content="#061B40">
 <script>document.documentElement.classList.add("js")</script>
 <link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/glossary.css">
 </head>
 <body>
 <a class="skip" href="#main">К содержанию</a>
 <header class="top"><div class="wrap"><a class="logo" href="index.html" aria-label="На главную"><img src="assets/img/almau.jpg" alt="" onerror="this.parentNode.style.opacity=0"></a><div class="ttl"><span class="eyebrow c">Статистический анализ с Excel и R/Python</span></div><a class="back" href="index.html">← На главную</a></div></header>
-<main id="main" class="wrap page">
-<h1 style="font-size:clamp(28px,4vw,44px)">Глоссарий</h1>
-<p class="lead">Статистические термины с примерами (RU/EN)</p>
-<div class="stub"><h3>Раздел в разработке</h3><p>Здесь появятся материалы раздела «Глоссарий».</p></div>
+<main id="main" class="wrap page gl">
+<section class="gl-hero">
+<div class="gl-hero-l">
+<h1>Глоссарий</h1>
+<p class="lead">Термины курса на русском и английском: определения, формулы, команды для Excel, R и Python, тренажёр и готовые расчёты.</p>
+<div class="gl-stats" id="stats" aria-live="polite"></div>
+</div>
+<aside class="gl-tod" id="tod" aria-label="Термин дня"></aside>
+</section>
+
+<div class="gl-tabs" role="tablist" aria-label="Разделы глоссария">
+<button role="tab" class="on" data-v="terms" id="tab-terms" aria-controls="v-terms" aria-selected="true">Термины</button>
+<button role="tab" data-v="train" id="tab-train" aria-controls="v-train" aria-selected="false">Тренажёр</button>
+<button role="tab" data-v="calc" id="tab-calc" aria-controls="v-calc" aria-selected="false">Готовые расчёты</button>
+<button role="tab" data-v="src" id="tab-src" aria-controls="v-src" aria-selected="false">Источники</button>
+</div>
+
+<section id="v-terms" class="gl-view on" role="tabpanel" aria-labelledby="tab-terms">
+<details class="gl-how"><summary>Как пользоваться глоссарием</summary><div id="howto"></div></details>
+<div class="gl-mods" id="mods" role="group" aria-label="Модули"></div>
+<div class="gl-bar" id="bar">
+<label class="gl-search"><span class="sr">Поиск по глоссарию</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Поиск: термин, определение, функция…" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
+<div class="gl-chips" role="group" aria-label="Фильтр по инструменту">
+<button class="gchip" data-tool="Excel" aria-pressed="false">Excel</button>
+<button class="gchip" data-tool="R" aria-pressed="false">R</button>
+<button class="gchip" data-tool="Python" aria-pressed="false">Python</button>
+</div>
+<select id="f-adv" aria-label="Уровень"><option value="all">Все уровни</option><option value="base">Основные</option><option value="adv">◆ Углублённые</option></select>
+<select id="f-known" aria-label="Прогресс"><option value="all">Все термины</option><option value="new">Не изучено</option><option value="known">★ Изучено</option></select>
+<select id="f-sort" aria-label="Сортировка"><option value="num">По номеру</option><option value="ru">А–Я</option><option value="en">A–Z</option></select>
+<button class="gchip ghost" id="rnd" title="Случайный термин">Случайный</button>
+</div>
+<div class="gl-meta"><span id="meta"></span><span id="active"></span></div>
+<nav class="gl-alpha" id="alpha" aria-label="Алфавит" hidden></nav>
+<div class="gl-grid" id="grid"><p class="gl-load">Загрузка терминов…</p></div>
+</section>
+
+<section id="v-train" class="gl-view" role="tabpanel" aria-labelledby="tab-train" hidden>
+<div id="trainer"></div>
+</section>
+
+<section id="v-calc" class="gl-view" role="tabpanel" aria-labelledby="tab-calc" hidden>
+<div id="calc"></div>
+</section>
+
+<section id="v-src" class="gl-view" role="tabpanel" aria-labelledby="tab-src" hidden>
+<div id="srcs"></div>
+</section>
 </main>
+
+<div class="gl-scrim" id="scrim" hidden></div>
+<aside class="gl-drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-title" hidden>
+<div class="dr-top"><button class="dr-b" id="dr-back" aria-label="Назад по ссылкам" hidden>←</button><span class="dr-nav"><button class="dr-b" id="dr-prev" aria-label="Предыдущий термин">‹</button><button class="dr-b" id="dr-next" aria-label="Следующий термин">›</button></span><button class="dr-b dr-x" id="dr-close" aria-label="Закрыть">✕</button></div>
+<div class="dr-body" id="dr-body"></div>
+</aside>
+<div class="gl-toast" id="toast" role="status" aria-live="polite"></div>
+
 <footer>
 <div class="wrap">
 <p>Разработано для студентов SE, IS, DS, PM &nbsp;|&nbsp; Курс: Статистический анализ (SEF 2134)</p>
 <p>© Almaty Management University &nbsp;|&nbsp; Школа цифровых технологий и экономики &nbsp;|&nbsp; 2026</p>
 </div>
 </footer>
+<script src="assets/js/glossary.js"></script>
 <script src="assets/js/site.js"></script>
 </body>
 </html>
