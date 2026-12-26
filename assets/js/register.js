@@ -5,6 +5,7 @@
   const other = (sel, box) => { const el = f.elements[sel], b = document.getElementById(box); const t = () => { b.hidden = el.value !== 'Другое'; }; el.addEventListener('change', t); t(); };
   other('program', 'program-other'); other('employment', 'employment-other');
   const ta = f.elements.expectations, cnt = document.getElementById('cnt'); ta.addEventListener('input', () => { cnt.textContent = ta.value.length + ' / 600'; });
+  const fail = t => { show(t, false); btn.disabled = false; btn.textContent = 'Зарегистрироваться'; };
   const show = (t, ok) => { msg.className = 'msg ' + (ok ? 'ok' : 'err'); msg.textContent = t; };
   f.addEventListener('submit', async e => {
     e.preventDefault();
@@ -23,10 +24,11 @@
     try {
       const r = await fetch(cfg.REG_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action: 'register', lastName: last, firstName: first, email: email, website: d.website || '', answers: answers }) });
-      const j = JSON.parse(await r.text());
+      const txt = await r.text(); let j;
+      try { j = JSON.parse(txt); } catch (x) { return fail('Сервер вернул не ответ, а страницу Google (скорее всего, у развёртывания не включён доступ «Все» или не обновлена версия). Сообщите преподавателю.'); }
       if (j.ok) { show(j.msg || 'Вы зарегистрированы. Спасибо!', true); f.reset(); cnt.textContent = '0 / 600'; other('program', 'program-other'); other('employment', 'employment-other'); }
       else show(j.msg || 'Не удалось сохранить. Попробуйте позже.', false);
-    } catch (err) { show('Нет связи с сервером. Проверьте интернет и повторите.', false); }
+    } catch (err) { show('Браузер не смог получить ответ от сервера регистрации (' + (err && err.message || 'сеть') + '). Если интернет есть, проверьте доступ «Все» у развёртывания Apps Script.', false); }
     btn.disabled = false; btn.textContent = 'Зарегистрироваться';
   });
 })();
