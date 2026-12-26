@@ -28,3 +28,5 @@ input:focus-visible,textarea:focus-visible{outline:2px solid var(--teal);outline
 .res{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
 .msg-ok{color:var(--teal)}.msg-bad{color:#ffb3cf}
 #t1tab th{text-align:left}
+.cell .hbtns{margin-left:auto;display:flex;gap:8px}
+.cell pre.hint{margin:8px 0 0;padding:10px 12px;border-radius:10px;background:rgba(0,229,192,.08);border:1px dashed var(--turq,#00E5C0);font:13px/1.5 var(--mono);color:#d8fff7;white-space:pre-wrap}

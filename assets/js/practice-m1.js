@@ -16,9 +16,64 @@
   };
   const TEXTKEYS = { top_out: 1, top_ind: 1 };
   const CELLS = {
-    c2: '# d — районы и города вашей области за ваш год; IND — название показателя варианта\nx = d[IND]\nprint(x.describe())\n\nANS[\'n\']      = ...   # число наблюдений\nANS[\'mean\']   = ...   # среднее\nANS[\'median\'] = ...   # медиана\nANS[\'mode\']   = ...   # мода по интервальному ряду (формула Стерджеса, см. условие)\nANS[\'sd\']     = ...   # стандартное отклонение, ddof=1\nANS[\'cv\']     = ...   # коэффициент вариации, %\nANS[\'q1\']     = ...   # первый квартиль\nANS[\'q3\']     = ...   # третий квартиль\nANS[\'skew\']   = ...   # асимметрия\n',
-    c3: 'x = d[IND]\nfig, ax = plt.subplots(figsize=(8, 2.8))\nax.boxplot(x, vert=False)\nax.set_title(IND)\nplt.show()\n\nq1, q3 = ..., ...        # квартили\niqr = ...                # межквартильный размах\nlow, high = ..., ...     # границы выбросов: Q1 - 1,5*IQR и Q3 + 1,5*IQR\nout = d[(x < low) | (x > high)]\nprint(out[[\'district\', IND]])\n\nANS[\'n_out\']   = ...   # число выбросов\nANS[\'top_out\'] = ...   # район с наибольшим |x - медиана| среди выбросов (или \'нет\')\nANS[\'mean_wo\'] = ...   # среднее без выбросов\n',
-    c4: '# r — регионы за ваш год, ind — ВДС по видам деятельности вашей области\nprint(r.columns.tolist())\nreg = r[r.territory_code == REG].iloc[0]     # строка вашего региона\nkz  = r[r.territory_code == \'00\'].iloc[0]    # строка Казахстана\n\nANS[\'urban_reg\'] = ...   # доля городского населения региона, %\nANS[\'urban_kz\']  = ...   # то же для Казахстана\nANS[\'age_0_14\']  = ...   # доля 0–14 лет, %\nANS[\'age_15_64\'] = ...   # доля 15–64 лет, %\nANS[\'age_65\']    = ...   # доля 65+, %\n\ntop = ind.sort_values(\'vds_mln_kzt\', ascending=False).iloc[0]\nANS[\'top_ind\']   = ...   # название или код вида деятельности\nANS[\'top_share\'] = ...   # его доля в сумме ВДС по таблице ind, %\n'
+    c2: `# d — районы и города вашей области за ваш год; IND — название показателя вашего варианта.
+# Запишите результаты в словарь ANS. Ключи: n, mean, median, mode, sd, cv, q1, q3, skew
+# Например: ANS['n'] = ...
+
+`,
+    c3: `# d — районы и города вашей области, IND — показатель варианта.
+# Постройте боксплот, найдите границы выбросов и сами выбросы.
+# Запишите результаты в ANS. Ключи: n_out, top_out, mean_wo
+
+`,
+    c4: `# r — регионы за ваш год (код Казахстана '00'), ind — ВДС по видам деятельности вашей области.
+# Запишите результаты в ANS. Ключи: urban_reg, urban_kz, age_0_14, age_15_64, age_65, top_ind, top_share
+
+`
+  };
+  const HINTS = {
+    c2: [
+      `Подсказка 1 — какие методы нужны.
+Сначала выделите столбец: x = d[IND]. Дальше у x есть готовые методы pandas:
+• число наблюдений — len(x);  среднее — .mean();  медиана — .median()
+• стандартное отклонение — .std() (в pandas по умолчанию ddof=1, то есть выборочное)
+• коэффициент вариации — σ / среднее × 100
+• квартили — .quantile(0.25) и .quantile(0.75);  асимметрия — .skew()
+• мода по интервальному ряду: k = math.ceil(1 + math.log2(n)); h = (x.max() − x.min()) / k; частоты по интервалам даёт np.histogram(x, bins=k)[0]; найдите номер интервала с наибольшей частотой (.argmax()), мода — его середина: x.min() + (номер + 0,5)·h.`,
+      `Подсказка 2 — пример для одного показателя (медиана):
+x = d[IND]
+ANS['median'] = x.median()
+
+Остальные показатели записываются так же: ANS['ключ'] = выражение.`
+    ],
+    c3: [
+      `Подсказка 1 — какие шаги нужны.
+• Боксплот: fig, ax = plt.subplots(); ax.boxplot(x, vert=False); plt.show()
+• Q1, Q3 — .quantile(0.25) и .quantile(0.75); IQR = Q3 − Q1; границы: Q1 − 1,5·IQR и Q3 + 1,5·IQR
+• Выбросы — строки таблицы d, где x < нижней границы или x > верхней: d[(x < low) | (x > high)]
+• Число выбросов — len() от этой таблицы. Район с наибольшим отклонением — у выбросов найти максимум abs(значение − медиана): .idxmax(), затем взять название из столбца 'district'. Если выбросов нет — ответ 'нет'.
+• Среднее без выбросов — среднее по тем x, что остались внутри границ.`,
+      `Подсказка 2 — пример для одного шага (квартили и IQR):
+x = d[IND]
+q1 = x.quantile(0.25)
+q3 = x.quantile(0.75)
+iqr = q3 - q1
+
+Границы low и high и выбросы out постройте сами по тому же принципу.`
+    ],
+    c4: [
+      `Подсказка 1 — как найти нужные строки и столбцы.
+• Сначала посмотрите названия столбцов: print(r.columns.tolist()) и print(ind.columns.tolist())
+• Строка вашего региона: r[r.territory_code == REG].iloc[0]; строка Казахстана — то же с '00'.
+• Из строки значение берётся по названию столбца: строка['название_столбца'].
+• Доля возраста 15–64 лет — население 15–64 / всё население × 100; доли 0–14 и 65+ ищите среди столбцов.
+• Отрасль с наибольшим ВДС — строка ind с максимумом в столбце vds_mln_kzt (.idxmax() или .sort_values()). Её доля = её ВДС / сумма ВДС по всей таблице ind × 100.`,
+      `Подсказка 2 — пример для одного показателя (доля городского населения региона):
+reg = r[r.territory_code == REG].iloc[0]
+ANS['urban_reg'] = reg['share_urban_pct']
+
+Для Казахстана сделайте то же с кодом '00'.`
+    ]
   };
   const SETUP = 'import json, math, ast, io, base64\nimport numpy as np, pandas as pd\nimport matplotlib\nmatplotlib.use("agg")\nimport matplotlib.pyplot as plt\nimport warnings\nwarnings.filterwarnings("ignore", message=".*non-GUI backend.*")\ndef _df(s):\n    j = json.loads(s)\n    return pd.DataFrame(j["rows"], columns=j["cols"])\ndistricts = _df(_J_dist); regions = _df(_J_reg); industry = _df(_J_ind)\nd = districts[(districts.region_code == REG) & (districts.year == YEAR)].reset_index(drop=True)\nr = regions[regions.year == YEAR].reset_index(drop=True)\nind = industry[(industry.territory_code == REG) & (industry.year == YEAR)].reset_index(drop=True)\nANS = {}\ndef _run(code):\n    tree = ast.parse(code)\n    miss = sorted({n.lineno for n in ast.walk(tree) if isinstance(n, ast.Constant) and n.value is Ellipsis})\n    if miss: print("Не заполнены строки с ... (номера строк в ячейке): " + ", ".join(map(str, miss)) + ". Замените ... своим кодом.\\n")\n    last = None\n    if tree.body and isinstance(tree.body[-1], ast.Expr):\n        last = ast.Expression(tree.body.pop().value)\n    exec(compile(tree, "<cell>", "exec"), globals())\n    if last is not None:\n        v = eval(compile(last, "<cell>", "eval"), globals())\n        if v is not None:\n            print(v.to_string() if hasattr(v, "to_string") else repr(v))\ndef _figs():\n    out = []\n    for n in plt.get_fignums():\n        b = io.BytesIO(); plt.figure(n).savefig(b, format="png", dpi=110, bbox_inches="tight"); out.append(base64.b64encode(b.getvalue()).decode())\n    plt.close("all"); return json.dumps(out)\ndef _export():\n    o = {}\n    for k, v in ANS.items():\n        if isinstance(v, str): o[k] = v\n        else:\n            try:\n                f = float(v)\n                if f == f: o[k] = f\n            except Exception: pass\n    return json.dumps(o)\n';
 
@@ -116,8 +171,10 @@
   function buildCells() {
     $$('.cell').forEach(c => {
       if (c.children.length) return;
-      c.innerHTML = `<textarea class="code" spellcheck="false" aria-label="Код Python"></textarea><div class="bar"><button type="button" class="btn sm run" disabled>▶ Выполнить</button><span class="k">Shift+Enter — выполнить</span></div><div class="o"></div>`;
-      const ta = $('textarea', c), run = $('.run', c); ta.value = CELLS[c.dataset.cell]; ta.rows = ta.value.split('\n').length + 1;
+      c.innerHTML = `<textarea class="code" spellcheck="false" aria-label="Код Python"></textarea><div class="bar"><button type="button" class="btn sm run" disabled>▶ Выполнить</button><span class="k">Shift+Enter — выполнить</span><span class="hbtns"></span></div><pre class="hint" hidden></pre><div class="o"></div>`;
+      const ta = $('textarea', c), run = $('.run', c); ta.value = CELLS[c.dataset.cell]; ta.rows = Math.max(12, ta.value.split('\n').length + 1);
+      const H = HINTS[c.dataset.cell] || [], hp = $('.hint', c);
+      H.forEach((t, k) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm ghost'; b.textContent = 'Подсказка ' + (k + 1); b.onclick = () => { if (!hp.hidden && hp.dataset.k == k) { hp.hidden = true; return; } hp.textContent = t; hp.dataset.k = k; hp.hidden = false; }; $('.hbtns', c).appendChild(b); });
       ta.addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); const s = ta.selectionStart; ta.setRangeText('    ', s, ta.selectionEnd, 'end'); } if (e.key === 'Enter' && e.shiftKey) { e.preventDefault(); run.click(); } });
       run.onclick = () => runCell(ta.value, $('.o', c), run);
     });
