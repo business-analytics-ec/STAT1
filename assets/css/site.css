@@ -90,6 +90,8 @@ h1 em{font-style:normal;background:linear-gradient(95deg,var(--blue),var(--teal)
 .form label.f{display:block;margin-bottom:16px;font-weight:600;font-size:14px;color:#C4D4F0}
 .form input[type=text],.form input[type=email],.form select,.form textarea{display:block;width:100%;margin-top:6px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:rgba(3,14,36,.8);color:var(--white);font:16px var(--sans)}
 .form input:focus,.form select:focus,.form textarea:focus{outline:2px solid var(--teal);border-color:transparent}
+.form label.f[hidden]{display:none}
+.form textarea{resize:vertical;min-height:96px}
 .form small{display:block;margin-top:4px;color:var(--mute);font-weight:400}
 .form .btn{display:flex;margin:0 auto}
 .form .chk{display:flex;gap:10px;align-items:flex-start;margin:6px 0 20px;font-size:14px;color:#C4D4F0}
