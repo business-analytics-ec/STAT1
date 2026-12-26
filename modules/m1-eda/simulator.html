@@ -58,13 +58,13 @@
 <!-- 2. Структура -->
 <section class="scene" id="sc-struct">
   <h2>Структура: доли, сдвиги, концентрация</h2>
-  <p class="lead">Данные: ВДС по видам деятельности (2011–2025) и структура населения по регионам. Выберите регион, год, год сравнения; нажмите на строку, чтобы выделить отрасль.</p>
-  <div class="ctl"><label>Год сравнения<select id="st-y0"></select></label><label>Структура населения<select id="st-kind"><option value="age">По возрасту</option><option value="urb">Город и село</option><option value="sex">По полу</option></select></label></div>
+  <p class="lead">Данные: ВДС по видам деятельности (2011–2025) и структура населения по регионам. Выберите регион, год, год сравнения; нажмите на строку, чтобы выделить отрасль. Структуру населения по регионам можно переключать ниже, в её собственном блоке.</p>
+  <div class="ctl"><label>Год сравнения<select id="st-y0"></select></label></div>
   <div class="grid2">
     <div class="card"><h3 id="st-title"></h3><div id="st-ind" class="chart"></div></div>
     <aside><div class="card" id="st-metrics-card"><h3>Показатели структуры</h3><div id="st-metrics" class="mts"></div></div><div class="card" id="st-pred"></div></aside>
   </div>
-  <div class="card"><h3>Структура населения по регионам</h3><p class="k">Регионы упорядочены по доле выбранной группы. Нажмите на строку, чтобы выбрать регион.</p><div id="st-age" class="chart"></div></div>
+  <div class="card"><h3>Структура населения по регионам</h3><div class="ctl"><label>Структура населения<select id="st-kind"><option value="age">По возрасту</option><option value="urb">Город и село</option><option value="sex">По полу</option></select></label></div><p class="k">Регионы упорядочены по доле выбранной группы. Нажмите на строку, чтобы выбрать регион.</p><div id="st-age" class="chart"></div></div>
 </section>
 
 <!-- 3. Динамика -->
