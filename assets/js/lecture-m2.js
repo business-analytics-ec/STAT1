@@ -7,7 +7,7 @@
   const FONT = '12px ui-monospace,monospace';
 
   /* ---------- общее ---------- */
-  const tocA = $$('.toc a'), secs = tocA.map(a => $(a.getAttribute('href')));
+  const tocA = $$('.toc a[href^="#"]'), secs = tocA.map(a => $(a.getAttribute('href')));
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) tocA.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-20% 0px -70% 0px' });
     secs.forEach(x => x && io.observe(x));

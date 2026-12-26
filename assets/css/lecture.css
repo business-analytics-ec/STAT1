@@ -99,3 +99,7 @@ code.py{color:#00E5C0;background:rgba(0,229,192,.08);border:1px solid rgba(0,229
 .lg{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 5px 0 12px;vertical-align:-1px}.lg:first-child{margin-left:0}
 .nw2 td:nth-child(n+2),.nw3 td:nth-child(n+3){white-space:nowrap}
 .exm h3{margin-top:0!important}#smp .ctl .btn,#clt .ctl .btn{margin:0}
+.ssb{display:flex;height:30px;border-radius:10px;overflow:hidden;margin:10px 0;font:600 13px/30px var(--sans);color:var(--ink)}
+.ssb span{overflow:hidden;white-space:nowrap;text-align:center;min-width:0}
+.exm canvas{display:block;width:100%;border-radius:12px;background:rgba(3,14,36,.65);border:1px solid var(--line);margin:10px 0}
+.m2 .cards3 p{margin:0;font-size:15px}

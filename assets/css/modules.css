@@ -30,3 +30,4 @@
 @media(max-width:1020px){.mgrid{grid-template-columns:repeat(2,1fr)}.stiles{grid-template-columns:repeat(3,1fr)}.mhero{grid-template-columns:1fr}.mhero>img{max-width:340px}}
 @media(max-width:620px){.mgrid{grid-template-columns:1fr}.stiles{grid-template-columns:repeat(2,1fr)}}
 @media(prefers-reduced-motion:reduce){.mcard,.stile{transition:none}.spanel.on{animation:none}}
+.spanel a.btn{color:var(--ink)}
