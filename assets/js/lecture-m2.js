@@ -19,7 +19,7 @@
       $$('.tp', root.parentNode).forEach(p => { if (p.id.indexOf(pref) === 0) p.classList.toggle('on', p.id === pref + b.dataset.t); });
     }));
   }
-  tabs('#one-tabs', 'o-');
+  tabs('#one-tabs', 'o-'); tabs('#two-tabs', 'w-');
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   function canvas(c) { if (!c.dataset.h) c.dataset.h = c.getAttribute('height'); const h = +c.dataset.h, w = c.clientWidth || 700; c.style.height = h + 'px'; c.width = w * dpr; c.height = h * dpr; const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); return { g, w, h }; }
   const redraw = [];
@@ -178,4 +178,94 @@
     ['Средний чек в прошлом году — 9500 тенге. Есть 60 чеков этого года.', 1, 'Количественный признак, σ неизвестна, её оценивают по выборке.'],
     ['Не больше 3% заказов должны опаздывать. Проверили 1000 заказов.', 2, 'Качественный признак «опоздал или нет». Условие: 1000 · 0,03 · 0,97 = 29,1 > 10.']
   ]);
+  /* ================= разделы 5–8 ================= */
+  const box = q => '<div><i>' + q[0] + '</i><b>' + q[1] + '</b></div>', pf = p => p < .001 ? '< 0,001' : fmt(p, 3), pe = p => p < .001 ? '< 0,001' : '= ' + fmt(p, 3);
+  const vr = a => { const m = mean(a); return a.reduce((s, v) => s + (v - m) ** 2, 0) / (a.length - 1); };
+  /* p-значение t-критерия через неполную бета-функцию */
+  function lg(x) { const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, .001208650973866179, -5.395239384953e-6]; let y = x, t = x + 5.5, s = 1.000000000190015; t -= (x + .5) * Math.log(t); c.forEach(k => { s += k / ++y; }); return -t + Math.log(2.5066282746310005 * s / x); }
+  function cf(a, b, x) { let c = 1, d = 1 - (a + b) * x / (a + 1); d = 1 / d; let h = d; for (let m = 1; m < 300; m++) { let k = m * (b - m) * x / ((a + 2 * m - 1) * (a + 2 * m)); d = 1 / (1 + k * d); c = 1 + k / c; h *= d * c; k = -(a + m) * (a + b + m) * x / ((a + 2 * m) * (a + 2 * m + 1)); d = 1 / (1 + k * d); c = 1 + k / c; const e = d * c; h *= e; if (Math.abs(e - 1) < 1e-10) break; } return h; }
+  function ib(a, b, x) { if (x <= 0) return 0; if (x >= 1) return 1; const t = Math.exp(lg(a + b) - lg(a) - lg(b) + a * Math.log(x) + b * Math.log(1 - x)); return x < (a + 1) / (a + b + 2) ? t * cf(a, b, x) / a : 1 - t * cf(b, a, 1 - x) / b; }
+  const tp = (t, df) => ib(df / 2, .5, df / (df + t * t));
+  function welch(a, b) { const x = vr(a) / a.length, y = vr(b) / b.length, t = (mean(a) - mean(b)) / Math.sqrt(x + y), df = (x + y) ** 2 / (x * x / (a.length - 1) + y * y / (b.length - 1)); return { t: t, p: tp(t, df) }; }
+
+  /* ---------- 5. пары ---------- */
+  (function () {
+    const b = [4.2, 5.8, 3.1, 6.4, 4.9, 7.2, 3.8, 5.1, 6.0, 4.5], a = [4.6, 6.1, 3.6, 6.3, 5.6, 8.0, 4.4, 5.3, 6.9, 5.5]; let pair = true;
+    function show() {
+      const { g, w, h } = canvas($('#pr-c')), L = 40, T = 12, B = h - 28, Y = v => B - (v - 2) / 7 * (B - T), X = [L + (w - L) * .25, L + (w - L) * .75];
+      g.clearRect(0, 0, w, h); g.font = FONT; for (let v = 2; v <= 9; v++) { g.strokeStyle = C.line; g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(w - 10, Y(v)); g.stroke(); g.fillStyle = C.mute; g.textAlign = 'right'; g.fillText(v, L - 7, Y(v) + 4); }
+      if (pair) b.forEach((v, i) => { g.strokeStyle = a[i] > v ? C.teal : C.pink; g.lineWidth = 2; g.beginPath(); g.moveTo(X[0], Y(v)); g.lineTo(X[1], Y(a[i])); g.stroke(); });
+      [b, a].forEach((q, k) => { q.forEach(v => { g.fillStyle = k ? C.violet : C.blue; g.beginPath(); g.arc(X[k], Y(v), 6, 0, 7); g.fill(); }); if (!pair) { g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.moveTo(X[k] - 40, Y(mean(q))); g.lineTo(X[k] + 40, Y(mean(q))); g.stroke(); } });
+      g.lineWidth = 1; g.fillStyle = C.white; g.textAlign = 'center'; g.fillText('до', X[0], h - 9); g.fillText('после', X[1], h - 9);
+      const d = a.map((v, i) => v - b[i]), t = mean(d) / Math.sqrt(vr(d) / d.length), r = welch(a, b);
+      $('#pr-o').innerHTML = pair ? '<b>t = ' + fmt(t, 2) + ', p = ' + fmt(tp(t, 9), 4) + '.</b> Каждая линия — один продавец. У девяти из десяти продажи выросли, и это видно, потому что мы сравниваем каждого с самим собой.' : '<b>t = ' + fmt(r.t, 2) + ', p = ' + fmt(r.p, 2) + '.</b> Связь пар потеряна. Продавцы сильно различаются между собой, и на этом фоне рост на 0,53 не заметен: H₀ не отклоняется. Данные те же, вывод неверный.';
+    }
+    $$('#pr-b button').forEach(q => q.addEventListener('click', () => { pair = q.dataset.p === '1'; $$('#pr-b button').forEach(x => x.classList.toggle('right', x === q)); show(); })); redraw.push(show); show();
+  })();
+
+  /* ---------- 5. A/B ---------- */
+  (function () {
+    const N = $('#ab-n'), A = $('#ab-a'), B = $('#ab-b'), lab = (e, t) => { e.parentNode.querySelector('b').textContent = t; };
+    function show() {
+      const n = +N.value, a = A.value / 100, b = B.value / 100, w = (a + b) / 2, d = b - a, z = d / Math.sqrt(w * (1 - w) * 2 / n), p = 2 * Phi(-Math.abs(z)), e = 1.96 * Math.sqrt((a * (1 - a) + b * (1 - b)) / n);
+      lab(N, fmt(n, 0)); lab(A, fmt(a * 100, 1) + '%'); lab(B, fmt(b * 100, 1) + '%');
+      const need = d ? Math.ceil((1.96 * Math.sqrt(2 * w * (1 - w)) + .8416 * Math.sqrt(a * (1 - a) + b * (1 - b))) ** 2 / (d * d)) : 0;
+      $('#ab-s').innerHTML = [['z', fmt(z, 2)], ['p-значение', pf(p)], ['Разность B − A, п. п.', fmt(d * 100, 1)], ['95% интервал, п. п.', fmt((d - e) * 100, 1) + ' … ' + fmt((d + e) * 100, 1)]].map(box).join('');
+      $('#ab-o').innerHTML = !d ? 'Конверсии в выборках совпали.' : (p < .05 ? '<span class="bad">H₀ отклоняется:</span> версия ' + (d > 0 ? 'B' : 'A') + ' лучше.' : '<span class="ok">H₀ не отклоняется:</span> различие не доказано.') + ' Чтобы обнаружить такую разность с мощностью 0,8, нужно около <b>' + fmt(need, 0) + '</b> посетителей на версию.';
+    }
+    [N, A, B].forEach(e => e.addEventListener('input', show)); show();
+  })();
+
+  /* ---------- 6. выброс ---------- */
+  (function () {
+    const A = [28, 31, 33, 35, 36, 38, 41, 44], B0 = [37, 40, 42, 43, 45, 47, 49], S = $('#mw-x');
+    // точное распределение U для n = m = 8
+    const cnt = (function () { const f = {}; function c(m, n, u) { if (u < 0) return 0; if (!m || !n) return u ? 0 : 1; const k = m + '_' + n + '_' + u; return k in f ? f[k] : (f[k] = c(m - 1, n, u - n) + c(m, n - 1, u)); } return Array.from({ length: 65 }, (_, u) => c(8, 8, u)); })();
+    const tot = cnt.reduce((s, v) => s + v, 0);
+    function show() {
+      const B = B0.concat(+S.value), t = welch(B, A); let U = 0; A.forEach(x => B.forEach(y => { if (y > x) U++; }));
+      const p = Math.min(1, 2 * cnt.slice(U).reduce((s, v) => s + v, 0) / tot);
+      $('#mw-v').textContent = S.value;
+      $('#mw-s').innerHTML = [['Средняя A', fmt(mean(A), 1)], ['Средняя B', fmt(mean(B), 1)], ['Медиана B', '44'], ['p, критерий Уэлча', pf(t.p)], ['p, Манн – Уитни', pf(p)]].map(box).join('');
+      $('#mw-o').innerHTML = t.p < .05 ? 'Выброс невелик, оба критерия видят различие.' : 'Критерий Уэлча <span class="bad">перестал видеть различие</span>, хотя B стала только медленнее. Ранговый критерий не изменился: последняя доставка по-прежнему просто самая долгая.';
+      const { g, w, h } = canvas($('#mw-c')), L = 62, X = v => L + (v - 20) / 135 * (w - L - 16); g.clearRect(0, 0, w, h); g.font = FONT;
+      for (let v = 20; v <= 150; v += w < 500 ? 40 : 20) { g.strokeStyle = C.line; g.beginPath(); g.moveTo(X(v), 10); g.lineTo(X(v), h - 24); g.stroke(); g.fillStyle = C.mute; g.textAlign = 'center'; g.fillText(v, X(v), h - 8); }
+      [[A, 42, C.blue, 'A'], [B, 94, C.violet, 'B']].forEach(q => { g.fillStyle = C.white; g.textAlign = 'left'; g.fillText('Служба ' + q[3], 4, q[1] + 4); q[0].forEach((v, i) => { g.fillStyle = q[3] === 'B' && i === 7 ? C.pink : q[2]; g.beginPath(); g.arc(X(v), q[1], 7, 0, 7); g.fill(); }); const m = mean(q[0]); g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.moveTo(X(m), q[1] - 17); g.lineTo(X(m), q[1] + 17); g.stroke(); g.lineWidth = 1; });
+    }
+    S.addEventListener('input', show); redraw.push(show); show();
+  })();
+
+  /* ---------- 6. выбор критерия ---------- */
+  (function () {
+    const K = $('#ch-k'), G = $('#ch-g'), N = $('#ch-n');
+    const M = {
+      qy1: ['t-критерий для одной выборки', 'Раздел 4. Если σ совокупности известна, берут z.'], qy2: ['t-критерий, вариант Уэлча', 'Равенство дисперсий не требуется.'], qyp: ['Парный t-критерий', 'Нормальность проверяют у разностей.'], qy3: ['Однофакторный ANOVA', 'Затем критерий Тьюки. Подробно в части 2.'],
+      r1: ['Критерий Уилкоксона для одной выборки', 'Сравнивает значения с заданным числом по рангам отклонений; предполагает симметрию распределения.'], r2: ['Критерий Манна – Уитни', 'Проверяет, чаще ли значения одной группы выше.'], rp: ['Критерий Уилкоксона для связанных выборок', 'Работает с рангами разностей.'], r3: ['Критерий Краскела – Уоллиса', 'Ранговый аналог однофакторного ANOVA, часть 2.'],
+      c1: ['z-критерий для доли', 'Раздел 4. Условие: n·p₀(1 − p₀) > 10. Если категорий больше двух — хи-квадрат согласия.'], c2: ['z-критерий для двух долей или хи-квадрат', 'Для двух категорий выводы совпадают: χ² = z².'], cp: ['Критерий Мак-Немара', 'Для ответов «да/нет» одних и тех же людей до и после. В этой лекции не разбирается.'], c3: ['Хи-квадрат независимости', 'Силу связи покажет V Крамера.']
+    };
+    function show() { const k = K.value; $('#ch-nl').style.display = k === 'q' ? '' : 'none'; const r = M[(k === 'c' ? 'c' : k === 'q' && N.value === 'y' ? 'qy' : 'r') + G.value]; $('#ch-o').innerHTML = '<div class="ch-t">' + r[0] + '</div>' + r[1]; }
+    [K, G, N].forEach(e => e.addEventListener('change', show)); show();
+  })();
+
+  /* ---------- 8. самопроверка ---------- */
+  const Q = [
+    ['Выборку увеличили с 100 до 400. Как изменится стандартная ошибка средней?', ['Не изменится', 'Уменьшится в 2 раза', 'Уменьшится в 4 раза', 'Увеличится в 2 раза'], 1, 'n стоит под корнем: √4 = 2.'],
+    ['95-процентный доверительный интервал среднего чека — от 9 до 11 тыс. тенге. Что это значит?', ['95% чеков лежат в этих пределах', 'Средняя выборки попадает в интервал с вероятностью 95%', 'Метод, которым построен интервал, накрывает истинную среднюю в 95% случаев', 'Ошибка расчёта составляет 5%'], 2, 'Интервал говорит о средней совокупности и о надёжности метода, а не об отдельных чеках.'],
+    ['При α = 0,05 получено p = 0,20. Какой вывод верен?', ['H₀ доказана', 'H₀ не отклоняется', 'H₀ верна с вероятностью 20%', 'H₁ верна с вероятностью 80%'], 1, 'Данных недостаточно, чтобы отклонить H₀. Это не доказательство.'],
+    ['Что такое ошибка II рода?', ['Отклонить верную H₀', 'Не отклонить неверную H₀', 'Неверно выбрать α', 'Взять слишком большую выборку'], 1, 'Эффект есть, но мы его пропустили.'],
+    ['У 15 сотрудников измерили производительность до и после обучения. Какой критерий подходит?', ['Критерий Уэлча', 'Хи-квадрат', 'Парный t-критерий', 'z-критерий для двух долей'], 2, 'Одни и те же люди измерены дважды.'],
+    ['Нужно проверить, связан ли тариф клиента (3 вида) с тем, продлил ли он договор. Что выбрать?', ['Хи-квадрат независимости', 'Парный t-критерий', 'Критерий Манна – Уитни', 't-критерий для одной выборки'], 0, 'Оба признака качественные.'],
+    ['В двух группах по 7 наблюдений, есть сильный выброс. Что устойчивее к нему?', ['Критерий Уэлча', 'Критерий Манна – Уитни', 'z-критерий', 'Хи-квадрат'], 1, 'Он работает с рангами: величина выброса не важна.'],
+    ['На выборке 200 000 клиентов разность средних чеков 12 тенге, p < 0,001. Как это понимать?', ['Различие важно для бизнеса', 'В расчётах ошибка', 'Различия нет', 'Различие статистически значимо, но практически ничтожно'], 3, 'На огромных выборках значимыми становятся и очень малые различия. Смотрите на размер эффекта.']
+  ];
+  const qd = $('#quiz'), qa = new Array(Q.length).fill(-1);
+  Q.forEach((q, i) => { const d = document.createElement('div'); d.className = 'q'; d.innerHTML = '<p>' + (i + 1) + '. ' + q[0] + '</p>' + q[1].map((o, k) => '<label><input type="radio" name="q' + i + '" value="' + k + '"> ' + o + '</label>').join('') + '<div class="fb" id="fb' + i + '"></div>'; qd.appendChild(d); });
+  $('#q-res').textContent = 'Отвечено 0 из ' + Q.length + '.';
+  qd.addEventListener('change', e => {
+    const m = /^q(\d+)$/.exec(e.target.name); if (!m) return; const i = +m[1], v = +e.target.value; qa[i] = v;
+    $('#fb' + i).innerHTML = (v === Q[i][2] ? '<span class="ok">Верно.</span> ' : '<span class="bad">Неверно. Правильный ответ: ' + Q[i][1][Q[i][2]] + '.</span> ') + Q[i][3];
+    $$('input[name=q' + i + ']').forEach(x => { x.disabled = true; });
+    const done = qa.filter(x => x >= 0).length, ok = qa.filter((x, k) => x === Q[k][2]).length;
+    $('#q-res').innerHTML = 'Отвечено ' + done + ' из ' + Q.length + '. Верно: <b>' + ok + '</b>.' + (done === Q.length ? (ok >= 6 ? ' Тема усвоена.' : ' Вернитесь к разделам, где были ошибки.') : '');
+  });
 })();

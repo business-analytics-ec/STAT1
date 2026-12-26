@@ -103,3 +103,6 @@ code.py{color:#00E5C0;background:rgba(0,229,192,.08);border:1px solid rgba(0,229
 .ssb span{overflow:hidden;white-space:nowrap;text-align:center;min-width:0}
 .exm canvas{display:block;width:100%;border-radius:12px;background:rgba(3,14,36,.65);border:1px solid var(--line);margin:10px 0}
 .m2 .cards3 p{margin:0;font-size:15px}
+.m2 .chooser{display:flex;margin:12px 0}
+.m2 .chooser select{max-width:100%;min-width:0}.m2 .chooser label{max-width:100%}.m2 .lab .gb{margin-bottom:10px}
+@media(max-width:560px){.m2 .chooser label{display:block;width:100%}.m2 .chooser select{display:block;width:100%;margin:4px 0 0}}

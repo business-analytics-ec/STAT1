@@ -31,3 +31,13 @@
 @media(max-width:620px){.mgrid{grid-template-columns:1fr}.stiles{grid-template-columns:repeat(2,1fr)}}
 @media(prefers-reduced-motion:reduce){.mcard,.stile{transition:none}.spanel.on{animation:none}}
 .spanel a.btn{color:var(--ink)}
+/* Части лекции с обложками */
+.parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:18px}
+.part{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:rgba(3,14,36,.55);transition:border-color .25s}
+.part:hover{border-color:var(--blue)}
+.pim{display:block}.pim img{display:block;width:100%;height:auto}
+.ptx{display:flex;flex-direction:column;align-items:flex-start;flex:1;padding:18px 20px 24px}
+.pn1{font:600 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--teal)}
+.ptx h3{margin:6px 0 8px;font-size:20px;line-height:1.3}.ptx .k{margin:0 0 20px}
+.ptx .btn{margin-top:auto;padding:14px 30px;font-size:17px}
+@media(max-width:760px){.parts{grid-template-columns:1fr}}
