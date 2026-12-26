@@ -4,18 +4,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Данные · Статистический анализ с Excel и R/Python</title>
-<meta name="description" content="Интерактивный курс «Статистический анализ с Excel и R/Python». Almaty Management University.">
+<meta name="description" content="Источники данных курса: статистика Казахстана и мира, репозитории, учебные наборы, команды загрузки для Python и R.">
 <meta name="theme-color" content="#061B40">
 <script>document.documentElement.classList.add("js")</script>
 <link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/datasets.css">
 </head>
 <body>
 <a class="skip" href="#main">К содержанию</a>
 <header class="top"><div class="wrap"><a class="logo" href="index.html" aria-label="На главную"><img src="assets/img/almau.jpg" alt="" onerror="this.parentNode.style.opacity=0"></a><div class="ttl"><span class="eyebrow c">Статистический анализ с Excel и R/Python</span></div><a class="back" href="index.html">← На главную</a></div></header>
-<main id="main" class="wrap page">
-<h1 style="font-size:clamp(28px,4vw,44px)">Данные</h1>
-<p class="lead">Учебные наборы данных: CSV и Excel</p>
-<div class="stub"><h3>Раздел в разработке</h3><p>Здесь появятся материалы раздела «Данные».</p></div>
+<main id="main" class="wrap page ds">
+<section class="ds-hero">
+<h1>Данные</h1>
+<p class="lead">Где взять данные для практики и собственного исследования: официальная статистика Казахстана и мира, репозитории, учебные наборы и готовые команды загрузки для Python и R.</p>
+<div class="ds-stats" id="stats"></div>
+</section>
+<div class="ds-cats" id="cats" role="group" aria-label="Категории"></div>
+<div class="ds-bar">
+<label class="ds-search"><span class="ds-sr">Поиск по источникам</span><input id="q" type="search" placeholder="Поиск: Талдау, ВВП, регрессия, kaggle…" autocomplete="off" spellcheck="false"></label>
+<select id="f-acc" aria-label="Доступ"><option value="">Любой доступ</option><option>Свободный</option><option>Регистрация</option><option>Частично платный</option><option>Платный</option></select>
+<select id="f-mod" aria-label="Модуль курса"><option value="">Все модули</option><option value="M1">M1 Основы, EDA</option><option value="M2">M2 Инференция</option><option value="M3">M3 Регрессия</option><option value="M4">M4 Качественная y</option><option value="M5">M5 Временные ряды</option><option value="M6">M6 Машинное обучение</option></select>
+<select id="f-code" aria-label="Код"><option value="">С кодом и без</option><option value="1">Есть команда загрузки</option></select>
+</div>
+<div class="ds-meta" id="meta"></div>
+<div id="list"></div>
+<section class="ds-guide">
+<h2>Как выбрать и оформить источник</h2>
+<div class="ds-g">
+<div><b>1. Первичность</b><p>Берите данные у того, кто их собрал: статистическое бюро, центральный банк, автор исследования. Агрегаторы и статьи используйте как карту, а не как источник.</p></div>
+<div><b>2. Лицензия</b><p>Проверьте условия: свободное использование, обязательная ссылка, запрет на коммерческое применение. Для платных источников используйте образцы.</p></div>
+<div><b>3. Описание данных</b><p>Нужны единицы измерения, период, охват и словарь переменных. Без них результат нельзя интерпретировать.</p></div>
+<div><b>4. Цитирование</b><p>Указывайте организацию, название набора, год, ссылку и дату обращения. Сохраняйте копию файла, потому что адреса меняются.</p></div>
+</div>
+<p class="ds-note">Контрольные работы и экзамен используют данные, которые выдаёт преподаватель. Публичные источники нужны для практики и проектов.</p>
+</section>
 </main>
 <footer>
 <div class="wrap">
@@ -23,6 +45,7 @@
 <p>© Almaty Management University &nbsp;|&nbsp; Школа цифровых технологий и экономики &nbsp;|&nbsp; 2026</p>
 </div>
 </footer>
+<script src="assets/js/datasets.js"></script>
 <script src="assets/js/site.js"></script>
 </body>
 </html>
