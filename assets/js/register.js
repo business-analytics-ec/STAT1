@@ -14,8 +14,8 @@
     if (!last || !first) return show('Введите фамилию и имя.', false);
     if (!/^[^\s@]+@almau\.edu\.kz$/.test(email)) return show('Нужен адрес в домене ' + (cfg.EMAIL_DOMAIN || '@almau.edu.kz') + '.', false);
     const pick = (k, ko) => d[k] === 'Другое' ? 'Другое: ' + (d[ko] || '').trim() : d[k];
-    const answers = { program: pick('program', 'programOther'), excel: d.excel, python: d.python, r: d.r, employment: pick('employment', 'employmentOther'), expectations: (d.expectations || '').trim() };
-    if (!d.program || !d.excel || !d.python || !d.r || !d.employment) return show('Ответьте на все вопросы анкеты.', false);
+    const answers = { program: pick('program', 'programOther'), excel: d.excel, pythonr: d.pythonr, employment: pick('employment', 'employmentOther'), expectations: (d.expectations || '').trim() };
+    if (!d.program || !d.excel || !d.pythonr || !d.employment) return show('Ответьте на все вопросы анкеты.', false);
     if ((d.program === 'Другое' && !(d.programOther || '').trim()) || (d.employment === 'Другое' && !(d.employmentOther || '').trim())) return show('Уточните вариант «Другое».', false);
     if (answers.expectations.length < 10) return show('Напишите ожидания от курса (хотя бы одно предложение).', false);
     if (!d.consent) return show('Подтвердите согласие на обработку данных.', false);
