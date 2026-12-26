@@ -79,3 +79,6 @@ table.dt{border-collapse:collapse;width:100%;font-size:14.5px;background:rgba(3,
 @media(max-width:560px){.flip4{grid-template-columns:1fr}.flip{min-height:0}}
 @media(prefers-reduced-motion:reduce){.flip{transition:none}}
 .btn[hidden]{display:none!important}.ctl{justify-content:flex-start}
+.own{display:flex;flex-wrap:wrap;gap:10px;align-items:center;flex-basis:100%}
+.btn.pink{background:var(--pink);color:#fff;border:1px solid var(--pink);box-shadow:0 8px 22px rgba(255,79,145,.4)}
+.btn.pink:hover,.btn.pink:focus-visible{background:#ff6aa5;transform:translateY(-2px)}
