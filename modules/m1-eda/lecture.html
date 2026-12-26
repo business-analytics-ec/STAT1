@@ -141,21 +141,22 @@
 <p>Задача описательной статистики — свести сотни значений к нескольким числам, которые описывают <b>центр</b>, <b>разброс</b> и <b>форму</b> распределения.</p>
 <div class="cards3">
 <div class="card"><h3>Центр</h3><ul class="f">
-<li><b>Среднее</b> x̄ = Σxᵢ / n <code>СРЗНАЧ</code></li>
-<li><b>Медиана</b> — значение посередине упорядоченного ряда <code>МЕДИАНА</code></li>
-<li><b>Мода</b> — самое частое значение <code>МОДА.ОДН</code></li></ul></div>
+<li><b>Среднее</b> x̄ = Σxᵢ / n <code>СРЗНАЧ</code> <code class="py">x.mean()</code></li>
+<li><b>Медиана</b> — значение посередине упорядоченного ряда <code>МЕДИАНА</code> <code class="py">x.median()</code></li>
+<li><b>Мода</b> — самое частое значение <code>МОДА.ОДН</code> <code class="py">x.mode()[0]</code></li></ul></div>
 <div class="card"><h3>Разброс</h3><ul class="f">
-<li><b>Размах</b> R = max − min</li>
-<li><b>Среднее линейное отклонение</b> d = Σ|xᵢ − x̄| / n <code>СРОТКЛ</code></li>
-<li><b>Дисперсия</b> s² = Σ(xᵢ − x̄)² / (n − 1) <code>ДИСП.В</code></li>
-<li><b>Стандартное отклонение</b> s = √s² <code>СТАНДОТКЛОН.В</code></li>
-<li><b>Коэффициент вариации</b> V = s / x̄ · 100% </li>
-<li><b>IQR</b> = Q3 − Q1 <code>КВАРТИЛЬ.ВКЛ</code></li></ul></div>
+<li><b>Размах</b> R = max − min <code class="py">x.max() - x.min()</code></li>
+<li><b>Среднее линейное отклонение</b> d = Σ|xᵢ − x̄| / n <code>СРОТКЛ</code> <code class="py">(x - x.mean()).abs().mean()</code></li>
+<li><b>Дисперсия</b> s² = Σ(xᵢ − x̄)² / (n − 1) <code>ДИСП.В</code> <code class="py">x.var()</code></li>
+<li><b>Стандартное отклонение</b> s = √s² <code>СТАНДОТКЛОН.В</code> <code class="py">x.std()</code></li>
+<li><b>Коэффициент вариации</b> V = s / x̄ · 100% <code class="py">x.std() / x.mean() * 100</code></li>
+<li><b>IQR</b> = Q3 − Q1 <code>КВАРТИЛЬ.ВКЛ</code> <code class="py">x.quantile(.75) - x.quantile(.25)</code></li></ul></div>
 <div class="card"><h3>Форма</h3><ul class="f">
-<li><b>Асимметрия</b>: &gt; 0 — длинный хвост вправо, &lt; 0 — влево <code>СКОС</code></li>
-<li><b>Эксцесс</b>: &gt; 0 — острая вершина и тяжёлые хвосты <code>ЭКСЦЕСС</code></li>
+<li><b>Асимметрия</b>: &gt; 0 — длинный хвост вправо, &lt; 0 — влево <code>СКОС</code> <code class="py">x.skew()</code></li>
+<li><b>Эксцесс</b>: &gt; 0 — острая вершина и тяжёлые хвосты <code>ЭКСЦЕСС</code> <code class="py">x.kurt()</code></li>
 <li>Если среднее &gt; медианы, распределение обычно скошено вправо</li></ul></div>
 </div>
+<p class="note">Для каждого показателя указаны функция Excel (серый код) и выражение Python/pandas (бирюзовый код); <code class="py">x</code> — столбец данных, например <code class="py">x = df["Зарплата"]</code>. <code class="py">.std()</code> и <code class="py">.var()</code> в pandas считают с n − 1, как <code>СТАНДОТКЛОН.В</code> и <code>ДИСП.В</code>; <code class="py">x.mode()</code> возвращает все моды, поэтому берут <code class="py">[0]</code>.</p>
 <p class="note">Коэффициент вариации: до 10% — слабая вариация, 10–25% — умеренная, свыше 25% — значительная; при V &gt; 33% совокупность считают неоднородной (ориентиры, зависят от предметной области). Для выборки в знаменателе дисперсии стоит n − 1 (Excel: <code>ДИСП.В</code>), для всей совокупности — n (<code>ДИСП.Г</code>).</p>
 
 <div class="lab" id="lab">

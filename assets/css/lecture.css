@@ -82,3 +82,4 @@ table.dt{border-collapse:collapse;width:100%;font-size:14.5px;background:rgba(3,
 .own{display:flex;flex-wrap:wrap;gap:10px;align-items:center;flex-basis:100%}
 .btn.pink{background:var(--pink);color:#fff;border:1px solid var(--pink);box-shadow:0 8px 22px rgba(255,79,145,.4)}
 .btn.pink:hover,.btn.pink:focus-visible{background:#ff6aa5;transform:translateY(-2px)}
+code.py{color:#00E5C0;background:rgba(0,229,192,.08);border:1px solid rgba(0,229,192,.25);border-radius:6px;padding:1px 6px;margin-left:2px;white-space:normal;overflow-wrap:anywhere}
