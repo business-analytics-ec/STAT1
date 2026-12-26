@@ -110,7 +110,7 @@
     r.lo = r.q1 - 1.5 * r.iqr; r.hi = r.q3 + 1.5 * r.iqr; r.out = a.filter(v => v < r.lo || v > r.hi);
     return r;
   }
-  function sizeCanvas(c) { const w = c.clientWidth || 700, h = +c.getAttribute('height'); c.width = w * dpr; c.height = h * dpr; const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); return { g, w, h }; }
+  function sizeCanvas(c) { if (!c.dataset.h) c.dataset.h = c.getAttribute('height'); const h = +c.dataset.h, w = c.clientWidth || 700; c.style.height = h + 'px'; c.width = w * dpr; c.height = h * dpr; const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); return { g, w, h }; }
   let xmin = 0, xmax = 300; const PADL = 24, PADR = 24;
   const X = (v, w) => PADL + (v - xmin) / (xmax - xmin) * (w - PADL - PADR);
   const invX = (px, w) => xmin + (px - PADL) / (w - PADL - PADR) * (xmax - xmin);
