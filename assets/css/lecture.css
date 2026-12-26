@@ -85,3 +85,17 @@ table.dt{border-collapse:collapse;width:100%;font-size:14.5px;background:rgba(3,
 code.py{color:#00E5C0;background:rgba(0,229,192,.08);border:1px solid rgba(0,229,192,.25);border-radius:6px;padding:1px 6px;margin-left:2px;white-space:normal;overflow-wrap:anywhere}
 .stats code.py{display:block;margin:4px 0 2px;font-size:11px;padding:1px 5px}
 .stats code.py{font-size:10.5px;letter-spacing:-.02em}
+/* Лекция M2 */
+.fml{margin:12px 0;padding:12px 18px;border-left:3px solid var(--teal);border-radius:0 12px 12px 0;background:rgba(0,229,192,.07);font-size:18px;color:var(--white);overflow-x:auto}
+.fml small{display:block;margin-top:4px;font-size:14px;color:var(--mute)}
+.exm{margin:18px 0;padding:16px 18px;border-radius:16px;border:1px solid rgba(0,191,255,.4);background:rgba(0,191,255,.06)}
+.exm h3{margin:0 0 8px;color:var(--blue);font-size:19px}
+.exm ol{padding-left:1.3rem;margin:8px 0}.exm li+li{margin-top:.45em}
+.m2 .lsec>h3{margin:22px 0 8px;font-size:20px}
+.flip5{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.flip5 .flip{min-height:150px}
+.m2 .ctl select,.m2 .ctl input[type=number]{margin-left:8px;background:var(--ink);color:var(--white);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:15px var(--sans)}
+.m2 .ctl input[type=number]{width:110px}
+.err td.okc{background:rgba(0,229,192,.12)}.err td.badc{background:rgba(255,79,145,.12)}
+.lg{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 5px 0 12px;vertical-align:-1px}.lg:first-child{margin-left:0}
+.nw2 td:nth-child(n+2),.nw3 td:nth-child(n+3){white-space:nowrap}
+.exm h3{margin-top:0!important}#smp .ctl .btn,#clt .ctl .btn{margin:0}
