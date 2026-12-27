@@ -1,0 +1,49 @@
+/* Страница «О преподавателе» (дополняет modules.css) */
+.ahero{display:grid;grid-template-columns:minmax(200px,300px) 1fr;gap:32px;align-items:center;margin-top:14px;padding:24px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(115deg,rgba(14,47,107,.65),rgba(3,14,36,.8));box-shadow:0 24px 70px rgba(0,0,0,.4)}
+.ahero>img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:16px;box-shadow:0 14px 36px rgba(0,0,0,.5)}
+.ahero h1{font-size:clamp(28px,3.8vw,44px);margin:0 0 8px}
+.role{margin:0;color:var(--teal);font-weight:600;font-size:17px}
+.org{margin:2px 0 14px;color:var(--mute)}
+.ahero .intro{margin:0 0 18px;color:#D3E1F7;font-size:17px;max-width:44em}
+.alinks{display:flex;flex-wrap:wrap;gap:10px}
+.alinks a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);text-decoration:none;font-weight:600;font-size:15px;overflow-wrap:anywhere}
+.alinks a:hover{border-color:var(--blue);background:rgba(0,191,255,.12)}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0 30px;padding:0;list-style:none}
+.facts li{padding:14px 18px;border-radius:14px;border:1px solid var(--line);background:var(--glass);color:#B7C9E8;font-size:15px;line-height:1.4}
+.facts b{display:block;font-size:28px;line-height:1.2;color:var(--white)}
+.about .stiles{grid-template-columns:repeat(4,1fr);gap:14px}
+.about .stile{position:relative;color:var(--white);font:700 17px/1.3 var(--sans)}
+.about .stile img{position:absolute;inset:0}
+.about .stile .cap2{display:none}
+/* Запасной вид плитки, пока нет картинки */
+.about .stile.nopic{aspect-ratio:auto;min-height:104px;padding:14px;background:linear-gradient(150deg,var(--navy-3),var(--ink));border-color:rgba(0,191,255,.25)}
+.about .stile.nopic .cap2{display:block}
+.about .stile.nopic.on{border-color:var(--teal)}
+html:not(.js) .about .spanel{display:block;margin-bottom:16px}
+.about .spanel{padding:26px 28px}
+.about .spanel h2,.about .spanel h3{color:var(--pink)}
+.about .spanel h2{font-size:26px;margin:0 0 12px}
+.about .spanel h3{font-size:19px;margin:26px 0 8px}
+.about .spanel p{max-width:none;margin:0 0 12px}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:112px 1fr;gap:18px;padding:14px 0;border-top:1px solid var(--line)}
+.tl li:first-child{border-top:0}
+.tl time{color:var(--teal);font-weight:700}
+.tl b{color:var(--white)}
+.tl small{display:block;margin-top:3px;font-size:15px;color:#B7C9E8}
+.pubs{margin:0;padding:0;list-style:none}
+.pubs li{padding:11px 0;border-top:1px solid var(--line)}
+.pubs li:first-child{border-top:0}
+.pubs em{font-style:normal;font-weight:600;color:var(--white)}
+.set{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px;padding:0;list-style:none}
+.set li{padding:6px 14px;border-radius:999px;border:1px solid rgba(0,191,255,.35);background:rgba(3,14,36,.45);font-size:15px}
+.two2{display:grid;grid-template-columns:1fr 1fr;gap:4px 40px}
+.crs{margin:0;padding:0;list-style:none}
+.crs li{padding:9px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.45}
+.crs li:first-child{border-top:0}
+.crs time{color:var(--teal);font-weight:700;margin-right:8px}
+@media(max-width:900px){.facts,.about .stiles{grid-template-columns:repeat(2,1fr)}.two2{grid-template-columns:1fr}}
+@media(max-width:700px){.about .stile.nopic{font-size:14px;padding:8px}.ahero{grid-template-columns:1fr;gap:20px;padding:18px}.ahero>img{max-width:260px}.about .spanel{padding:20px 18px}.tl li{grid-template-columns:1fr;gap:2px}}
+.nm{color:var(--teal)}
+.set.grn li{color:var(--teal);border-color:rgba(0,229,192,.45)}
+.about #s-publications h3{color:var(--teal)}
