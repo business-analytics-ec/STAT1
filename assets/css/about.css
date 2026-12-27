@@ -47,3 +47,5 @@ html:not(.js) .about .spanel{display:block;margin-bottom:16px}
 .nm{color:var(--teal)}
 .set.grn li{color:var(--teal);border-color:rgba(0,229,192,.45)}
 .about #s-publications h3{color:var(--teal)}
+.alinks a{color:var(--teal);border-color:rgba(0,229,192,.45)}
+.alinks a:hover{border-color:var(--teal);background:rgba(0,229,192,.12)}
