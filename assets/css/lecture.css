@@ -115,3 +115,9 @@ code.py{color:#00E5C0;background:rgba(0,229,192,.08);border:1px solid rgba(0,229
 .m3 .ctl .btn{margin:0}
 .m3 .ctl input[type=range]{width:190px}
 @media(max-width:560px){.m3 .ctl label{display:block;width:100%}.m3 .ctl select{display:block;width:100%;margin:4px 0 0}.m3 .ctl input[type=range]{display:block;width:100%;margin:6px 0 0}}
+.fx{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.fx label{padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);cursor:pointer;font-size:14.5px;color:#D3E1F7}
+.fx label:has(input:checked){border-color:var(--teal);background:rgba(0,229,192,.14)}
+.fx input{accent-color:var(--teal);margin-right:4px}
+@media(max-width:560px){#bd-t th,#bd-t td{padding:7px 6px;font-size:13px}}
+#bd-t td.g{color:var(--teal)}#bd-t td.x{color:var(--pink)}
