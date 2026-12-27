@@ -34,6 +34,21 @@
       $('#m-res2').innerHTML = `<h3>Задание M2</h3><p class="k">Вариант № ${j.variant}, попыток: ${j.attempts}, обновлено: ${esc(j.updated)}.</p><div class="mts">` + Object.keys(T2).map((k, i) => `<div class="mt"><span>Задание ${i + 1}</span><b>${Math.round(j.parts[k] * 10) / 10} / ${j.max[k]}</b></div>`).join('') + `<div class="mt"><span>Итого M2 (лучшая попытка)</span><b>${j.total} / 100</b></div></div>`;
     } catch (e) { }
   }
+  /* ---------- M3 (так же, как M2) ---------- */
+  const T3 = { t1: 'Т1 Выбор метода', t2: 'Т2 Связь показателей', t3: 'Т3 Прогноз', t4: 'Т4 Множественная регрессия', t5: 'Т5 Влиятельное наблюдение', t6: 'Т6 ANCOVA и вывод' };
+  async function load3() {
+    try {
+      const s = await send({ action: 'm3summary' }); if (!s.ok || !s.perTask) return; $('#g-m3').hidden = false;
+      $('#g3-kpi').innerHTML = [['Получили вариант', s.started, 'студентов'], ['Сдали задание M3', s.submitted, 'студентов'], ['Средний балл', s.avg == null ? '—' : s.avg, s.median == null ? '' : 'медиана ' + s.median + ', максимум ' + s.max]].map(t => `<div class="mt"><span>${t[0]}</span><b>${t[1]}</b><i>${t[2]}</i></div>`).join('');
+      $('#g3-task').innerHTML = s.submitted ? '<div class="bars">' + Object.keys(T3).map(k => `<div class="row"><span class="nm">${T3[k]}</span><span class="tr"><i style="width:${s.perTask[k]}%"></i></span><span class="v">${Math.round(s.perTask[k])}</span></div>`).join('') + '</div>' : '<p class="empty-note">Пока никто не сдал задание.</p>';
+    } catch (e) { }
+  }
+  async function me3(email, code) {
+    try {
+      const j = await send({ action: 'm3me', email, code }); if (!j.ok || !j.parts) return;
+      $('#m-res3').innerHTML = `<h3>Задание M3</h3><p class="k">Вариант № ${j.variant}, попыток: ${j.attempts}, обновлено: ${esc(j.updated)}.</p><div class="mts">` + Object.keys(T3).map((k, i) => `<div class="mt"><span>Задание ${i + 1}</span><b>${Math.round(j.parts[k] * 10) / 10} / ${j.max[k]}</b></div>`).join('') + `<div class="mt"><span>Итого M3 (лучшая попытка)</span><b>${j.total} / 100</b></div></div>`;
+    } catch (e) { }
+  }
   async function load() {
     const e = $('#g-err'); e.hidden = true;
     if (!ok()) { e.hidden = false; e.textContent = 'Сервер оценок пока не подключён.'; $('#g-upd').textContent = ''; return; }
@@ -44,7 +59,7 @@
   async function me() {
     const email = $('#m-email').value.trim().toLowerCase(), code = $('#m-code').value.trim().toUpperCase(), m = $('#m-msg');
     if (!email || !code) { m.textContent = 'Введите e-mail и код.'; return; }
-    m.textContent = 'Проверяем…'; $('#m-res').innerHTML = $('#m-res2').innerHTML = ''; me2(email, code);
+    m.textContent = 'Проверяем…'; $('#m-res').innerHTML = $('#m-res2').innerHTML = $('#m-res3').innerHTML = ''; me2(email, code); me3(email, code);
     try {
       const r = await fetch(cfg.REG_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'me', email, code }) }), j = JSON.parse(await r.text());
       if (!j.ok) { m.textContent = j.msg || 'Не удалось.'; return; }
@@ -54,5 +69,5 @@
       $('#m-res').innerHTML = '<h3>Задание M1</h3><div class="mts">' + Object.keys(N).map(k => `<div class="mt"><span>${N[k]}</span><b>${j.parts[k]} / ${j.max[k]}</b></div>`).join('') + `<div class="mt"><span>Итого (лучшая попытка)</span><b>${j.total} / 100</b></div></div>`;
     } catch (x) { m.textContent = 'Ошибка: ' + x.message; }
   }
-  document.addEventListener('DOMContentLoaded', () => { $('#g-refresh').onclick = () => { load(); if (ok()) load2(); }; $('#m-go').onclick = me; load(); if (ok()) load2(); });
+  document.addEventListener('DOMContentLoaded', () => { $('#g-refresh').onclick = () => { load(); if (ok()) { load2(); load3(); } }; $('#m-go').onclick = me; load(); if (ok()) { load2(); load3(); } });
 })();

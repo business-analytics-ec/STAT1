@@ -15,4 +15,4 @@
 input[type=text],input[type=email]{font:inherit;font-size:14px;color:var(--white);background:#0B2A5E;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
 .btn.sm{padding:10px 22px;font-size:15px}
 .empty-note{color:var(--mute);font-size:13.5px}
-#g-m2[hidden]{display:none}
+#g-m2[hidden],#g-m3[hidden]{display:none}
