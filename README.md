@@ -8,7 +8,7 @@
 index.html            главная страница
 assets/css/site.css   общие стили
 assets/js/            hero.js (анимация), charts.js (миниатюры, диаграмма баллов), site.js
-assets/img/           логотип (almau.jpg) и иллюстрации
+assets/img/           логотип (almau-white.png) и иллюстрации
 modules/m1-eda/ … m6-ml/   страницы модулей (лекция, симуляция, задания, тест)
 data/                 открытые наборы данных (.csv)
 downloads/            шаблоны отчётов и рубрики для студентов
