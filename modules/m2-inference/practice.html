@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M2 · Практическое задание · Статистический анализ с Excel и R/Python</title>
+<meta name="theme-color" content="#061B40">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="stylesheet" href="../../assets/css/modules.css">
+<link rel="stylesheet" href="../../assets/css/simulator.css">
+<link rel="stylesheet" href="../../assets/css/practice.css">
+</head>
+<body class="m2">
+<a class="skip" href="#main">К содержанию</a>
+<header class="top"><div class="wrap"><a class="logo" href="../../index.html" aria-label="На главную"><img src="../../assets/img/almau-white.png" alt="Almaty Management University" onerror="this.parentNode.style.opacity=0"></a><div class="ttl"><span class="eyebrow c">AlmaU · SEF 2134 · M2 · Практическое задание</span><h1 style="font-size:clamp(26px,3.6vw,42px)">От выборки к решению</h1></div><a class="back" href="index.html#practice">← К модулю M2</a></div></header>
+
+<div class="wrap" id="main">
+<p class="lead">Тренировочное задание с оценкой: 100 баллов, до 3 попыток, засчитывается лучшая. У каждого студента свой вариант данных. Считать можно в Excel или в Python прямо на этой странице: баллы не зависят от инструмента. Расчёты проверяются автоматически на сервере, вывод набирается вручную. Во всех заданиях α = 0,05.</p>
+
+<section class="card" id="p-login">
+  <h2>1. Вход и вариант</h2>
+  <div id="login-form" class="ctl">
+    <label>E-mail в домене @almau.edu.kz<input type="email" id="p-email" autocomplete="username" placeholder="name.surname@almau.edu.kz"></label>
+    <label>Код доступа (выдаётся при регистрации)<input type="text" id="p-code" autocomplete="current-password" maxlength="12" style="text-transform:uppercase" placeholder="ABC123"></label>
+    <button type="button" class="btn sm" id="p-go">Получить вариант</button>
+    <a class="k" href="../../register.html">Нет кода? Зарегистрируйтесь</a>
+  </div>
+  <p id="p-msg" class="k" role="status"></p>
+  <div id="variant" hidden></div>
+</section>
+
+<div id="work" hidden>
+<section class="card">
+  <h2>2. Инструменты</h2>
+  <p><b>Excel.</b> Скачайте файл своего варианта: данные каждого задания лежат на отдельном листе. <b>Python.</b> Запустите среду ниже: данные уже загружены в переменные, ничего устанавливать не нужно. Первая загрузка занимает до двух минут и требует доступа к <code>cdn.jsdelivr.net</code>.</p>
+  <div class="ctl sact"><button type="button" class="btn sm" id="dl-x">Скачать данные (Excel)</button><button type="button" class="ghost" id="py-start">Запустить Python</button><span id="py-status" class="k" role="status">Python не запущен</span></div>
+  <p class="k"><b>Как вводить ответы.</b> Дробная часть через запятую или точку, не меньше двух знаков после запятой, p-значения — не меньше трёх. Если p очень мало, можно ввести 0,000. Введённое сохраняется в этом браузере до отправки.</p>
+</section>
+
+<section class="card task" id="task1">
+  <h2>Задание 1. Какой критерий выбрать <small>10 баллов</small></h2>
+  <p>Прочитайте пять ситуаций. Для каждой выберите критерий и нулевую гипотезу, которую он проверяет.</p>
+  <div class="tw"><table class="tb" id="t1tab"><thead><tr><th>№</th><th>Ситуация</th><th>Критерий</th><th>Нулевая гипотеза</th></tr></thead><tbody></tbody></table></div>
+  <div class="data" data-d="1"></div>
+</section>
+
+<section class="card task" id="task2">
+  <h2>Задание 2. Выборка районов и доверительный интервал <small>15 баллов</small></h2>
+  <p>Из всех районов и городов Казахстана случайно, без возвращения, отобрали 30. Показатель: <b id="t2l"></b>. Оцените среднюю по всем районам. Постройте 95-процентный доверительный интервал с t-распределением, в стандартной ошибке учтите бесповторный отбор:</p>
+  <p class="fml">SE = s / √n · √(1 − n / N)</p>
+  <div class="data" data-d="2"></div>
+  <div class="agrid one" data-g="t2"></div>
+  <div class="cell" data-cell="c2"></div>
+</section>
+
+<section class="card task" id="task3">
+  <h2>Задание 3. Соблюдается ли норматив <small>20 баллов</small></h2>
+  <p>Служба доставки обещает среднее время <b id="t3m"></b> минут и долю жалоб <b id="t3p"></b>. <b>а)</b> По выборке из 25 заказов проверьте, отличается ли среднее время от обещанного: t-критерий, двусторонний. <b>б)</b> По <b id="t3n"></b> заказам, из которых жалобы были в <b id="t3k"></b>, проверьте, отличается ли доля жалоб от обещанной: z-критерий, двусторонний, стандартная ошибка по доле из H₀.</p>
+  <p class="k">Данные условные.</p>
+  <div class="data" data-d="3"></div>
+  <div class="agrid one" data-g="t3"></div>
+  <div class="cell" data-cell="c3"></div>
+</section>
+
+<section class="card task" id="task4">
+  <h2>Задание 4. Две группы: независимые и парные <small>20 баллов</small></h2>
+  <p><b>а)</b> Две версии страницы заказа показали разным покупателям. Сравните средний чек: критерий Уэлча, двусторонний, разность <b>B − A</b>. <b>б)</b> У 12 продавцов измерили продажи за неделю до тренинга и после него. Проверьте, изменились ли продажи: парный t-критерий, двусторонний, разность <b>после − до</b>.</p>
+  <p class="k">Данные условные.</p>
+  <div class="data" data-d="4"></div>
+  <div class="agrid one" data-g="t4"></div>
+  <div class="cell" data-cell="c4"></div>
+</section>
+
+<section class="card task" id="task5">
+  <h2>Задание 5. Однофакторный ANOVA <small>15 баллов</small></h2>
+  <p>В трёх филиалах измерили время обслуживания клиента, мин, по 8 наблюдений. Проверьте, одинаковы ли средние. Затем по критерию Тьюки найдите, сколько пар филиалов различается значимо. Табличное значение q(0,05; 3; 21) = 3,565.</p>
+  <p class="k">Данные условные. Если F не значим, число пар равно 0.</p>
+  <div class="data" data-d="5"></div>
+  <div class="agrid one" data-g="t5"></div>
+  <div class="cell" data-cell="c5"></div>
+</section>
+
+<section class="card task" id="task6">
+  <h2>Задание 6. Двухфакторный ANOVA и вывод для руководителя <small>20 баллов</small></h2>
+  <p>Интернет-магазин рассылал предложения по двум каналам новым и постоянным клиентам. Результат — сумма заказа, тыс. тг, по 5 заказов в каждой группе. Проверьте оба главных эффекта и взаимодействие. Если взаимодействие значимо, определите его тип по линиям средних: линии пересекаются — беспорядочное, не пересекаются — порядковое.</p>
+  <p class="k">Данные условные.</p>
+  <div class="data" data-d="6"></div>
+  <div class="agrid one" data-g="t6"></div>
+  <div class="cell" data-cell="c6"></div>
+  <h3>Вывод для руководителя <small class="k">12 баллов из 20</small></h3>
+  <p>Напишите 5–7 предложений: какой канал выбрать для новых и для постоянных клиентов, зависит ли действие канала от типа клиента, насколько результаты значимы, что ещё важно из заданий 3–5. Приведите не меньше трёх чисел из своих расчётов и дайте рекомендацию.</p>
+  <p class="k"><b>Текст нужно набрать вручную:</b> вставка отключена. Сервер проверяет объём, совпадение чисел с расчётами, взаимодействие, значимость, рекомендацию и итог. Преподаватель может изменить оценку.</p>
+  <textarea id="t6" rows="9" maxlength="2500" autocomplete="off" spellcheck="true" aria-label="Вывод для руководителя"></textarea>
+  <p class="k"><span id="t6n">0</span> предложений · <span id="t6w" class="msg-bad"></span></p>
+</section>
+
+<section class="card" id="answers">
+  <h2>3. Отправка</h2>
+  <p>Проверьте, что заполнены все поля. Если считали в Python и записали результаты в словарь <code>ANS</code>, нажмите «Подставить из Python».</p>
+  <div class="ctl sact"><button type="button" class="btn sm" id="send">Отправить на проверку</button><button type="button" class="ghost" id="fill">Подставить из Python (ANS)</button><span id="att" class="k"></span></div>
+  <p id="s-msg" class="k" role="status"></p>
+  <div id="result"></div>
+</section>
+</div>
+<p class="src">Задание тренировочное: баллы попадают в раздел «Оценки» сайта. Официальные оценки выставляются в Platonus/Moodle. Показатели районов: Бюро национальной статистики РК (stat.gov.kz), обработка автора курса. Ответов и ключей на сайте нет. Теория: <a href="lecture.html">лекция, часть 1</a>, <a href="lecture-anova.html">часть 2</a>. Потренироваться: <a href="simulator.html">симулятор</a>.</p>
+</div>
+<script src="../../assets/js/config.js"></script>
+<script src="../../assets/js/practice-m2.js"></script>
+<script src="../../assets/js/sigma.js"></script>
+</body>
+</html>

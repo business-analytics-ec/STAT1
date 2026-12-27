@@ -30,3 +30,16 @@ input:focus-visible,textarea:focus-visible{outline:2px solid var(--teal);outline
 #t1tab th{text-align:left}
 .cell .hbtns{margin-left:auto;display:flex;gap:8px}
 .cell pre.hint{margin:8px 0 0;padding:10px 12px;border-radius:10px;background:rgba(0,229,192,.08);border:1px dashed var(--turq,#00E5C0);font:13px/1.5 var(--mono);color:#d8fff7;white-space:pre-wrap}
+
+/* Практика M2 */
+.agrid.one{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.agrid select{width:auto;max-width:190px}.agrid select.ok{border-color:var(--teal);background:rgba(0,229,192,.14)}.agrid select.bad{border-color:var(--pink);background:rgba(255,79,145,.14)}
+.cell .bar{overflow:visible;border:0;background:none;box-shadow:none;height:auto;padding:4px 0}
+.fml{font:600 18px var(--mono);color:var(--teal);padding:10px 14px;border-radius:10px;background:#030E24;overflow-x:auto}
+.data details{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0}.data summary{cursor:pointer;font-weight:600;font-size:14px}
+.data .tw{overflow:auto;max-height:300px;margin-top:8px}.data .tb td,.data .tb th{text-align:left}
+#t1tab.m2 td:nth-child(2){color:var(--white);font-size:14px;min-width:240px;white-space:normal}#t1tab.m2 select{width:235px;max-width:235px}
+.m2 .task p{margin:0 0 10px}.m2 .task .fml{margin:10px 0}.m2 .sact{margin-top:12px}
+.tw{overflow-x:auto}
+@media(max-width:760px){#t1tab.m2 thead{display:none}#t1tab.m2 tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}#t1tab.m2 td{display:block;border:0;padding:4px 0}#t1tab.m2 td:first-child::before{content:"Ситуация "}#t1tab.m2 select{width:100%;max-width:none}}
+@media(max-width:600px){.cell .bar{flex-wrap:wrap}.cell .bar>.k{display:none}.cell .hbtns{margin-left:0;flex-wrap:wrap}.hbtns .btn{white-space:nowrap}.agrid.one{grid-template-columns:1fr}.agrid input{width:110px}.agrid select{max-width:150px}}
