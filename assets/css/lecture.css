@@ -106,3 +106,12 @@ code.py{color:#00E5C0;background:rgba(0,229,192,.08);border:1px solid rgba(0,229
 .m2 .chooser{display:flex;margin:12px 0}
 .m2 .chooser select{max-width:100%;min-width:0}.m2 .chooser label{max-width:100%}.m2 .lab .gb{margin-bottom:10px}
 @media(max-width:560px){.m2 .chooser label{display:block;width:100%}.m2 .chooser select{display:block;width:100%;margin:4px 0 0}}
+/* Лекция M3 */
+.m3 .lsec>h3{margin:22px 0 8px;font-size:20px}
+.m3 .ctl select{margin-left:8px;max-width:100%;background:var(--ink);color:var(--white);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:15px var(--sans)}
+.m3 .num td:nth-child(n+2),.m3 .num th:nth-child(n+2){text-align:right;white-space:nowrap}
+.m3 .adv{margin:16px 0;padding:14px 18px;border-radius:14px;border:1px solid rgba(139,124,255,.4);background:rgba(139,124,255,.06)}
+.m3 .adv summary{cursor:pointer;font-weight:600;color:var(--white)}
+.m3 .ctl .btn{margin:0}
+.m3 .ctl input[type=range]{width:190px}
+@media(max-width:560px){.m3 .ctl label{display:block;width:100%}.m3 .ctl select{display:block;width:100%;margin:4px 0 0}.m3 .ctl input[type=range]{display:block;width:100%;margin:6px 0 0}}
