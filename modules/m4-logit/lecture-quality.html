@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M4 · Лекция, часть 2 · Статистический анализ с Excel и R/Python</title>
+<meta name="theme-color" content="#061B40">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="stylesheet" href="../../assets/css/modules.css">
+<link rel="stylesheet" href="../../assets/css/lecture.css">
+</head>
+<body>
+<a class="skip" href="#main">К содержанию</a>
+<header class="top"><div class="wrap"><a class="logo" href="../../index.html" aria-label="На главную"><img src="../../assets/img/almau-white.png" alt="Almaty Management University" onerror="this.parentNode.style.opacity=0"></a><div class="ttl"><span class="eyebrow c">AlmaU · SEF 2134 · M4 · Лекция</span><h1 style="font-size:clamp(26px,3.6vw,42px)">Качество классификации</h1></div><a class="back" href="index.html#lecture">← К модулю M4</a></div></header>
+
+<div class="wrap lec m4">
+<nav class="toc" aria-label="Содержание лекции">
+<b>Часть 2</b>
+<a href="#s0">Цели и план</a>
+<a href="#s1">1. Две выборки</a>
+<a href="#s2">2. Матрица ошибок</a>
+<a href="#s3">3. Метрики качества</a>
+<a href="#s4">4. Выбор порога</a>
+<a href="#s5">5. ROC-кривая и AUC</a>
+<a href="#s6">6. Надёжна ли оценка</a>
+<a href="#s7">7. Редкий класс, калибровка</a>
+<a href="#s8">8. Другие модели</a>
+<a href="#s9">9. Excel, Python, R</a>
+<a href="#s10">10. Самопроверка</a>
+<a href="#src">Источники</a>
+<a href="lecture.html">← Часть 1: модель</a>
+</nav>
+
+<main id="main" class="body">
+
+<section id="s0" class="lsec">
+<h2>Цели и план лекции</h2>
+<p class="lead">В части 1 мы построили модель, которая даёт вероятность роста населения района. Теперь проверим, насколько хорошо она отличает растущие районы от остальных. И главное: справится ли она с районами, которых не видела?</p>
+<div class="goals">
+<div><b>Знать</b><span>обучающая и тестовая выборки, матрица ошибок, accuracy, precision, recall, специфичность, F1, ROC-кривая и AUC, калибровка</span></div>
+<div><b>Уметь</b><span>считать метрики вручную, сравнивать их на двух выборках, выбирать порог с учётом цены ошибок</span></div>
+<div><b>Применять</b><span>Excel, Python и R для оценки качества классификации и наглядного отчёта о модели</span></div>
+</div>
+<p class="meta">Недели 6–7 · Интерактивные блоки отмечены значком ▶</p>
+<p>Данные те же: 228 районов и городов Казахстана, 2022–2025 годы, y = 1, если население выросло. Факторы: город, доля детей, log₂ численности.</p>
+</section>
+
+<section id="s1" class="lsec">
+<h2>1. Обучающая и тестовая выборки</h2>
+<p>Проверять модель на тех же данных, на которых её построили, — всё равно что дать студентам на экзамене уже разобранные задачи. Поэтому данные случайно делят на две части.</p>
+<div class="cards3" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+<div class="card"><h3>Обучающая (train)</h3><p style="margin:0">По ней находят коэффициенты и выбирают порог. Обычно 70–80% данных.</p></div>
+<div class="card"><h3>Тестовая (test)</h3><p style="margin:0">Её откладывают и используют один раз, в конце. Показывает, чего ждать на новых данных.</p></div>
+</div>
+<div class="tbl-wrap"><table class="dt num"><thead><tr><th>Выборка</th><th>Районов</th><th>Выросло</th><th>Не выросло</th><th>Доля выросших</th></tr></thead><tbody>
+<tr><td>Обучающая, 70%</td><td>159</td><td>52</td><td>107</td><td>32,7%</td></tr>
+<tr><td>Тестовая, 30%</td><td>69</td><td>23</td><td>46</td><td>33,3%</td></tr>
+</tbody></table></div>
+<p>Доли почти равны не случайно: разбиение <b>стратифицированное</b>. Районы с ростом и без него делили отдельно, чтобы состав выборок был одинаковым.</p>
+<div class="exm"><h3>Пример 1. Модель по обучающей выборке</h3>
+<div class="tbl-wrap"><table class="dt num"><thead><tr><th>Фактор</th><th>b</th><th>Ст. ошибка</th><th>z</th><th>p</th><th>OR</th><th>95% интервал OR</th></tr></thead><tbody>
+<tr><td>Константа (Intercept)</td><td>−13,842</td><td>2,305</td><td>−6,00</td><td>&lt; 0,001</td><td>—</td><td>—</td></tr>
+<tr><td>Город</td><td>1,334</td><td>0,724</td><td>1,84</td><td>0,065</td><td>3,80</td><td>0,92–15,7</td></tr>
+<tr><td>Доля детей, %</td><td>0,161</td><td>0,058</td><td>2,80</td><td><b>0,005</b></td><td>1,18</td><td>1,05–1,32</td></tr>
+<tr><td>log₂ численности</td><td>1,363</td><td>0,290</td><td>4,70</td><td><b>&lt; 0,001</b></td><td>3,91</td><td>2,21–6,90</td></tr>
+</tbody></table></div>
+<p>Коэффициенты близки к модели из части 1. Фактор «город» формально стал незначимым (p = 0,065): наблюдений меньше, стандартные ошибки больше. Величина эффекта почти не изменилась, OR 3,80 против 3,71, поэтому фактор оставляем.</p></div>
+<p class="note"><b>Утечка данных.</b> Так называют ситуацию, когда сведения о тестовой выборке попадают в обучение, и оценка выходит завышенной. Поэтому средние для заполнения пропусков, параметры стандартизации, отбор факторов и порог определяют <b>только по обучающей выборке</b>. У нас есть оговорка: факторы мы отобрали в части 1 по всем 228 районам, так что тест здесь не вполне «чистый».</p>
+</section>
+
+<section id="s2" class="lsec">
+<h2>2. Порог и матрица ошибок</h2>
+<p>Модель даёт вероятность, а решение должно быть «да» или «нет». Для этого задают <b>порог</b>: если вероятность не меньше порога, прогноз «вырастет». Чаще всего начинают с 0,5.</p>
+<p>Каждый район попадает в одну из четырёх клеток <b>матрицы ошибок</b>.</p>
+<div class="tbl-wrap"><table class="dt"><thead><tr><th></th><th>Прогноз: не вырастет (0)</th><th>Прогноз: вырастет (1)</th></tr></thead><tbody>
+<tr><th>Факт: не выросло (0)</th><td><b>TN</b>, верный отказ</td><td><b>FP</b>, ложная тревога (ошибка I рода)</td></tr>
+<tr><th>Факт: выросло (1)</th><td><b>FN</b>, пропуск (ошибка II рода)</td><td><b>TP</b>, верное попадание</td></tr>
+</tbody></table></div>
+<p>Буква T (true) означает, что прогноз верен, F (false) — что неверен. Вторая буква показывает сам прогноз: P — «да», N — «нет».</p>
+<div class="lab" id="cm">
+<div class="gh"><b>▶ Матрицы ошибок на двух выборках</b><span>Модель обучена только на 159 районах</span></div>
+<div class="ctl"><label>Порог: <b id="cm-v"></b><input id="cm-t" type="range" min="0.05" max="0.95" step="0.01" value="0.5"></label></div>
+<div class="cm2" id="cm-m"></div>
+<div class="tbl-wrap"><table class="dt num" id="cm-r"></table></div>
+<canvas id="cm-h" height="400" role="img" aria-label="Распределение предсказанных вероятностей по классам на обучающей и тестовой выборках"></canvas>
+<p class="k"><i class="lg" style="background:#00E5C0"></i>выросло<i class="lg" style="background:#FF4F91"></i>не выросло. Белая линия — порог. Ошибки: розовое справа от линии и бирюзовое слева</p>
+<div class="out" id="cm-o" aria-live="polite"></div>
+</div>
+<p>Чем ярче клетка, тем большая доля своей строки в неё попала. В хорошей матрице яркая диагональ «TN – TP».</p>
+</section>
+
+<section id="s3" class="lsec">
+<h2>3. Метрики качества</h2>
+<div class="tbl-wrap"><table class="dt"><thead><tr><th>Метрика</th><th>Формула</th><th>На какой вопрос отвечает</th></tr></thead><tbody>
+<tr><td><b>Accuracy</b>, доля верных ответов</td><td>(TP + TN) / n</td><td>Как часто модель права?</td></tr>
+<tr><td><b>Precision</b>, точность</td><td>TP / (TP + FP)</td><td>Модель сказала «вырастет». Можно ли ей верить?</td></tr>
+<tr><td><b>Recall</b>, полнота, чувствительность</td><td>TP / (TP + FN)</td><td>Какую долю выросших районов модель нашла?</td></tr>
+<tr><td><b>Специфичность</b></td><td>TN / (TN + FP)</td><td>Какую долю невыросших она распознала?</td></tr>
+<tr><td><b>F1</b></td><td>2 · P · R / (P + R)</td><td>Хороши ли одновременно точность P и полнота R?</td></tr>
+</tbody></table></div>
+<div class="exm"><h3>Пример 2. Считаем вручную, порог 0,5</h3>
+<div class="tbl-wrap"><table class="dt num"><thead><tr><th></th><th>TN</th><th>FP</th><th>FN</th><th>TP</th><th>Всего</th></tr></thead><tbody>
+<tr><td>Обучающая</td><td>99</td><td>8</td><td>10</td><td>42</td><td>159</td></tr>
+<tr><td>Тестовая</td><td>43</td><td>3</td><td>1</td><td>22</td><td>69</td></tr>
+</tbody></table></div>
+<p>Расчёт для тестовой выборки:</p>
+<ol>
+<li>Accuracy = (22 + 43) / 69 = 0,942.</li>
+<li>Precision = 22 / (22 + 3) = 0,880.</li>
+<li>Recall = 22 / (22 + 1) = 0,957.</li>
+<li>Специфичность = 43 / (43 + 3) = 0,935.</li>
+<li>F1 = 2 · 0,880 · 0,957 / (0,880 + 0,957) = 0,917.</li>
+</ol>
+<div class="tbl-wrap"><table class="dt num"><thead><tr><th>Метрика</th><th>Обучающая</th><th>Тестовая</th></tr></thead><tbody>
+<tr><td>Accuracy</td><td>0,887</td><td>0,942</td></tr>
+<tr><td>Precision</td><td>0,840</td><td>0,880</td></tr>
+<tr><td>Recall</td><td>0,808</td><td>0,957</td></tr>
+<tr><td>Специфичность</td><td>0,925</td><td>0,935</td></tr>
+<tr><td>F1</td><td>0,824</td><td>0,917</td></tr>
+<tr><td>AUC (раздел 5)</td><td>0,936</td><td>0,979</td></tr>
+</tbody></table></div>
+<canvas id="bar-c" height="300" role="img" aria-label="Метрики на обучающей и тестовой выборках"></canvas>
+<p class="k"><i class="lg" style="background:#00BFFF"></i>обучающая<i class="lg" style="background:#8B7CFF"></i>тестовая</p>
+<p><b>Ответ:</b> на тестовой выборке модель ошиблась в 4 районах из 69. Она нашла 22 из 23 выросших районов, а из 25 её прогнозов «вырастет» сбылись 22.</p></div>
+<h3>С чем сравнивать accuracy</h3>
+<p>Всегда сравнивайте её с простым правилом «отвечать как большинство». Если всем районам тестовой выборки предсказать «не вырастет», accuracy будет 46 / 69 = 0,667. Модель даёт 0,942, то есть заметно лучше.</p>
+<h3>Как читать разницу между выборками</h3>
+<div class="tbl-wrap"><table class="dt"><thead><tr><th>Что видим</th><th>Что это обычно значит</th></tr></thead><tbody>
+<tr><td>Обучающая 0,99, тестовая 0,70</td><td><b>Переобучение</b>: модель запомнила данные, а не закономерность. Нужно меньше факторов или больше наблюдений</td></tr>
+<tr><td>Обе низкие, около правила большинства</td><td><b>Недообучение</b>: факторов недостаточно или они не связаны с результатом</td></tr>
+<tr><td>Обе высокие и близкие</td><td>Модель хорошо работает и на новых данных</td></tr>
+<tr><td>Тестовая выше обучающей, как у нас</td><td>Чаще всего случайность разбиения. Проверим это в разделе 6</td></tr>
+</tbody></table></div>
+<details class="adv"><summary>Углублённо: F-мера с весом β</summary>
+<p>F1 одинаково ценит точность и полноту. Если полнота важнее, берут β &gt; 1, если точность — β &lt; 1.</p>
+<div class="fml">F<sub>β</sub> = (1 + β²) · P · R / (β² · P + R)</div>
+<p>Для тестовой выборки F₂ = 5 · 0,880 · 0,957 / (4 · 0,880 + 0,957) = 0,940. Она выше F1, потому что полнота у модели выше точности.</p></details>
+</section>
+
+<section id="s4" class="lsec">
+<h2>4. Как выбрать порог</h2>
+<p>Порог 0,5 — не закон. Чем он ниже, тем чаще модель говорит «вырастет»: полнота растёт, а точность обычно падает. Чем выше, тем наоборот.</p>
+<div class="lab" id="pt">
+<div class="gh"><b>▶ Метрики при разных порогах</b></div>
+<div class="gb" id="pt-b"><button type="button" data-s="0" class="right">Обучающая</button><button type="button" data-s="1">Тестовая</button></div>
+<canvas id="pt-c" height="320" role="img" aria-label="Точность, полнота и F1 в зависимости от порога"></canvas>
+<p class="k"><i class="lg" style="background:#00BFFF"></i>precision<i class="lg" style="background:#FF4F91"></i>recall<i class="lg" style="background:#00E5C0"></i>F1</p>
+<div class="ctl"><label>Порог: <b id="pt-v"></b><input id="pt-t" type="range" min="0.05" max="0.95" step="0.01" value="0.5"></label></div>
+<div class="stats" id="pt-s"></div>
+<div class="out" id="pt-o" aria-live="polite"></div>
+</div>
+<h3>Цена ошибок</h3>
+<p>Ошибки редко стоят одинаково. Допустим, по прогнозу решают, где строить школу.</p>
+<ul class="defs">
+<li><b>FN:</b> район вырос, а школу не построили. Дети учатся в три смены.</li>
+<li><b>FP:</b> школу построили, а район не вырос. Здание наполовину пустует.</li>
+</ul>
+<p>Если пропуск дороже ложной тревоги в c раз и вероятности модели верны, выгодный порог равен:</p>
+<div class="fml">t = 1 / (1 + c)<small>c = 1 даёт 0,5; c = 3 даёт 0,25; c = 9 даёт 0,10</small></div>
+<div class="lab" id="co">
+<div class="gh"><b>▶ Порог с учётом цены ошибок</b><span>FP стоит 1, FN стоит c</span></div>
+<div class="ctl"><label>Во сколько раз пропуск дороже, c: <b id="co-v"></b><input id="co-r" type="range" min="1" max="10" step="1" value="5"></label></div>
+<canvas id="co-c" height="300" role="img" aria-label="Суммарная цена ошибок в расчёте на 100 районов при разных порогах"></canvas>
+<p class="k"><i class="lg" style="background:#00BFFF"></i>обучающая<i class="lg" style="background:#8B7CFF"></i>тестовая<i class="lg" style="background:#fff"></i>порог 1 / (1 + c)</p>
+<div class="stats" id="co-s"></div>
+<div class="out" id="co-o" aria-live="polite"></div>
+</div>
+<p class="note"><b>Порог выбирают по обучающей выборке</b> или заранее, исходя из цены ошибок. Если подбирать его по тестовой, она перестаёт быть независимой проверкой.</p>
+</section>
+
+<section id="s5" class="lsec">
+<h2>5. ROC-кривая и AUC</h2>
+<p>Метрики из раздела 3 зависят от порога. <b>ROC-кривая</b> показывает модель сразу при всех порогах.</p>
+<div class="fml">TPR = TP / (TP + FN) &nbsp;&nbsp;&nbsp; FPR = FP / (FP + TN)<small>TPR — это полнота. FPR — доля ложных тревог среди объектов класса 0, то есть 1 − специфичность</small></div>
+<div class="lab" id="ro">
+<div class="gh"><b>▶ ROC-кривые двух выборок</b></div>
+<div class="ctl"><label>Порог: <b id="ro-v"></b><input id="ro-t" type="range" min="0.02" max="0.98" step="0.01" value="0.5"></label></div>
+<canvas id="ro-c" height="420" role="img" aria-label="ROC-кривые на обучающей и тестовой выборках"></canvas>
+<p class="k"><i class="lg" style="background:#00BFFF"></i>обучающая, AUC 0,936<i class="lg" style="background:#8B7CFF"></i>тестовая, AUC 0,979<i class="lg" style="background:#9DB2D6"></i>пунктир: случайное угадывание</p>
+<div class="stats" id="ro-s"></div>
+<div class="out" id="ro-o" aria-live="polite"></div>
+</div>
+<ul class="defs">
+<li><b>Лучшая точка — левый верхний угол (0; 1)</b>: все выросшие районы найдены, ложных тревог нет.</li>
+<li><b>Точка (1; 1)</b> означает, что модель всем говорит «да». Это не успех.</li>
+<li><b>Диагональ</b> соответствует случайному угадыванию.</li>
+</ul>
+<h3>AUC: площадь под кривой</h3>
+<p>AUC = 0,979 на тестовой выборке читают так: если взять наугад один выросший и один невыросший район, с вероятностью 97,9% модель даст выросшему более высокую оценку.</p>
+<div class="tbl-wrap"><table class="dt"><thead><tr><th>AUC</th><th>Как понимать</th></tr></thead><tbody>
+<tr><td>0,5</td><td>модель не лучше монеты</td></tr>
+<tr><td>0,7–0,8</td><td>приемлемое различение</td></tr>
+<tr><td>0,8–0,9</td><td>хорошее</td></tr>
+<tr><td>выше 0,9</td><td>отличное. Но при значениях около 1 проверьте, нет ли утечки данных</td></tr>
+<tr><td>ниже 0,5</td><td>модель путает классы: возможно, перевёрнута кодировка 0 и 1</td></tr>
+</tbody></table></div>
+<p class="k">Границы условные. В медицине и кредитном скоринге требования различаются.</p>
+<p class="note"><b>AUC не выбирает порог и не гарантирует точных вероятностей.</b> Он оценивает только порядок: ставит ли модель «да» выше, чем «нет».</p>
+</section>
+
+<section id="s6" class="lsec">
+<h2>6. Насколько надёжна сама оценка</h2>
+<p>В тестовой выборке всего 69 районов, и один район меняет accuracy на 1,4 пункта. Другое случайное разбиение дало бы другие числа. Проверьте.</p>
+<div class="lab" id="sp">
+<div class="gh"><b>▶ Новое разбиение</b><span>Каждый раз модель строится заново</span></div>
+<div class="ctl"><button class="btn sm" id="sp-1" type="button">Одно новое разбиение</button><button class="btn sm ghost" id="sp-n" type="button">Сразу 200</button><button class="btn sm ghost" id="sp-0" type="button">Сбросить</button></div>
+<canvas id="sp-c" height="360" role="img" aria-label="Распределение accuracy при разных случайных разбиениях"></canvas>
+<p class="k"><i class="lg" style="background:#00BFFF"></i>обучающая<i class="lg" style="background:#8B7CFF"></i>тестовая. Белая линия: наше разбиение, 0,942</p>
+<div class="stats" id="sp-s"></div>
+<div class="out" id="sp-o" aria-live="polite"></div>
+</div>
+<p>По 500 разбиениям accuracy в среднем равна 0,896 на обучающей и <b>0,887 на тестовой</b> выборке. На тестовой она меняется гораздо сильнее: в 95% случаев от 0,82 до 0,94. Нашему разбиению повезло: 0,942 лежит у верхней границы.</p>
+<h3>Кросс-валидация</h3>
+<p>Чтобы не зависеть от одного разбиения, данные делят на k частей, например на 10. Модель строят 10 раз: каждый раз одна часть служит тестовой, остальные девять — обучающими. Каждый район ровно один раз оказывается в тесте.</p>
+<div class="tbl-wrap"><table class="dt num"><thead><tr><th>Способ оценки</th><th>Accuracy</th><th>AUC</th></tr></thead><tbody>
+<tr><td>Обучающая выборка (159)</td><td>0,887</td><td>0,936</td></tr>
+<tr><td>Одна тестовая выборка (69)</td><td>0,942</td><td>0,979</td></tr>
+<tr><td><b>Кросс-валидация, 10 частей (228)</b></td><td><b>0,886</b></td><td><b>0,943</b></td></tr>
+</tbody></table></div>
+<p><b>Вывод:</b> на новых районах честнее ожидать accuracy около 0,89, а не 0,94. Переобучения нет: оценки на обучающей выборке и в кросс-валидации совпадают.</p>
+</section>
+
+<section id="s7" class="lsec">
+<h2>7. Редкий класс и калибровка</h2>
+<h3>Несбалансированные классы</h3>
+<div class="exm"><h3>Пример 3. Accuracy 95%, а пользы нет</h3>
+<p>Из 1000 клиентов кредит не вернули 50. Модель всем отвечает «вернёт».</p>
+<ol>
+<li>Accuracy = 950 / 1000 = 0,95. Выглядит отлично.</li>
+<li>Recall для невозврата = 0 / 50 = 0. Модель не нашла ни одного проблемного клиента.</li>
+<li><b>Вывод:</b> при редком классе accuracy обманывает. Смотрите на полноту, точность и F1 редкого класса.</li>
+</ol></div>
+<p>В наших данных соотношение 33% и 67%. Это умеренный перекос, и accuracy использовать можно, но рядом с правилом большинства (0,667).</p>
+<p>Что делать при сильном перекосе: снизить порог; задать классам веса; уравнять классы повторным отбором. Последнее делают <b>только в обучающей выборке</b>. После весов и повторного отбора вероятности модели смещаются, их нельзя читать буквально.</p>
+<details class="adv"><summary>Углублённо: кривая «точность – полнота»</summary>
+<p>При редком классе ROC-кривая может выглядеть слишком хорошо: знаменатель FPR огромен, и сотни ложных тревог почти не видны. Тогда строят кривую precision – recall. Её обобщает средняя точность (average precision, AP): у нас 0,902 на обучающей и 0,966 на тестовой выборке. Случайная модель дала бы AP, равную доле класса 1, то есть около 0,33.</p></details>
+<h3>Калибровка: можно ли верить вероятностям</h3>
+<p>Если модель говорит «70%», то среди таких районов вырасти должны примерно 70%. Это и есть <b>калибровка</b>. Районы делят на группы по прогнозу и сравнивают с фактом.</p>
+<div class="tbl-wrap"><table class="dt num"><thead><tr><th>Прогноз модели</th><th>Районов</th><th>Средний прогноз</th><th>Выросло на самом деле</th></tr></thead><tbody>
+<tr><td>до 5%</td><td>90</td><td>1,2%</td><td>2,2%</td></tr>
+<tr><td>5–20%</td><td>42</td><td>11,0%</td><td>14,3%</td></tr>
+<tr><td>20–50%</td><td>25</td><td>34,9%</td><td>28,0%</td></tr>
+<tr><td>50–80%</td><td>22</td><td>68,8%</td><td>59,1%</td></tr>
+<tr><td>больше 80%</td><td>49</td><td>92,8%</td><td>95,9%</td></tr>
+</tbody></table></div>
+<div class="exm" style="padding-bottom:6px"><canvas id="cal-c" height="340" role="img" aria-label="Калибровка: средний прогноз и фактическая доля выросших районов"></canvas>
+<p class="k">Прогнозы кросс-валидации по всем 228 районам. Размер точки — число районов. Чем ближе точки к пунктиру, тем точнее вероятности</p></div>
+<p>Точки лежат близко к диагонали, вероятностям можно верить. Общую ошибку вероятностей измеряет <b>показатель Брайера</b>, средний квадрат разности p и y: 0,090 на обучающей и 0,060 на тестовой выборке. Прогноз «всем одинаковая вероятность 0,33» дал бы 0,22. Меньше — лучше.</p>
+</section>
+
+<section id="s8" class="lsec">
+<h2>8. Если ответов больше двух, и другие случаи</h2>
+<p>Этот раздел углублённый: он показывает, куда двигаться дальше.</p>
+<details class="adv"><summary>Пробит-модель</summary>
+<p>Вместо сигмоиды используют функцию нормального распределения. На наших 228 районах вероятности двух моделей различаются не больше чем на 0,06, ln L равен −60,5 у пробита и −60,2 у логита. Коэффициенты пробита примерно в 1,7–2,2 раза меньше и не дают отношений шансов, поэтому в практике чаще берут логит.</p></details>
+<details class="adv"><summary>Полиномиальная (мультиномиальная) модель: категории без порядка</summary>
+<p>Нужна, если ответов три и больше и порядка между ними нет: выбранный тариф, вид транспорта. Одну категорию берут за базу, для каждой из остальных получают своё уравнение. Коэффициенты читают относительно базы.</p></details>
+<details class="adv"><summary>Порядковая модель: категории с порядком</summary>
+<p>Подходит для оценок «плохо – средне – хорошо». Разделим районы на три группы: население снизилось больше чем на 3% (99 районов), снизилось не более чем на 3% (54), выросло (75).</p>
+<div class="tbl-wrap"><table class="dt num"><thead><tr><th>Фактор</th><th>OR</th><th>p</th></tr></thead><tbody><tr><td>Город</td><td>5,16</td><td>&lt; 0,001</td></tr><tr><td>Доля детей, %</td><td>1,27</td><td>&lt; 0,001</td></tr><tr><td>log₂ численности</td><td>3,83</td><td>&lt; 0,001</td></tr></tbody></table></div>
+<p>Отношение шансов здесь относится к переходу в <i>более высокую</i> группу. Модель предполагает, что оно одинаково для обеих границ; это допущение проверяют отдельно.</p></details>
+<details class="adv"><summary>Полное разделение</summary>
+<p>Если какой-то фактор безошибочно делит «да» и «нет», оценка максимального правдоподобия уходит в бесконечность. Признаки: огромный коэффициент, ещё более огромная стандартная ошибка, предупреждение программы о сходимости. Мы были близки к этому: из 19 районов внутри городов выросли 18. Поэтому в факторе «город» они объединены с остальными городами. Другие выходы: укрупнить категории, взять регуляризацию или поправку Фирта.</p></details>
+</section>
+
+<section id="s9" class="lsec">
+<h2>9. Расчёт в Excel, Python и R</h2>
+<p>В файле <a href="../../downloads/M4_rayony_RK.xlsx" download>M4_rayony_RK.xlsx</a> есть лист «Выборки»: для каждого района указана выборка (train или test) и вероятность p по модели из примера 1. Так результаты в трёх программах совпадут.</p>
+<div class="tabs" role="tablist" id="cd-tabs"><button class="tb on" data-t="py" type="button">Python</button><button class="tb" data-t="rr" type="button">R</button><button class="tb" data-t="xl" type="button">Excel</button></div>
+<div class="tp on" id="c-py"><pre><code>import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import statsmodels.formula.api as smf
+from sklearn.model_selection import train_test_split, StratifiedKFold
+from sklearn.metrics import (accuracy_score, precision_score, recall_score, f1_score,
+                             roc_auc_score, brier_score_loss, confusion_matrix,
+                             ConfusionMatrixDisplay, RocCurveDisplay)
+
+df = pd.read_excel('M4_rayony_RK.xlsx', sheet_name='2022-2025')
+df['log2pop'] = np.log2(df['pop_start'])
+
+# 1. Разбиение 70/30 с сохранением долей классов
+train, test = train_test_split(df, test_size=0.3, stratify=df['growth'],
+                               random_state=42)
+
+# 2. Модель только по обучающей выборке
+f = 'growth ~ town + children + log2pop'
+m = smf.logit(f, data=train).fit()
+print(m.summary())
+
+# 3. Метрики на двух выборках
+def metrics(data, t=0.5):
+    p = m.predict(data)
+    y, pred = data['growth'], (p >= t).astype(int)
+    return {'accuracy': accuracy_score(y, pred),
+            'precision': precision_score(y, pred),
+            'recall': recall_score(y, pred),
+            'specificity': recall_score(y, pred, pos_label=0),
+            'F1': f1_score(y, pred),
+            'AUC': roc_auc_score(y, p),
+            'Brier': brier_score_loss(y, p)}
+print(pd.DataFrame({'train': metrics(train), 'test': metrics(test)}).round(3))
+
+# 4. Матрицы ошибок рядом
+fig, ax = plt.subplots(1, 2, figsize=(10, 4))
+for a, data, name in zip(ax, [train, test], ['Обучающая', 'Тестовая']):
+    pred = (m.predict(data) >= 0.5).astype(int)
+    ConfusionMatrixDisplay.from_predictions(
+        data['growth'], pred, display_labels=['не выросло', 'выросло'],
+        cmap='Blues', colorbar=False, ax=a)
+    a.set_title(name); a.set_xlabel('Прогноз'); a.set_ylabel('Факт')
+plt.tight_layout(); plt.show()
+
+# 5. ROC-кривые на одном графике
+fig, ax = plt.subplots(figsize=(5, 5))
+for data, name in [(train, 'Обучающая'), (test, 'Тестовая')]:
+    RocCurveDisplay.from_predictions(data['growth'], m.predict(data), name=name, ax=ax)
+ax.plot([0, 1], [0, 1], '--', color='gray'); plt.show()
+
+# 6. Кросс-валидация, 10 частей
+p_cv = np.zeros(len(df))
+cv = StratifiedKFold(n_splits=10, shuffle=True, random_state=42)
+for a, b in cv.split(df, df['growth']):
+    p_cv[b] = smf.logit(f, data=df.iloc[a]).fit(disp=0).predict(df.iloc[b])
+print(accuracy_score(df['growth'], p_cv >= 0.5), roc_auc_score(df['growth'], p_cv))
+# 0.886 и 0.943</code></pre></div>
+<div class="tp" id="c-rr"><pre><code># install.packages(c("readxl", "caret", "pROC"))
+library(caret); library(pROC)
+df &lt;- readxl::read_excel("M4_rayony_RK.xlsx", sheet = "Выборки")
+df$log2pop &lt;- log2(df$pop_start)
+
+# Готовое разбиение из файла (свое: caret::createDataPartition)
+train &lt;- subset(df, sample == "train"); test &lt;- subset(df, sample == "test")
+m &lt;- glm(growth ~ town + children + log2pop, data = train, family = binomial)
+summary(m)
+
+# Матрица ошибок и метрики для каждой выборки
+for (d in list(train, test)) {
+  p &lt;- predict(m, d, type = "response")
+  pred &lt;- factor(as.integer(p &gt;= 0.5), levels = c(1, 0))
+  fact &lt;- factor(d$growth, levels = c(1, 0))
+  print(confusionMatrix(pred, fact, mode = "everything"))
+}
+
+# ROC-кривые
+r1 &lt;- roc(train$growth, predict(m, train, type = "response"))
+r2 &lt;- roc(test$growth, predict(m, test, type = "response"))
+plot(r1, col = "deepskyblue3"); lines(r2, col = "slateblue")
+legend("bottomright", c(paste("train", round(auc(r1), 3)),
+                        paste("test", round(auc(r2), 3))),
+       col = c("deepskyblue3", "slateblue"), lwd = 2)</code></pre>
+<p class="k">pROC по умолчанию откладывает по горизонтали специфичность от 1 до 0. Вид кривой тот же.</p></div>
+<div class="tp" id="c-xl"><p>На листе «Выборки» столбец B — growth, F — выборка, G — вероятность p. Впишите порог 0,5 в ячейку <code>J1</code>, а в ячейку <code>J2</code> слово test.</p>
+<div class="tbl-wrap"><table class="dt"><thead><tr><th>Ячейка</th><th>Что считаем</th><th>Формула</th><th>Результат</th></tr></thead><tbody>
+<tr><td>J3</td><td>TP</td><td><code>=СЧЁТЕСЛИМН(F:F;J2;B:B;1;G:G;"&gt;="&amp;J1)</code></td><td>22</td></tr>
+<tr><td>J4</td><td>FP</td><td><code>=СЧЁТЕСЛИМН(F:F;J2;B:B;0;G:G;"&gt;="&amp;J1)</code></td><td>3</td></tr>
+<tr><td>J5</td><td>FN</td><td><code>=СЧЁТЕСЛИМН(F:F;J2;B:B;1;G:G;"&lt;"&amp;J1)</code></td><td>1</td></tr>
+<tr><td>J6</td><td>TN</td><td><code>=СЧЁТЕСЛИМН(F:F;J2;B:B;0;G:G;"&lt;"&amp;J1)</code></td><td>43</td></tr>
+<tr><td>J7</td><td>Accuracy</td><td><code>=(J3+J6)/СУММ(J3:J6)</code></td><td>0,942</td></tr>
+<tr><td>J8</td><td>Precision</td><td><code>=J3/(J3+J4)</code></td><td>0,880</td></tr>
+<tr><td>J9</td><td>Recall</td><td><code>=J3/(J3+J5)</code></td><td>0,957</td></tr>
+<tr><td>J10</td><td>F1</td><td><code>=2*J8*J9/(J8+J9)</code></td><td>0,917</td></tr>
+<tr><td>J11</td><td>AUC</td><td><code>=СУММПРОИЗВ((F2:F229=J2)*(B2:B229=1)*СЧЁТЕСЛИМН(F2:F229;J2;B2:B229;0;G2:G229;"&lt;"&amp;G2:G229))/((J3+J5)*(J4+J6))</code></td><td>0,979</td></tr>
+</tbody></table></div>
+<p>Замените test на train в ячейке J2 — все метрики пересчитаются для обучающей выборки. Формула AUC буквально считает, в какой доле пар выросший район получил оценку выше невыросшего.</p>
+<p><b>Матрица с цветом.</b> Соберите TN, FP, FN, TP в таблицу 2 × 2 и примените <i>Главная → Условное форматирование → Цветовые шкалы</i>.</p></div>
+</section>
+
+<section id="s10" class="lsec">
+<h2>10. Самопроверка</h2>
+<div class="exm"><h3>Образец вывода</h3>
+<p>Модель обучена на 159 районах и проверена на 69. При пороге 0,5 на тестовой выборке accuracy 0,942 (правило большинства даёт 0,667), precision 0,880, recall 0,957, F1 0,917, AUC 0,979; на обучающей accuracy 0,887, F1 0,824, AUC 0,936. По десятикратной кросс-валидации accuracy 0,886 и AUC 0,943. Признаков переобучения нет, более высокий результат на тестовой выборке объясняется её малым размером. Вероятности близки к фактическим долям. Модель пригодна для предварительного отбора растущих районов, но не заменяет анализ причин.</p></div>
+<div class="game" id="g1"><div class="gh"><b>▶ Тренажёр: на какую метрику смотреть?</b><span class="gsc"></span></div><div class="gq"></div><div class="gb"></div><div class="out" aria-live="polite"></div><button class="btn sm gnx" type="button" hidden>Далее</button></div>
+<p class="hint">▶ Ответьте на вопросы: результат виден сразу. Это тренировка, оценка в рейтинг не идёт.</p>
+<div id="quiz"></div>
+<div class="out big" id="q-res" aria-live="polite"></div>
+<p>Логистическая регрессия — не единственный способ классификации. Деревья решений и другие методы машинного обучения рассмотрим в модуле M6, а метрики останутся теми же.</p>
+</section>
+
+<section id="src" class="lsec">
+<h2>Источники</h2>
+<ol class="src">
+<li>Брюс П., Брюс Э., Гедек П. Практическая статистика для специалистов Data Science. — 2-е изд. — СПб.: БХВ-Петербург, 2021. — 352 с., гл. 5, с. 233–249.</li>
+<li>James G., Witten D., Hastie T., Tibshirani R. An Introduction to Statistical Learning. — Springer, 2021 (R), 2023 (Python), гл. 4 и 5. <a href="https://www.statlearning.com/" target="_blank" rel="noopener noreferrer">statlearning.com</a></li>
+<li>scikit-learn User Guide: оценка качества моделей. <a href="https://scikit-learn.org/stable/user_guide.html" target="_blank" rel="noopener noreferrer">scikit-learn.org</a></li>
+<li>Тютюнникова М.В. Обучение модели логистической регрессии: блокнот Python (AlmaU).</li>
+<li>Бюро национальной статистики Агентства по стратегическому планированию и реформам РК: численность и состав населения по районам, 2022–2025 годы. <a href="https://stat.gov.kz" target="_blank" rel="noopener noreferrer">stat.gov.kz</a></li>
+</ol>
+<nav class="pn"><a href="lecture.html">← Часть 1</a><a href="index.html">К модулю M4</a></nav>
+</section>
+
+</main>
+</div>
+
+<footer><div class="wrap"><p>Разработано для студентов SE, IS, DS, PM &nbsp;|&nbsp; Курс: Статистический анализ (SEF 2134)</p><p>© Almaty Management University &nbsp;|&nbsp; School of Digital Technologies and Economics &nbsp;|&nbsp; 2026</p></div></footer>
+<script src="../../assets/js/lecture-m4-quality.js"></script>
+<script src="../../assets/js/site.js"></script>
+<script src="../../assets/js/sigma.js"></script>
+</body>
+</html>

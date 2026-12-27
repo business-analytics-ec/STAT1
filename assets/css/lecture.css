@@ -134,3 +134,9 @@ code.py{color:#00E5C0;background:rgba(0,229,192,.08);border:1px solid rgba(0,229
 @media(max-width:560px){.m4 .ctl label{display:block;width:100%}.m4 .ctl select{display:block;width:100%;margin:4px 0 0}.m4 .ctl input[type=range]{display:block;width:100%;margin:6px 0 0}}
 .m4 .lab .gb{margin-bottom:10px}
 @media(max-width:560px){.m4 #bd-t th,.m4 #bd-t td{padding:7px 6px;font-size:13px}}
+.cm2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:10px 0 14px}
+.cmx h4{margin:0 0 8px;font-size:15px}.cg{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;align-items:center}
+.cg em{font:normal 600 12px var(--sans);color:var(--mute);text-align:center}
+.cc{padding:12px 8px;border-radius:12px;border:1px solid var(--line);text-align:center}
+.cc i{display:block;font:normal 600 12px var(--mono);color:var(--white)}.cc b{display:block;font-size:28px;line-height:1.2;color:var(--white)}.cc span{font-size:12px;color:#D3E1F7}
+@media(max-width:700px){.cm2{grid-template-columns:1fr}}
