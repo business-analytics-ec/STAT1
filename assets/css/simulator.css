@@ -62,3 +62,17 @@ dt{color:var(--mute)}dd{margin:0;font-weight:600;text-align:right}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .grid2>.col{min-width:0}
 @media(max-width:900px){.grid2>.col{display:contents}.grid2>.col>.card:last-child{order:2;margin-bottom:16px}.grid2>aside{order:1}}
+
+/* Симулятор M2 */
+.ctl.sact{justify-content:flex-start;padding:0;border:0;background:none;align-items:center;gap:10px}
+.ctl.sact button{margin:0}
+.concl{font-size:15px;color:#D3E1F7}.concl p{margin:0 0 8px}.concl p:last-child{margin:0}
+.task ol{margin:0 0 10px;padding-left:20px;font-size:15px;color:#D3E1F7}.task li{margin:4px 0}
+.task .tq{margin:0;padding:11px 14px;border-radius:12px;border:1px solid rgba(0,229,192,.4);background:rgba(0,229,192,.08);font-size:15px}
+.jh{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}.jh h3{margin:0}.jh span{display:flex;flex-wrap:wrap;gap:8px}
+.jt{overflow-x:auto;margin-top:8px}.jt .tb th,.jt .tb td,.atab .tb th,.atab .tb td{white-space:nowrap}
+.atab{overflow-x:auto}
+.ssb{display:flex;height:26px;margin-top:12px;border-radius:8px;overflow:hidden;font-size:12px;font-weight:700;color:#031024}
+.ssb span{display:grid;place-items:center;min-width:0;overflow:hidden;white-space:nowrap}
+.drag{cursor:ns-resize;touch-action:none}
+.pnext{margin-top:10px}

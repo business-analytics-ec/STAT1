@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M2 · Симулятор · Статистический анализ с Excel и R/Python</title>
+<meta name="theme-color" content="#061B40">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="stylesheet" href="../../assets/css/modules.css">
+<link rel="stylesheet" href="../../assets/css/simulator.css">
+</head>
+<body>
+<a class="skip" href="#main">К содержанию</a>
+<header class="top"><div class="wrap"><a class="logo" href="../../index.html" aria-label="На главную"><img src="../../assets/img/almau.jpg" alt="" onerror="this.parentNode.style.opacity=0"></a><div class="ttl"><span class="eyebrow c">AlmaU · SEF 2134 · M2 · Симулятор</span><h1 style="font-size:clamp(26px,3.6vw,42px)">Симулятор: от выборки к выводу</h1></div><a class="back" href="index.html#simulator">← К модулю M2</a></div></header>
+
+<div class="wrap" id="main">
+<p id="sim-error" class="warn" hidden></p>
+<div id="sim-app">
+<div class="stabs" role="tablist" aria-label="Сцены симулятора">
+  <button class="stab on" role="tab" data-sc="clt"><i>1</i>Предельная теорема</button>
+  <button class="stab" role="tab" data-sc="ci"><i>2</i>Доверительный интервал</button>
+  <button class="stab" role="tab" data-sc="ht"><i>3</i>Проверка гипотезы</button>
+  <button class="stab" role="tab" data-sc="av"><i>4</i>ANOVA: один фактор</button>
+  <button class="stab" role="tab" data-sc="tw"><i>5</i>ANOVA: взаимодействие</button>
+</div>
+
+<section class="scene on" id="sc-clt">
+  <h2>Центральная предельная теорема</h2>
+  <p class="lead">Берите выборки из совокупности и следите за их средними. Каждая выборка даёт одну среднюю, из многих средних складывается своё распределение.</p>
+  <div class="ctl"><label>Совокупность<select id="c-pop"></select></label><label>Объём выборки n: <output id="c-n-o"></output><input type="range" id="c-n" min="0" max="10" step="1" value="3"></label>
+  <label class="ck"><input type="checkbox" id="c-zoom">растянуть ось средних</label></div>
+  <div class="ctl sact"><button type="button" class="btn sm" id="c-1">Взять 1 выборку</button><button type="button" class="ghost" id="c-100">+100 выборок</button><button type="button" class="ghost" id="c-1000">+1000 выборок</button><button type="button" class="ghost" id="c-0">Сбросить</button></div>
+  <div class="grid2"><div class="col"><div class="card"><h3>Совокупность и последняя выборка</h3><div id="c-top" class="chart"></div><h3>Средние всех выборок</h3><div id="c-bot" class="chart"></div></div><div class="card concl" id="c-concl" aria-live="polite"></div></div>
+  <aside><div class="card"><h3>Показатели</h3><div id="c-m" class="mts"></div></div><div class="card" id="c-pred"></div></aside></div>
+  <div class="card task"><h3>Задание</h3><ol><li>Выберите «Население районов и городов РК». При n = 1 возьмите 1000 выборок и запишите результат.</li><li>Повторите для n = 5, 30 и 100. Каждый раз записывайте результат.</li><li>Повторите шаги для совокупности с двумя пиками.</li></ol><p class="tq"><b>Вопрос для вывода.</b> Как меняются форма и разброс распределения средних с ростом n? При каком n нормальная кривая уже хорошо описывает средние и почему для разных совокупностей это n разное?</p></div>
+  <div class="card"><div class="jh"><h3>Журнал наблюдений</h3><span><button type="button" class="ghost" id="c-log">Записать текущий результат</button> <button type="button" class="ghost" id="c-copy" disabled>Скопировать таблицу</button> <button type="button" class="ghost" id="c-clr" disabled>Очистить</button></span></div><div class="jt" id="c-jr"><p class="k">Записывайте результат после каждого шага задания: таблица пригодится для вывода. При закрытии страницы журнал не сохраняется.</p></div></div>
+</section>
+
+<section class="scene" id="sc-ci">
+  <h2>Доверительный интервал и его надёжность</h2>
+  <p class="lead">По каждой выборке строится свой интервал. Среднюю совокупности μ мы здесь знаем, поэтому видим, какие интервалы её накрыли, а какие промахнулись. На практике этого не видно.</p>
+  <div class="ctl"><label>Совокупность<select id="i-pop"></select></label><label>Объём выборки n: <output id="i-n-o"></output><input type="range" id="i-n" min="0" max="7" step="1" value="3"></label>
+  <label>Доверительная вероятность<select id="i-cl"><option value="0.8">80%</option><option value="0.9">90%</option><option value="0.95" selected>95%</option><option value="0.99">99%</option></select></label>
+  <label>Способ расчёта<select id="i-me"><option value="t">σ неизвестна: s и t-распределение</option><option value="zs">ошибочно: s и z вместо t</option><option value="z">σ известна: z</option></select></label></div>
+  <div class="ctl sact"><button type="button" class="btn sm" id="i-1">Построить 1 интервал</button><button type="button" class="ghost" id="i-100">+100 интервалов</button><button type="button" class="ghost" id="i-5000">+5000 интервалов</button><button type="button" class="ghost" id="i-0">Сбросить</button></div>
+  <div class="grid2"><div class="col"><div class="card"><h3>Последние 100 интервалов</h3><p class="k"><span class="g">Бирюзовый</span> накрыл μ, <span class="r">розовый</span> промахнулся. Точка — средняя выборки.</p><div id="i-ch" class="chart"></div></div><div class="card concl" id="i-concl" aria-live="polite"></div></div>
+  <aside><div class="card"><h3>Показатели</h3><div id="i-m" class="mts"></div></div><div class="card" id="i-pred"></div></aside></div>
+  <div class="card task"><h3>Задание</h3><ol><li>Совокупность «Рост», n = 10. Постройте 5000 интервалов для 80%, 95% и 99%. Запишите фактическую долю накрытий и ширину.</li><li>При n = 5 и 95% сравните расчёт с t-распределением и ошибочный расчёт с z.</li><li>Возьмите «Население районов и городов РК», 95%, и сравните n = 5 и n = 100.</li></ol><p class="tq"><b>Вопрос для вывода.</b> Что означает «доверительная вероятность 95%»? В каких случаях фактическая доля накрытий оказалась ниже обещанной и почему?</p></div>
+  <div class="card"><div class="jh"><h3>Журнал наблюдений</h3><span><button type="button" class="ghost" id="i-log">Записать текущий результат</button> <button type="button" class="ghost" id="i-copy" disabled>Скопировать таблицу</button> <button type="button" class="ghost" id="i-clr" disabled>Очистить</button></span></div><div class="jt" id="i-jr"><p class="k">Записывайте результат после каждого шага задания: таблица пригодится для вывода. При закрытии страницы журнал не сохраняется.</p></div></div>
+</section>
+
+<section class="scene" id="sc-ht">
+  <h2>Проверка гипотезы: p‑значение, ошибки и мощность</h2>
+  <p class="lead">Магазин проверяет, изменился ли средний чек после обновления сайта. Прежний средний чек — 5000 тг. H₀: μ = 5000. Истинное изменение задаёте вы, а критерий его не знает. Данные условные, σ считаем известной (z‑критерий).</p>
+  <div class="ctl"><label>Истинное изменение, тг: <output id="h-d-o"></output><input type="range" id="h-d" min="-600" max="600" step="50" value="300"></label><label>Стандартное отклонение σ, тг: <output id="h-s-o"></output><input type="range" id="h-s" min="400" max="2400" step="100" value="1200"></label><label>Число покупателей n: <output id="h-n-o"></output><input type="range" id="h-n" min="5" max="300" step="5" value="40"></label>
+  <label>Уровень значимости α<select id="h-a"><option value="0.1">0,10</option><option value="0.05" selected>0,05</option><option value="0.01">0,01</option></select></label>
+  <label>Альтернатива H₁<select id="h-t"><option value="2">μ ≠ 5000 (двусторонняя)</option><option value="1">μ &gt; 5000 (правосторонняя)</option></select></label></div>
+  <div class="ctl sact"><button type="button" class="btn sm" id="h-1">Провести 1 исследование</button><button type="button" class="ghost" id="h-1000">+1000 исследований</button><button type="button" class="ghost" id="h-0">Сбросить</button><button type="button" class="ghost" id="h-null">Сделать H₀ верной</button></div>
+  <div class="grid2"><div class="col"><div class="card"><h3>Где окажется средняя выборки</h3><p class="k" id="h-leg"></p><div id="h-top" class="chart"></div><h3>p‑значения проведённых исследований</h3><div id="h-bot" class="chart"></div></div><div class="card concl" id="h-concl" aria-live="polite"></div></div>
+  <aside><div class="card"><h3>Показатели</h3><div id="h-m" class="mts"></div></div><div class="card" id="h-pred"></div></aside></div>
+  <div class="card task"><h3>Задание</h3><ol><li>Нажмите «Сделать H₀ верной» и проведите 1000 исследований. Какая доля отклонила H₀? Запишите результат.</li><li>Поставьте изменение 300 тг. Найдите n, при котором мощность достигает 80%, и запишите результат.</li><li>При том же n уменьшите α до 0,01. Что стало с мощностью и β?</li></ol><p class="tq"><b>Вопрос для вывода.</b> Почему нельзя одновременно уменьшить обе ошибки, не меняя n? Что означает результат p > α, если мощность исследования всего 35%?</p></div>
+  <div class="card"><div class="jh"><h3>Журнал наблюдений</h3><span><button type="button" class="ghost" id="h-log">Записать текущий результат</button> <button type="button" class="ghost" id="h-copy" disabled>Скопировать таблицу</button> <button type="button" class="ghost" id="h-clr" disabled>Очистить</button></span></div><div class="jt" id="h-jr"><p class="k">Записывайте результат после каждого шага задания: таблица пригодится для вывода. При закрытии страницы журнал не сохраняется.</p></div></div>
+</section>
+
+<section class="scene" id="sc-av">
+  <h2>Однофакторный ANOVA: разброс между группами и внутри групп</h2>
+  <p class="lead">Цена 1 м² в нескольких районах, тыс. тенге, данные условные. Перетаскивайте цветные кружки: это истинные средние районов. F‑критерий видит только выборки и решает, случайны ли различия.</p>
+  <div class="ctl"><label>Районов<select id="a-k"><option>3</option><option>4</option><option>5</option></select></label><label>Разброс внутри района σ: <output id="a-s-o"></output><input type="range" id="a-s" min="10" max="120" step="5" value="60"></label><label>Объявлений в районе n: <output id="a-n-o"></output><input type="range" id="a-n" min="3" max="80" step="1" value="8"></label>
+  <label>α<select id="a-a"><option value="0.1">0,10</option><option value="0.05" selected>0,05</option><option value="0.01">0,01</option></select></label></div>
+  <div class="ctl" id="a-mus" role="group" aria-label="Истинные средние районов"></div>
+  <div class="ctl sact"><button type="button" class="btn sm" id="a-1">Взять новые выборки</button><button type="button" class="ghost" id="a-1000">+1000 повторений</button><button type="button" class="ghost" id="a-eq">Сделать средние равными</button><button type="button" class="ghost" id="a-0">Сбросить</button></div>
+  <div class="grid2"><div class="col"><div class="card"><h3>Выборки по районам</h3><p class="k">Кружок и пунктир — истинная средняя, белая черта — средняя выборки, серая линия — общая средняя.</p><div id="a-top" class="chart"></div><h3>Распределение F при верной H₀</h3><div id="a-bot" class="chart"></div></div><div class="card concl" id="a-concl" aria-live="polite"></div></div>
+  <aside><div class="card"><h3>Таблица ANOVA</h3><div id="a-tab" class="atab"></div><div id="a-bar"></div><div id="a-m" class="mts"></div></div><div class="card" id="a-pred"></div></aside></div>
+  <div class="card task"><h3>Задание</h3><ol><li>Сделайте средние равными, проведите 1000 повторений и запишите долю отклонений H₀.</li><li>Верните исходные средние кнопкой «Сбросить». Меняйте только σ: 20, 60, 120. Запишите F, p и η².</li><li>При σ = 120 увеличивайте n, пока H₀ не станет отклоняться не меньше чем в 90% повторений.</li></ol><p class="tq"><b>Вопрос для вывода.</b> Почему при одних и тех же средних F получается то большим, то маленьким? На какой вопрос значимый F не отвечает?</p></div>
+  <div class="card"><div class="jh"><h3>Журнал наблюдений</h3><span><button type="button" class="ghost" id="a-log">Записать текущий результат</button> <button type="button" class="ghost" id="a-copy" disabled>Скопировать таблицу</button> <button type="button" class="ghost" id="a-clr" disabled>Очистить</button></span></div><div class="jt" id="a-jr"><p class="k">Записывайте результат после каждого шага задания: таблица пригодится для вывода. При закрытии страницы журнал не сохраняется.</p></div></div>
+</section>
+
+<section class="scene" id="sc-tw">
+  <h2>Двухфакторный ANOVA: главные эффекты и взаимодействие</h2>
+  <p class="lead">Зрители оценивают рекламный ролик по 20-балльной шкале. Фактор A — тип ролика, фактор B — день показа. Перетаскивайте кружки: это истинные средние четырёх групп. Данные условные.</p>
+  <div class="ctl"><label>Разброс внутри группы σ: <output id="w-s-o"></output><input type="range" id="w-s" min="0.5" max="6" step="0.5" value="2.5"></label><label>Зрителей в группе n: <output id="w-n-o"></output><input type="range" id="w-n" min="2" max="40" step="1" value="4"></label>
+  <label>α<select id="w-a"><option value="0.1">0,10</option><option value="0.05" selected>0,05</option><option value="0.01">0,01</option></select></label>
+  <label>Готовый пример<select id="w-p"><option value="none">Нет взаимодействия</option><option value="ord">Порядковое взаимодействие</option><option value="cross" selected>Беспорядочное взаимодействие</option><option value="zero">Нет никаких эффектов</option><option value="own" disabled>Свои средние</option></select></label></div>
+  <div class="ctl" id="w-mus" role="group" aria-label="Истинные средние групп"></div>
+  <div class="ctl sact"><button type="button" class="btn sm" id="w-1">Взять новые выборки</button><button type="button" class="ghost" id="w-1000">+1000 повторений</button><button type="button" class="ghost" id="w-0">Сбросить</button></div>
+  <div class="grid2"><div class="col"><div class="card"><h3>График средних</h3><p class="k">Сплошные линии — средние выборок, пунктир и кружки — истинные средние, точки — оценки зрителей.</p><div id="w-top" class="chart"></div><h3>Как часто отклоняли H₀</h3><div id="w-bot" class="chart"></div></div><div class="card concl" id="w-concl" aria-live="polite"></div></div>
+  <aside><div class="card"><h3>Таблица ANOVA</h3><div id="w-tab" class="atab"></div><div id="w-bar"></div><div id="w-m" class="mts"></div></div><div class="card" id="w-pred"></div></aside></div>
+  <div class="card task"><h3>Задание</h3><ol><li>Выберите «Нет взаимодействия», проведите 1000 повторений и запишите доли отклонений для трёх гипотез.</li><li>Выберите «Беспорядочное взаимодействие» и повторите. Сравните F ролика и F взаимодействия.</li><li>Выберите «Порядковое взаимодействие». Увеличивайте n, пока взаимодействие не станет обнаруживаться не меньше чем в 80% повторений.</li></ol><p class="tq"><b>Вопрос для вывода.</b> Почему чтение таблицы начинают со взаимодействия? К какому неверному решению о ролике привёл бы вывод только по главному эффекту во втором шаге?</p></div>
+  <div class="card"><div class="jh"><h3>Журнал наблюдений</h3><span><button type="button" class="ghost" id="w-log">Записать текущий результат</button> <button type="button" class="ghost" id="w-copy" disabled>Скопировать таблицу</button> <button type="button" class="ghost" id="w-clr" disabled>Очистить</button></span></div><div class="jt" id="w-jr"><p class="k">Записывайте результат после каждого шага задания: таблица пригодится для вывода. При закрытии страницы журнал не сохраняется.</p></div></div>
+</section>
+
+<p class="src">Население и возрастной состав районов: Бюро национальной статистики Агентства по стратегическому планированию и реформам РК (stat.gov.kz), 2025 год, обработка автора курса. Остальные данные условные. Отбор повторный. Расчёты выполняются в браузере и носят учебный характер. Теория: <a href="lecture.html">лекция, часть 1</a> и <a href="lecture-anova.html">часть 2 (ANOVA)</a>.</p>
+</div>
+</div>
+<script src="../../assets/js/sim-core.js"></script>
+<script src="../../assets/js/sim-m2.js"></script>
+<script src="../../assets/js/sigma.js"></script>
+</body>
+</html>
