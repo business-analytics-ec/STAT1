@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M4 · Симулятор · Статистический анализ с Excel и R/Python</title>
+<meta name="theme-color" content="#061B40">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="stylesheet" href="../../assets/css/modules.css">
+<link rel="stylesheet" href="../../assets/css/simulator.css">
+</head>
+<body>
+<a class="skip" href="#main">К содержанию</a>
+<header class="top"><div class="wrap"><a class="logo" href="../../index.html" aria-label="На главную"><img src="../../assets/img/almau-white.png" alt="Almaty Management University" onerror="this.parentNode.style.opacity=0"></a><div class="ttl"><span class="eyebrow c">AlmaU · SEF 2134 · M4 · Симулятор</span><h1 style="font-size:clamp(26px,3.6vw,42px)">Симулятор: от вероятности к решению</h1></div><a class="back" href="index.html#simulator">← К модулю M4</a></div></header>
+
+<div class="wrap" id="main">
+<p id="sim-error" class="warn" hidden></p>
+<div id="sim-app">
+<div class="stabs" role="tablist" aria-label="Сцены симулятора">
+  <button class="stab on" role="tab" data-sc="sg"><i>1</i>Сигмоида</button>
+  <button class="stab" role="tab" data-sc="ml"><i>2</i>Правдоподобие</button>
+  <button class="stab" role="tab" data-sc="or"><i>3</i>Отношение шансов</button>
+  <button class="stab" role="tab" data-sc="th"><i>4</i>Порог и ROC</button>
+  <button class="stab" role="tab" data-sc="tt"><i>5</i>Обучение и тест</button>
+</div>
+
+<section class="scene on" id="sc-sg">
+  <h2>Сигмоида: что делают коэффициенты</h2>
+  <p class="lead">Вероятность покупки зависит от дохода клиента: p = 1 / (1 + e⁻ᶻ), z = b₀ + b₁x. Меняйте коэффициенты и сравните двух клиентов, чьи доходы различаются на 100 тыс. тенге. Данные условные.</p>
+  <div class="ctl"><label>Константа b₀: <output id="s-b0-o"></output><input type="range" id="s-b0" min="-10" max="10" step="0.5" value="-5"></label><label>Коэффициент b₁: <output id="s-b1-o"></output><input type="range" id="s-b1" min="-2" max="2" step="0.1" value="1"></label><label>Доход первого клиента x: <output id="s-x-o"></output><input type="range" id="s-x" min="0" max="9" step="0.5" value="4"></label></div>
+  <div class="ctl sact"><button type="button" class="ghost" id="s-flip">Поменять знаки b₀ и b₁</button><button type="button" class="ghost" id="s-0">Сбросить</button></div>
+  <div class="grid2"><div class="col"><div class="card"><h3>Вероятность</h3><p class="k"><span style="color:#00BFFF">Голубая</span> точка — доход x, <span style="color:#8B7CFF">фиолетовая</span> — x + 1. <span class="r">Розовый</span> отрезок — прибавка к вероятности.</p><div id="s-top" class="chart"></div><h3>Логит</h3><p class="k">Та же модель до преобразования: прямая линия. Здесь прибавка всегда равна b₁.</p><div id="s-bot" class="chart"></div></div><div class="card concl" id="s-concl" aria-live="polite"></div></div>
+  <aside><div class="card"><h3>Показатели</h3><div id="s-m" class="mts"></div></div><div class="card" id="s-pred"></div></aside></div>
+  <div class="card task"><h3>Задание</h3><ol><li>При b₀ = −5 и b₁ = 1 запишите результат для x = 0; 4,5 и 9. Что меняется, а что остаётся одинаковым?</li><li>Верните x = 4. Поставьте b₁ = 0, затем b₁ = −1 и b₀ = 5. Запишите OR в каждом случае.</li><li>При b₁ = 1 подберите b₀ так, чтобы вероятность 0,5 приходилась на доход 600 тыс. тенге. Затем при любом b₀ найдите b₁, при котором шансы удваиваются.</li></ol><p class="tq"><b>Вопрос для вывода.</b> Почему об отношении шансов можно сказать одним числом, а о прибавке к вероятности нельзя?</p></div>
+  <div class="card"><div class="jh"><h3>Журнал наблюдений</h3><span><button type="button" class="ghost" id="s-log">Записать текущий результат</button> <button type="button" class="ghost" id="s-copy" disabled>Скопировать таблицу</button> <button type="button" class="ghost" id="s-clr" disabled>Очистить</button></span></div><div class="jt" id="s-jr"><p class="k">Записывайте результат после каждого шага задания: таблица пригодится для вывода. При закрытии страницы журнал не сохраняется.</p></div></div>
+</section>
+<section class="scene" id="sc-ml">
+  <h2>Правдоподобие: подберите кривую сами</h2>
+  <p class="lead">Двенадцать студентов готовились разное время, одни сдали тест, другие нет. Найдите кривую, при которой то, что случилось, наиболее вероятно. Данные условные.</p>
+  <div class="ctl"><label>Данные<select id="k-ds"><option value="exam">Обычная группа</option><option value="sep">Группа, где всё решил порог в часах</option></select></label><label>p = 0,5 при x, часов: <output id="k-t-o"></output><input type="range" id="k-t" min="0" max="9" step="0.01" value="3"></label><label>Крутизна b₁: <output id="k-b-o"></output><input type="range" id="k-b" min="-1" max="20" step="0.01" value="0.3"></label></div>
+  <div class="ctl sact"><button type="button" class="btn sm" id="k-best">Показать лучшую</button><button type="button" class="ghost" id="k-0">Сбросить</button></div>
+  <div class="grid2"><div class="col"><div class="card"><h3>Кривая и студенты</h3><p class="k">Длина полосы — вероятность, которую модель дала <b>реальному</b> исходу: <span class="g">бирюзовая</span> не меньше 0,5, <span class="r">розовая</span> меньше.</p><div id="k-top" class="chart"></div><h3>Вклад каждого студента в ln L</h3><p class="k">Чем выше столбик, тем сильнее студент «удивил» модель. <span class="g">Бирюзовые</span> сдали, <span class="r">розовые</span> нет. Жёлтый пунктир — вклад при p = 0,5.</p><div id="k-bot" class="chart"></div></div><div class="card concl" id="k-concl" aria-live="polite"></div></div>
+  <aside><div class="card"><h3>Показатели</h3><div id="k-m" class="mts"></div></div><div class="card" id="k-pred"></div></aside></div>
+  <div class="card task"><h3>Задание</h3><ol><li>Двигайте ползунки, пока «до максимума» не станет меньше 0,1. Запишите результат.</li><li>Откройте лучшую кривую и сравните со своей. Затем увеличьте b₁ до 5: чей вклад стал худшим и почему?</li><li>Выберите вторую группу. Увеличивайте b₁: 1, 3, 10, 20 — и записывайте ln L. Где максимум?</li></ol><p class="tq"><b>Вопрос для вывода.</b> Почему уверенная ошибка снижает правдоподобие сильнее, чем несколько осторожных прогнозов? Что вы напишете в отчёте, если программа сообщила о полном разделении?</p></div>
+  <div class="card"><div class="jh"><h3>Журнал наблюдений</h3><span><button type="button" class="ghost" id="k-log">Записать текущий результат</button> <button type="button" class="ghost" id="k-copy" disabled>Скопировать таблицу</button> <button type="button" class="ghost" id="k-clr" disabled>Очистить</button></span></div><div class="jt" id="k-jr"><p class="k">Записывайте результат после каждого шага задания: таблица пригодится для вывода. При закрытии страницы журнал не сохраняется.</p></div></div>
+</section>
+<section class="scene" id="sc-or">
+  <h2>Отношение шансов и объём выборки</h2>
+  <p class="lead">Группа A видела старую рекламу, группа B — новую. Истинные вероятности покупки известны только нам. Каждая выборка даёт своё отношение шансов и свой интервал. Данные условные.</p>
+  <div class="ctl"><label>Вероятность в A, %: <output id="o-a-o"></output><input type="range" id="o-a" min="1" max="90" step="1" value="20"></label><label>Вероятность в B, %: <output id="o-b-o"></output><input type="range" id="o-b" min="1" max="90" step="1" value="70"></label><label>Клиентов в группе n: <output id="o-n-o"></output><input type="range" id="o-n" min="0" max="10" step="1" value="3"></label></div>
+  <div class="ctl sact"><button type="button" class="btn sm" id="o-1">Взять новую выборку</button><button type="button" class="ghost" id="o-1000">+1000 выборок</button><button type="button" class="ghost" id="o-eq">Сделать вероятности равными</button><button type="button" class="ghost" id="o-rare">Редкое событие</button><button type="button" class="ghost" id="o-0">Сбросить</button></div>
+  <div class="grid2"><div class="col"><div class="card"><h3>Последние 25 интервалов</h3><p class="k"><span class="g">Бирюзовые</span> накрыли истинное OR (жёлтый пунктир), <span class="r">розовые</span> промахнулись. Белый пунктир — OR = 1, шансы равны.</p><div id="o-top" class="chart"></div><h3>Оценки OR в разных выборках</h3><div id="o-bot" class="chart"></div></div><div class="card concl" id="o-concl" aria-live="polite"></div></div>
+  <aside><div class="card"><h3>Последняя выборка</h3><div id="o-tab" class="atab"></div><div id="o-m" class="mts"></div></div><div class="card" id="o-pred"></div></aside></div>
+  <div class="card task"><h3>Задание</h3><ol><li>При 0,20 и 0,70 сравните OR и отношение вероятностей. Нажмите «Редкое событие» и сравните снова.</li><li>Сделайте вероятности равными (0,20 и 0,20; n = 200) и возьмите 1000 выборок. Как часто H₀ отклоняют по ошибке?</li><li>Поставьте 0,20 и 0,30. Увеличивайте n, пока различие не будут находить не меньше чем в 80% выборок.</li></ol><p class="tq"><b>Вопрос для вывода.</b> Почему фразу «шансы выше в 9 раз» нельзя заменить на «вероятность выше в 9 раз»? Что делать, если интервал OR содержит 1, а выборка мала?</p></div>
+  <div class="card"><div class="jh"><h3>Журнал наблюдений</h3><span><button type="button" class="ghost" id="o-log">Записать текущий результат</button> <button type="button" class="ghost" id="o-copy" disabled>Скопировать таблицу</button> <button type="button" class="ghost" id="o-clr" disabled>Очистить</button></span></div><div class="jt" id="o-jr"><p class="k">Записывайте результат после каждого шага задания: таблица пригодится для вывода. При закрытии страницы журнал не сохраняется.</p></div></div>
+</section>
+<section class="scene" id="sc-th">
+  <h2>Порог, матрица ошибок и ROC</h2>
+  <p class="lead">Банк проверяет 1000 заявок: модель даёт вероятность невозврата. Класс 1 — клиент не вернёт кредит. Меняйте качество модели, долю должников, порог и цену пропуска. Данные условные.</p>
+  <div class="ctl"><label>Качество модели, AUC, %: <output id="h-q-o"></output><input type="range" id="h-q" min="52" max="98" step="1" value="80"></label><label>Доля должников, %: <output id="h-p-o"></output><input type="range" id="h-p" min="1" max="50" step="1" value="30"></label><label>Порог, %: <output id="h-t-o"></output><input type="range" id="h-t" min="1" max="99" step="1" value="50"></label><label>Во сколько раз пропуск дороже, c: <output id="h-c-o"></output><input type="range" id="h-c" min="1" max="20" step="1" value="1"></label></div>
+  <div class="ctl sact"><button type="button" class="btn sm" id="h-opt">Поставить порог 1 / (1 + c)</button><button type="button" class="ghost" id="h-rare">Редкий класс: 5%</button><button type="button" class="ghost" id="h-0">Сбросить</button></div>
+  <div class="grid2"><div class="col"><div class="card"><h3>Кто по какую сторону порога</h3><p class="k"><span style="color:#00BFFF">Голубые</span> вернут кредит, <span class="r">розовые</span> нет. Яркие области — ошибки.</p><div id="h-top" class="chart"></div><h3>ROC-кривая</h3><p class="k">Белая точка — ваш порог. Пунктир — случайное угадывание.</p><div id="h-mid" class="chart"></div><h3>Цена ошибок на 1000 заявок</h3><p class="k">Бирюзовый пунктир — порог 1 / (1 + c).</p><div id="h-bot" class="chart"></div></div><div class="card concl" id="h-concl" aria-live="polite"></div></div>
+  <aside><div class="card"><h3>Матрица ошибок</h3><div id="h-tab" class="atab"></div><div id="h-m" class="mts"></div></div><div class="card" id="h-pred"></div></aside></div>
+  <div class="card task"><h3>Задание</h3><ol><li>При AUC 0,80, доле 30% и c = 1 запишите результат для порогов 0,30; 0,50 и 0,70.</li><li>Нажмите «Редкий класс». Сравните accuracy с правилом большинства. Затем снижайте порог, пока recall не достигнет 0,80, и посмотрите на precision.</li><li>Верните долю 30%, поставьте c = 5. Найдите самый дешёвый порог сами и сравните с формулой.</li></ol><p class="tq"><b>Вопрос для вывода.</b> Почему при редком классе высокая accuracy ничего не доказывает? Кто должен выбирать порог: аналитик, программа или тот, кто отвечает за последствия ошибок?</p></div>
+  <div class="card"><div class="jh"><h3>Журнал наблюдений</h3><span><button type="button" class="ghost" id="h-log">Записать текущий результат</button> <button type="button" class="ghost" id="h-copy" disabled>Скопировать таблицу</button> <button type="button" class="ghost" id="h-clr" disabled>Очистить</button></span></div><div class="jt" id="h-jr"><p class="k">Записывайте результат после каждого шага задания: таблица пригодится для вывода. При закрытии страницы журнал не сохраняется.</p></div></div>
+</section>
+<section class="scene" id="sc-tt">
+  <h2>Обучающая и тестовая выборки: как рождается переобучение</h2>
+  <p class="lead">Покупка зависит только от двух факторов. К ним можно добавить лишние: случайные числа, никак не связанные с покупкой. Модель строится на обучающей выборке и проверяется на 400 новых клиентах. Данные условные.</p>
+  <div class="ctl"><label>Обучающая выборка n: <output id="t-n-o"></output><input type="range" id="t-n" min="0" max="7" step="1" value="1"></label><label>Лишних факторов: <output id="t-k-o"></output><input type="range" id="t-k" min="0" max="20" step="1" value="0"></label></div>
+  <div class="ctl sact"><button type="button" class="btn sm" id="t-1">Новые данные и модель</button><button type="button" class="ghost" id="t-200">+200 повторений</button><button type="button" class="ghost" id="t-cur">Построить кривую</button><button type="button" class="ghost" id="t-0">Сбросить</button></div>
+  <div class="grid2"><div class="col"><div class="card"><h3>Accuracy в повторениях</h3><p class="k"><span style="color:#00BFFF">Обучающая</span> и <span style="color:#8B7CFF">тестовая</span>. Белая линия — среднее, жёлтый пунктир — потолок: столько угадала бы истинная модель.</p><div id="t-top" class="chart"></div><h3>Сколько стоят лишние факторы</h3><p class="k">Среднее по 60 повторениям для каждого числа лишних факторов.</p><div id="t-bot" class="chart"></div></div><div class="card concl" id="t-concl" aria-live="polite"></div></div>
+  <aside><div class="card"><h3>Показатели</h3><div id="t-m" class="mts"></div></div><div class="card" id="t-pred"></div></aside></div>
+  <div class="card task"><h3>Задание</h3><ol><li>При n = 50 проведите 200 повторений без лишних факторов, затем с 10 и с 20. Запишите результаты.</li><li>Постройте кривую при n = 50 и при n = 500. Как изменился разрыв?</li><li>При 10 лишних факторах увеличивайте n, пока разрыв не станет меньше 5 п. п. Запишите число случаев на фактор.</li></ol><p class="tq"><b>Вопрос для вывода.</b> Почему высокая оценка на обучающей выборке может быть плохим знаком? Как связаны переобучение и правило «не меньше 10 случаев меньшего класса на фактор»?</p></div>
+  <div class="card"><div class="jh"><h3>Журнал наблюдений</h3><span><button type="button" class="ghost" id="t-log">Записать текущий результат</button> <button type="button" class="ghost" id="t-copy" disabled>Скопировать таблицу</button> <button type="button" class="ghost" id="t-clr" disabled>Очистить</button></span></div><div class="jt" id="t-jr"><p class="k">Записывайте результат после каждого шага задания: таблица пригодится для вывода. При закрытии страницы журнал не сохраняется.</p></div></div>
+</section>
+<p class="src">Все данные симулятора условные. Расчёты выполняются в браузере и носят учебный характер. Примеры на реальных данных районов Казахстана и теория: <a href="lecture.html">лекция, часть 1</a> и <a href="lecture-quality.html">часть 2</a>.</p>
+</div>
+</div>
+<script src="../../assets/js/sim-core.js"></script>
+<script src="../../assets/js/sim-m4.js"></script>
+<script src="../../assets/js/sigma.js"></script>
+</body>
+</html>
