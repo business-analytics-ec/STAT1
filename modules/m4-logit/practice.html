@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M4 · Практическое задание · Статистический анализ с Excel и R/Python</title>
+<meta name="theme-color" content="#061B40">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="stylesheet" href="../../assets/css/modules.css">
+<link rel="stylesheet" href="../../assets/css/simulator.css">
+<link rel="stylesheet" href="../../assets/css/practice.css">
+</head>
+<body class="m2 m4">
+<a class="skip" href="#main">К содержанию</a>
+<header class="top"><div class="wrap"><a class="logo" href="../../index.html" aria-label="На главную"><img src="../../assets/img/almau-white.png" alt="Almaty Management University" onerror="this.parentNode.style.opacity=0"></a><div class="ttl"><span class="eyebrow c">AlmaU · SEF 2134 · M4 · Практическое задание</span><h1 style="font-size:clamp(26px,3.6vw,42px)">От вероятности к решению</h1></div><a class="back" href="index.html#practice">← К модулю M4</a></div></header>
+
+<div class="wrap" id="main">
+<p class="lead">Тренировочное задание с оценкой: 100 баллов, до 3 попыток, засчитывается лучшая. У каждого студента свой вариант данных. Считать можно в Excel или в Python прямо на этой странице: баллы не зависят от инструмента. Расчёты и вывод проверяются автоматически, вывод набирается вручную. Во всех заданиях α = 0,05.</p>
+
+<section class="card" id="p-login">
+  <h2>1. Вход и вариант</h2>
+  <div id="login-form" class="ctl">
+    <label>E-mail в домене @almau.edu.kz<input type="email" id="p-email" autocomplete="username" placeholder="name.surname@almau.edu.kz"></label>
+    <label>Код доступа (выдаётся при регистрации)<input type="text" id="p-code" autocomplete="current-password" maxlength="12" style="text-transform:uppercase" placeholder="ABC123"></label>
+    <button type="button" class="btn sm" id="p-go">Получить вариант</button>
+    <a class="k" href="../../register.html">Нет кода? Зарегистрируйтесь</a>
+  </div>
+  <p id="p-msg" class="k" role="status"></p>
+  <div id="variant" hidden></div>
+</section>
+
+<div id="work" hidden>
+<section class="card">
+  <h2>2. Инструменты</h2>
+  <p><b>Excel.</b> Скачайте файл своего варианта: выборки, готовая модель и данные банка лежат на отдельных листах.</p>
+  <p><b>Python на этой странице.</b> Запустите среду: данные уже загружены в переменные, ничего устанавливать не нужно. Код набирается вручную: вставка извне отключена, копировать и вставлять можно только внутри окон Python. Первая загрузка занимает до двух минут и требует доступа к <code>cdn.jsdelivr.net</code>.</p>
+  <p><b>Google Colab.</b> Сначала скачайте данные, затем откройте блокнот и загрузите в него этот файл. Ответы перенесите в поля на этой странице.</p>
+  <div class="ctl sact"><button type="button" class="ghost" id="dl-x">Скачать данные (Excel)</button></div>
+  <div class="ctl sact"><a class="btn sm" target="_blank" rel="noopener" href="https://colab.research.google.com/github/business-analytics-ec/STAT1/blob/main/notebooks/M4_practice.ipynb">Открыть в Google Colab</a><button type="button" class="btn sm" id="py-start">Запустить Python</button><span id="py-status" class="k" role="status">Python не запущен</span></div>
+  <p class="k"><b>Как вводить ответы.</b> Дробная часть через запятую или точку, не меньше двух знаков после запятой, p-значения — не меньше трёх. Считайте без промежуточного округления. Если p очень мало, можно ввести 0,000. Введённое сохраняется в этом браузере до отправки.</p>
+</section>
+
+<section class="card task" id="task1">
+  <h2>Задание 1. Какой метод или показатель нужен <small>10 баллов</small></h2>
+  <p>Прочитайте пять ситуаций. Для каждой выберите метод или показатель и то, что он показывает.</p>
+  <div class="tw"><table class="tb" id="t1tab"><thead><tr><th>№</th><th>Ситуация</th><th>Метод или показатель</th><th>Что показывает</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="card task" id="task2">
+  <h2>Задание 2. Шансы роста: город и село <small>15 баллов</small></h2>
+  <p>Событие y = 1: население района выросло за 2022–2025 годы. По вашей обучающей выборке из 120 районов Казахстана сравните города и сельские районы. Город здесь — город или район в городе. Посчитайте четыре группы: a — города, где население выросло; b — города, где не выросло; c и d — то же для сельских районов.</p>
+  <p class="fml">OR = (a · d) / (b · c),  SE = √(1/a + 1/b + 1/c + 1/d),  ДИ: e^(ln OR ± 1,96 · SE)</p>
+  <p class="k">H₀ отклоняется, если интервал не содержит 1. Доли можно вводить как 0,75 или 75.</p>
+  <div class="data" data-d="2"></div>
+  <div class="agrid one" data-g="t2"></div>
+  <div class="cell" data-cell="c2"></div>
+</section>
+
+<section class="card task" id="task3">
+  <h2>Задание 3. Модель с тремя факторами <small>20 баллов</small></h2>
+  <p>По той же выборке построена логистическая регрессия: z = b₀ + b₁ · город + b₂ · дети + b₃ · log₂ численности. Её коэффициенты даны ниже, поэтому считать можно и в Excel. В Python проверьте их сами. Истолкуйте модель и дайте прогноз для района: <b data-v="pick"></b>. Его в обучающей выборке нет.</p>
+  <p class="fml">OR = e^b,  ДИ: e^(b ± 1,96 · SE),  LR = 2 · (ln L − ln L₀),  R² = 1 − ln L / ln L₀,  p = 1 / (1 + e^(−z))</p>
+  <p class="k">p-значение коэффициента — двусторонний критерий Вальда, z = b / SE. Значимость проверьте у трёх факторов, без константы.</p>
+  <div class="data" data-d="3"></div>
+  <div class="agrid one" data-g="t3"></div>
+  <div class="cell" data-cell="c3"></div>
+</section>
+
+<section class="card task" id="task4">
+  <h2>Задание 4. Проверка на новых районах <small>20 баллов</small></h2>
+  <p>Примените модель из задания 3 к 108 районам, которых она не видела. Порог 0,5: если p ≥ 0,5, прогноз «вырастет». Составьте матрицу ошибок, посчитайте метрики и сравните accuracy с правилом большинства.</p>
+  <p class="k">TP — рост предсказан и произошёл; FP — предсказан, но не произошёл; FN — произошёл, но не предсказан; TN — не предсказан и не произошёл. Правило большинства всем даёт один прогноз: тот, который чаще встречается в тестовой выборке.</p>
+  <div class="data" data-d="4"></div>
+  <div class="agrid one" data-g="t4"></div>
+  <div class="cell" data-cell="c4"></div>
+</section>
+
+<section class="card task" id="task5">
+  <h2>Задание 5. Порог и цена ошибок <small>15 баллов</small></h2>
+  <p>Банк оценил 20 клиентов: p — вероятность невозврата, y = 1 — клиент не вернул кредит. Найдите AUC, а также TPR и FPR при пороге <b data-v="t"></b>. Пропустить должника в <b data-v="c"></b> дороже, чем отказать надёжному клиенту. Среди порогов 0,1; 0,2; …; 0,9 найдите самый дешёвый.</p>
+  <p class="fml">цена = FP + c · FN</p>
+  <p class="k">Прогноз «не вернёт», если p ≥ порога. AUC — доля пар «должник и вернувший», в которых у должника вероятность выше. Данные условные.</p>
+  <div class="data" data-d="5"></div>
+  <div class="agrid one" data-g="t5"></div>
+  <div class="cell" data-cell="c5"></div>
+</section>
+
+<section class="card task" id="task6">
+  <h2>Задание 6. Можно ли доверять модели и вывод для руководителя <small>20 баллов</small></h2>
+  <p>Вернитесь к районам. Посчитайте accuracy на обучающей выборке при пороге 0,5 и сравните с тестовой. Затем на тестовой выборке возьмите порог <b data-v="alt"></b> и посмотрите, как изменились полнота и точность.</p>
+  <div class="agrid one" data-g="t6"></div>
+  <div class="cell" data-cell="c6"></div>
+  <h3>Вывод для руководителя <small class="k">12 баллов из 20</small></h3>
+  <p>Руководитель решает, где через несколько лет понадобятся новые школы и поликлиники. Напишите 5–7 предложений: какие факторы связаны с ростом населения и насколько, что из этого значимо, хорошо ли модель работает на новых районах, какой порог вы предлагаете и почему, чего модель не доказывает. Приведите не меньше трёх чисел из своих расчётов и дайте рекомендацию.</p>
+  <p class="k"><b>Текст нужно набрать вручную:</b> вставка отключена. Программа проверяет объём (2 балла) и числа (3 балла). Смысл проверяет искусственный интеллект Google Gemini: объяснение результатов (3), значимость и ограничения (1), рекомендация (2), итог (1). Ему передаётся только текст вывода, без имени и e-mail. Google может использовать этот текст для улучшения своих продуктов, поэтому не пишите в нём личные данные. ИИ может ошибаться: преподаватель вправе изменить оценку.</p>
+  <textarea id="t6" rows="9" maxlength="2500" autocomplete="off" spellcheck="true" aria-label="Вывод для руководителя"></textarea>
+  <p class="k"><span id="t6n">0</span> предложений · <span id="t6w" class="msg-bad"></span></p>
+</section>
+
+<section class="card" id="answers">
+  <h2>3. Отправка</h2>
+  <p>Проверьте, что заполнены все поля. Если считали в Python и записали результаты в словарь <code>ANS</code>, нажмите «Подставить из Python».</p>
+  <div class="ctl sact"><button type="button" class="btn sm" id="send">Отправить на проверку</button><button type="button" class="ghost" id="fill">Подставить из Python (ANS)</button><span id="att" class="k"></span></div>
+  <p id="s-msg" class="k" role="status"></p>
+  <div id="result"></div>
+</section>
+</div>
+<p class="src">Задание тренировочное: баллы попадают в раздел «Оценки» сайта. Официальные оценки выставляются в Platonus/Moodle. Показатели районов: Бюро национальной статистики РК (stat.gov.kz), обработка автора курса. Ответов и ключей на сайте нет. Теория: <a href="lecture.html">лекция, часть 1</a>, <a href="lecture-quality.html">часть 2</a>. Потренироваться: <a href="simulator.html">симулятор</a>.</p>
+</div>
+<script src="../../assets/js/config.js"></script>
+<script src="../../assets/js/practice-m4.js"></script>
+<script src="../../assets/js/sigma.js"></script>
+</body>
+</html>
