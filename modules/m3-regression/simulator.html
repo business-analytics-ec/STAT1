@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M3 · Симулятор · Статистический анализ с Excel и R/Python</title>
+<meta name="theme-color" content="#061B40">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="stylesheet" href="../../assets/css/modules.css">
+<link rel="stylesheet" href="../../assets/css/simulator.css">
+</head>
+<body>
+<a class="skip" href="#main">К содержанию</a>
+<header class="top"><div class="wrap"><a class="logo" href="../../index.html" aria-label="На главную"><img src="../../assets/img/almau-white.png" alt="Almaty Management University" onerror="this.parentNode.style.opacity=0"></a><div class="ttl"><span class="eyebrow c">AlmaU · SEF 2134 · M3 · Симулятор</span><h1 style="font-size:clamp(26px,3.6vw,42px)">Симулятор: от линии к решению</h1></div><a class="back" href="index.html#simulator">← К модулю M3</a></div></header>
+
+<div class="wrap" id="main">
+<p id="sim-error" class="warn" hidden></p>
+<div id="sim-app">
+<div class="stabs" role="tablist" aria-label="Сцены симулятора">
+  <button class="stab on" role="tab" data-sc="ls"><i>1</i>Наименьшие квадраты</button>
+  <button class="stab" role="tab" data-sc="inf"><i>2</i>Интервалы и прогноз</button>
+  <button class="stab" role="tab" data-sc="res"><i>3</i>Остатки и влияние</button>
+  <button class="stab" role="tab" data-sc="mc"><i>4</i>Мультиколлинеарность</button>
+  <button class="stab" role="tab" data-sc="an"><i>5</i>Группы и ANCOVA</button>
+</div>
+
+<section class="scene on" id="sc-ls">
+  <h2>Наименьшие квадраты: найдите лучшую линию сами</h2>
+  <p class="lead">Потяните фиолетовые кружки на концах линии. Каждый остаток превращается в квадрат, и нужно сделать общую площадь квадратов как можно меньше.</p>
+  <div class="ctl"><label>Данные<select id="l-ds"><option value="flat">Площадь и цена квартиры (условно)</option><option value="reg">ВРП и зарплата, регионы РК, 2024</option></select></label><label>Левый конец линии: <output id="l-a-o"></output><input type="range" id="l-a" min="0" max="60" step="0.5" value="37"></label><label>Правый конец линии: <output id="l-z-o"></output><input type="range" id="l-z" min="0" max="60" step="0.5" value="37"></label><label class="ck"><input type="checkbox" id="l-sq" checked>показывать квадраты</label></div>
+  <div class="ctl sact"><button type="button" class="ghost" id="l-mean">Горизонталь на уровне ȳ</button><button type="button" class="btn sm" id="l-best">Показать линию МНК</button><button type="button" class="ghost" id="l-0">Сбросить</button></div>
+  <div class="grid2"><div class="col"><div class="card"><h3>Точки, ваша линия и квадраты остатков</h3><p class="k"><span style="color:#00BFFF">Голубой</span> остаток — точка выше линии, <span class="r">розовый</span> — ниже. Жёлтый крест — точка средних (x̄; ȳ).</p><div id="l-top" class="chart"></div><h3>Сумма квадратов при разных наклонах</h3><p class="k">Бирюзовая кривая — лучшая SSE для каждого наклона. Белая точка — ваша линия.</p><div id="l-bot" class="chart"></div></div><div class="card concl" id="l-concl" aria-live="polite"></div></div>
+  <aside><div class="card"><h3>Показатели</h3><div id="l-m" class="mts"></div></div><div class="card" id="l-pred"></div></aside></div>
+  <div class="card task"><h3>Задание</h3><ol><li>Нажмите «Горизонталь на уровне ȳ» и запишите SSE, сумму остатков и R².</li><li>Двигайте концы линии, пока превышение над минимумом не станет меньше 5%. Запишите результат.</li><li>Откройте линию МНК и сравните её со своей. Повторите шаги для регионов Казахстана.</li></ol><p class="tq"><b>Вопрос для вывода.</b> Почему лучшую линию ищут по сумме квадратов, а не по сумме самих остатков? Что показывает R², если точка отсчёта — горизонтальная линия?</p></div>
+  <div class="card"><div class="jh"><h3>Журнал наблюдений</h3><span><button type="button" class="ghost" id="l-log">Записать текущий результат</button> <button type="button" class="ghost" id="l-copy" disabled>Скопировать таблицу</button> <button type="button" class="ghost" id="l-clr" disabled>Очистить</button></span></div><div class="jt" id="l-jr"><p class="k">Записывайте результат после каждого шага задания: таблица пригодится для вывода. При закрытии страницы журнал не сохраняется.</p></div></div>
+</section>
+<section class="scene" id="sc-inf">
+  <h2>Доверительный интервал и интервал прогноза</h2>
+  <p class="lead">Продажи зависят от рекламы: истинная линия y = 20 + β₁x известна только нам. Каждая новая выборка месяцев даёт свою линию. Проверьте, как часто интервалы накрывают истину. Данные условные.</p>
+  <div class="ctl"><label>Истинный наклон β₁: <output id="f-b-o"></output><input type="range" id="f-b" min="0" max="4" step="0.25" value="2"></label><label>Разброс вокруг линии σ: <output id="f-s-o"></output><input type="range" id="f-s" min="2" max="20" step="1" value="8"></label><label>Число месяцев n: <output id="f-n-o"></output><input type="range" id="f-n" min="0" max="10" step="1" value="5"></label><label>Прогноз при x₀, млн тг: <output id="f-x-o"></output><input type="range" id="f-x" min="0" max="15" step="0.5" value="5"></label><label>Уровень доверия<select id="f-c"><option value="0.8">80%</option><option value="0.9">90%</option><option value="0.95" selected>95%</option><option value="0.99">99%</option></select></label></div>
+  <div class="ctl sact"><button type="button" class="btn sm" id="f-1">Взять новую выборку</button><button type="button" class="ghost" id="f-1000">+1000 выборок</button><button type="button" class="ghost" id="f-null">Сделать β₁ = 0</button><button type="button" class="ghost" id="f-0">Сбросить</button></div>
+  <div class="grid2"><div class="col"><div class="card"><h3>Выборка, линия и два интервала</h3><p class="k"><span class="g">Бирюзовый</span> — интервал для средней линии, <span style="color:#8B7CFF">фиолетовый</span> — для одного нового месяца. Жёлтый пунктир — истинная линия, ромб — новый месяц.</p><div id="f-top" class="chart"></div><h3>Наклоны b₁ в разных выборках</h3><div id="f-bot" class="chart"></div></div><div class="card concl" id="f-concl" aria-live="polite"></div></div>
+  <aside><div class="card"><h3>Показатели</h3><div id="f-m" class="mts"></div></div><div class="card" id="f-pred"></div></aside></div>
+  <div class="card task"><h3>Задание</h3><ol><li>При n = 15 и 95% возьмите 1000 выборок. Запишите три доли накрытий.</li><li>Сравните интервалы при x₀ = 5, 10 и 15. Запишите результат для каждого.</li><li>Верните x₀ = 5 и увеличьте n до 200. Какой интервал почти исчез, а какой нет?</li></ol><p class="tq"><b>Вопрос для вывода.</b> Чем вопрос «каковы средние продажи при таком бюджете» отличается от вопроса «сколько мы продадим в следующем месяце»? Почему прогноз за пределами данных рискован, даже если интервал посчитан верно?</p></div>
+  <div class="card"><div class="jh"><h3>Журнал наблюдений</h3><span><button type="button" class="ghost" id="f-log">Записать текущий результат</button> <button type="button" class="ghost" id="f-copy" disabled>Скопировать таблицу</button> <button type="button" class="ghost" id="f-clr" disabled>Очистить</button></span></div><div class="jt" id="f-jr"><p class="k">Записывайте результат после каждого шага задания: таблица пригодится для вывода. При закрытии страницы журнал не сохраняется.</p></div></div>
+</section>
+<section class="scene" id="sc-res">
+  <h2>Остатки и влиятельные наблюдения</h2>
+  <p class="lead">R² не говорит, подходит ли данным прямая. Об этом говорят остатки. Выберите пример, найдите нарушение по графикам, затем передвиньте любую точку и посмотрите, что станет с линией.</p>
+  <div class="ctl"><label>Данные<select id="r-ds"><option value="ok">Пример 1</option><option value="curve">Пример 2</option><option value="het">Пример 3</option><option value="one">Пример 4</option><option value="reg">Регионы РК, 2024</option></select></label><label>Выбранная точка<select id="r-i"></select></label><label>x точки: <output id="r-x-o"></output><input type="range" id="r-x" min="0.5" max="12.5" step="0.1" value="5"></label><label>y точки: <output id="r-y-o"></output><input type="range" id="r-y" min="2" max="108" step="0.5" value="50"></label></div>
+  <div class="ctl sact"><button type="button" class="btn sm" id="r-show">Показать разбор</button><button type="button" class="ghost" id="r-0">Вернуть исходные точки</button></div>
+  <div class="grid2"><div class="col"><div class="card"><h3>Точки и линия</h3><p class="k"><span class="g">Сплошная</span> — все точки, <span class="r">пунктир</span> — без выбранной. В примерах 1–4 точки можно перетаскивать.</p><div id="r-top" class="chart"></div><h3>Остатки</h3><p class="k">Зелёная полоса — от −2 до 2. Ищите дугу, раструб и одиночные точки.</p><div id="r-mid" class="chart"></div><h3>Расстояние Кука</h3><p class="k">Насколько изменилась бы вся линия без этой точки.</p><div id="r-bot" class="chart"></div></div><div class="card concl" id="r-concl" aria-live="polite"></div></div>
+  <aside><div class="card"><h3>Показатели</h3><div id="r-m" class="mts"></div></div><div class="card" id="r-pred"></div></aside></div>
+  <div class="card task"><h3>Задание</h3><ol><li>Просмотрите примеры 1–4 и назовите нарушение в каждом, если оно есть. Проверьте себя кнопкой «Показать разбор».</li><li>Вернитесь к примеру 1. Поднимите на 30 точку 12 (середина), запишите результат и верните точки. Затем опустите на 30 точку 24 (край) и сравните расстояния Кука.</li><li>Выберите регионы Казахстана. Запишите уравнение и R² с Атырауской областью и без неё.</li></ol><p class="tq"><b>Вопрос для вывода.</b> Почему высокий R² не доказывает, что прямая подходит? Можно ли просто удалить влиятельное наблюдение и как честно о нём сообщить?</p></div>
+  <div class="card"><div class="jh"><h3>Журнал наблюдений</h3><span><button type="button" class="ghost" id="r-log">Записать текущий результат</button> <button type="button" class="ghost" id="r-copy" disabled>Скопировать таблицу</button> <button type="button" class="ghost" id="r-clr" disabled>Очистить</button></span></div><div class="jt" id="r-jr"><p class="k">Записывайте результат после каждого шага задания: таблица пригодится для вывода. При закрытии страницы журнал не сохраняется.</p></div></div>
+</section>
+<section class="scene" id="sc-mc">
+  <h2>Мультиколлинеарность: когда факторы неразличимы</h2>
+  <p class="lead">Продажи растут на 2 от каждого миллиона телерекламы и на 2 от каждого миллиона интернет-рекламы. Компания обычно увеличивает оба бюджета сразу. Сможет ли регрессия их различить? Данные условные, α = 0,05.</p>
+  <div class="ctl"><label>Корреляция факторов: <output id="m-r-o"></output><input type="range" id="m-r" min="0" max="8" step="1" value="0"></label><label>Число наблюдений n: <output id="m-n-o"></output><input type="range" id="m-n" min="0" max="11" step="1" value="4"></label><label>Разброс σ: <output id="m-s-o"></output><input type="range" id="m-s" min="2" max="16" step="1" value="8"></label><label>Факторы в модели<select id="m-mod"><option value="2">x₁ и x₂</option><option value="1">только x₁</option></select></label></div>
+  <div class="ctl sact"><button type="button" class="btn sm" id="m-1">Взять новую выборку</button><button type="button" class="ghost" id="m-1000">+1000 выборок</button><button type="button" class="ghost" id="m-0">Сбросить</button></div>
+  <div class="grid2"><div class="col"><div class="card"><h3>Факторы в выборке</h3><div id="m-top" class="chart"></div><h3>Коэффициенты в разных выборках</h3><p class="k">Каждая точка — одна выборка, <span class="g">бирюзовая</span> — текущая. Жёлтым отмечено истинное значение.</p><div id="m-bot" class="chart"></div></div><div class="card concl" id="m-concl" aria-live="polite"></div></div>
+  <aside><div class="card"><h3>Коэффициенты модели</h3><div id="m-tab" class="atab"></div><div id="m-m" class="mts"></div></div><div class="card" id="m-pred"></div></aside></div>
+  <div class="card task"><h3>Задание</h3><ol><li>Проведите 1000 выборок при корреляции 0; 0,9 и 0,99 (n = 40, σ = 8). Каждый раз записывайте результат.</li><li>При корреляции 0,95 увеличивайте n, пока b₁ не станет значим не меньше чем в 80% выборок.</li><li>Верните n = 40 и оставьте в модели только x₁. Чему теперь в среднем равен b₁?</li></ol><p class="tq"><b>Вопрос для вывода.</b> Почему модель в целом остаётся значимой, а отдельные коэффициенты «прыгают»? Чем плохо решение просто удалить один из связанных факторов и когда оно допустимо?</p></div>
+  <div class="card"><div class="jh"><h3>Журнал наблюдений</h3><span><button type="button" class="ghost" id="m-log">Записать текущий результат</button> <button type="button" class="ghost" id="m-copy" disabled>Скопировать таблицу</button> <button type="button" class="ghost" id="m-clr" disabled>Очистить</button></span></div><div class="jt" id="m-jr"><p class="k">Записывайте результат после каждого шага задания: таблица пригодится для вывода. При закрытии страницы журнал не сохраняется.</p></div></div>
+</section>
+<section class="scene" id="sc-an">
+  <h2>Фиктивная переменная и ANCOVA: сравниваем группы честно</h2>
+  <p class="lead">Два филиала: A (база, D = 0) и B (D = 1). Продажи зависят от стажа продавца: 20 + 4 · стаж. Задайте истинные различия и проверьте, какой способ сравнения их увидит. Данные условные, α = 0,05.</p>
+  <div class="ctl"><label>Готовый пример<select id="d-p"><option value="fake">Мнимая разница</option><option value="prec">Разница при равном стаже</option><option value="hid">Скрытая разница</option><option value="slope">Разные наклоны</option><option value="none">Нет никаких различий</option><option value="own">Свои значения</option></select></label><label>Сдвиг B при стаже 8 лет: <output id="d-sh-o"></output><input type="range" id="d-sh" min="-20" max="20" step="1" value="0"></label><label>Разница наклонов: <output id="d-sl-o"></output><input type="range" id="d-sl" min="-3" max="3" step="0.5" value="0"></label><label>Стаж в B больше на: <output id="d-dx-o"></output><input type="range" id="d-dx" min="-4" max="6" step="0.5" value="4"></label><label>Продавцов в филиале n: <output id="d-n-o"></output><input type="range" id="d-n" min="5" max="100" step="1" value="20"></label><label>Разброс σ: <output id="d-s-o"></output><input type="range" id="d-s" min="2" max="20" step="1" value="8"></label><label>Показать на графике<select id="d-mod"><option value="U">Просто средние</option><option value="S" selected>Сдвиг (ANCOVA)</option><option value="G">Сдвиг и наклон</option></select></label></div>
+  <div class="ctl sact"><button type="button" class="btn sm" id="d-1">Взять новую выборку</button><button type="button" class="ghost" id="d-1000">+1000 повторений</button><button type="button" class="ghost" id="d-0">Сбросить</button></div>
+  <div class="grid2"><div class="col"><div class="card"><h3>Продажи и стаж</h3><p class="k"><span style="color:#00BFFF">A — голубой</span>, <span class="r">B — розовый</span>. Белые обводки — скорректированные средние, жёлтый отрезок — сдвиг.</p><div id="d-top" class="chart"></div><h3>Как часто находили различие (p &lt; 0,05)</h3><div id="d-bot" class="chart"></div></div><div class="card concl" id="d-concl" aria-live="polite"></div></div>
+  <aside><div class="card"><h3>Проверки</h3><div id="d-tab" class="atab"></div><div id="d-m" class="mts"></div></div><div class="card" id="d-pred"></div></aside></div>
+  <div class="card task"><h3>Задание</h3><ol><li>«Мнимая разница»: проведите 1000 повторений. Сравните первую и вторую строки диаграммы и запишите результат.</li><li>«Разница при равном стаже»: сравните мощность тех же двух проверок. Затем повторите для «Скрытой разницы».</li><li>«Разные наклоны»: какие проверки находят различие, а какие его пропускают?</li></ol><p class="tq"><b>Вопрос для вывода.</b> В каких двух случаях поправка на ковариату полезна? Почему до сравнения групп проверяют наклоны и чем тест Чоу отличается от проверки одного D·x?</p></div>
+  <div class="card"><div class="jh"><h3>Журнал наблюдений</h3><span><button type="button" class="ghost" id="d-log">Записать текущий результат</button> <button type="button" class="ghost" id="d-copy" disabled>Скопировать таблицу</button> <button type="button" class="ghost" id="d-clr" disabled>Очистить</button></span></div><div class="jt" id="d-jr"><p class="k">Записывайте результат после каждого шага задания: таблица пригодится для вывода. При закрытии страницы журнал не сохраняется.</p></div></div>
+</section>
+<p class="src">ВРП на душу населения и медианная зарплата по регионам: Бюро национальной статистики Агентства по стратегическому планированию и реформам РК (stat.gov.kz), 2024 год, обработка автора курса. Остальные данные условные. Расчёты выполняются в браузере и носят учебный характер. Теория: <a href="lecture.html">лекция, часть 1</a>, <a href="lecture-multiple.html">часть 2</a> и <a href="lecture-dummy.html">часть 3</a>.</p>
+</div>
+</div>
+<script src="../../assets/js/sim-core.js"></script>
+<script src="../../assets/js/sim-m3.js"></script>
+<script src="../../assets/js/sigma.js"></script>
+</body>
+</html>
