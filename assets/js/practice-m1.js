@@ -157,7 +157,17 @@ iqr = q3 - q1
     $('#fill').onclick = fillFromPy; $('#send').onclick = submit;
   }
   /* ---------- Задание 6: текст только набирается вручную ---------- */
-  const typing = { typed: 0, blocked: 0 };
+  const typing = { typed: 0, blocked: 0, code: 0 }; let clip = null;
+  /* ---------- код набирается вручную: вставить можно только то, что скопировано в этих же окнах ---------- */
+  const flat = s => String(s || '').replace(/\r\n?/g, '\n');
+  function wireCode(ta, note) {
+    const no = e => { e.preventDefault(); typing.code++; note.textContent = 'Вставка отключена: наберите код вручную. Копировать и вставлять можно только внутри окон Python.'; };
+    ['copy', 'cut'].forEach(v => ta.addEventListener(v, () => { clip = flat(ta.value.slice(ta.selectionStart, ta.selectionEnd)); }));
+    const mine = d => clip && flat(d && d.getData('text/plain')) === clip; let ok = false;
+    ta.addEventListener('paste', e => { ok = mine(e.clipboardData); if (ok) note.textContent = ''; else no(e); });
+    ['drop', 'dragover'].forEach(v => ta.addEventListener(v, e => { if (v === 'drop') no(e); else e.preventDefault(); }));
+    ta.addEventListener('beforeinput', e => { if (/^insertFrom(Drop|Yank|PasteAsQuotation)$/.test(e.inputType) || e.inputType === 'insertFromPaste' && !ok || /^insert(Text|ReplacementText)$/.test(e.inputType) && (e.data || '').length > 30) no(e); if (e.inputType === 'insertFromPaste') ok = false; });
+  }
   let t6wired = false;
   function wireT6() {
     if (t6wired) return; t6wired = true;
@@ -180,7 +190,7 @@ iqr = q3 - q1
     $('#s-msg').textContent = 'Подставлено значений: ' + n + '. Проверьте их перед отправкой.';
   }
   async function submit() {
-    const ans = { t1: {}, t2: {}, t3: {}, t4: {}, t5: {}, text: $('#t6').value.trim(), typing: { typed: typing.typed, pasteBlocked: typing.blocked }, code: {} };
+    const ans = { t1: {}, t2: {}, t3: {}, t4: {}, t5: {}, text: $('#t6').value.trim(), typing: { typed: typing.typed, pasteBlocked: typing.blocked, codeBlocked: typing.code }, code: {} };
     ['c2', 'c3', 'c5'].forEach(c => { ans.code[c] = stripC(ranCode[c]); });
     $$('#t1tab select').forEach(s => { (ans.t1[s.dataset.f] = ans.t1[s.dataset.f] || {})[s.dataset.k] = s.value; });
     $$('#agrid input').forEach(i => { ans[i.dataset.g][i.dataset.a] = i.value.trim(); });
@@ -189,7 +199,7 @@ iqr = q3 - q1
     if ($$('#agrid input').some(i => !i.value.trim() && !(i.dataset.a === 'top_out'))) { sm.textContent = 'Заполните все поля раздела «Ответы».'; sm.className = 'k msg-bad'; return; }
     if (ans.text.length < 40) { sm.textContent = 'Напишите вывод (задание 6).'; sm.className = 'k msg-bad'; return; }
     if (!confirm('Отправить ответы на проверку? Это одна из ваших попыток.')) return;
-    $('#send').disabled = true; sm.textContent = 'Проверяем…'; sm.className = 'k';
+    $('#send').disabled = true; sm.textContent = 'Проверяем расчёты и вывод. Это может занять до минуты, не закрывайте страницу.'; sm.className = 'k';
     try {
       const j = await post({ action: 'submit', email: user.email, code: user.code, answers: ans });
       if (!j.ok) { sm.textContent = j.msg || 'Не удалось отправить.'; sm.className = 'k msg-bad'; $('#send').disabled = false; return; }
@@ -204,7 +214,7 @@ iqr = q3 - q1
   }
   function showResult(j) {
     const M = j.max, names = { t1: 'Задание 1', t2: 'Задание 2', t3: 'Задание 3', t4: 'Задание 4', t5: 'Задание 5', t6: 'Задание 6 (авто)' };
-    $('#result').innerHTML = '<div class="res">' + Object.keys(names).map(k => `<div class="mt"><span>${names[k]}</span><b>${j.parts[k]} / ${M[k]}</b></div>`).join('') + `<div class="mt"><span>Итого за попытку</span><b>${j.total} / 100</b></div><div class="mt"><span>Лучший результат</span><b>${j.best} / 100</b></div></div><p class="k">Верные ответы подсвечены зелёным, неверные — розовым. Верные значения не показываются: исправьте и отправьте снова (если остались попытки). ${chartNote(j)}${j.t6note ? '<br>Задание 6: ' + j.t6note + '.' : ''}${j.flag ? '<br><b class="msg-bad">Текст набран не вручную, автооценка вывода — 0. Наберите вывод самостоятельно.</b>' : ''}</p>`;
+    $('#result').innerHTML = '<div class="res">' + Object.keys(names).map(k => `<div class="mt"><span>${names[k]}</span><b>${j.parts[k]} / ${M[k]}</b></div>`).join('') + `<div class="mt"><span>Итого за попытку</span><b>${j.total} / 100</b></div><div class="mt"><span>Лучший результат</span><b>${j.best} / 100</b></div></div><p class="k">Верные ответы подсвечены зелёным, неверные — розовым. Верные значения не показываются: исправьте и отправьте снова (если остались попытки). ${chartNote(j)}${j.t6note ? '<br><b>Вывод' + (j.t6text == null ? '' : ': ' + String(j.t6text).replace('.', ',') + ' из 20') + '.</b> ' + String(j.t6note).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])) + '.' : ''}${j.flag === 'вставка' ? '<br><b class="msg-bad">Текст набран не вручную, автооценка вывода — 0. Наберите вывод самостоятельно.</b>' : ''}</p>`;
     $$('#agrid input').forEach(i => { const p = (j.items || {})[i.dataset.g + '.' + i.dataset.a]; i.classList.toggle('ok', p > 0); i.classList.toggle('bad', p === 0); });
     $$('#t1tab select').forEach(s => { const p = (j.items || {})['t1.' + s.dataset.f]; s.classList.toggle('ok', p === 2); s.classList.toggle('bad', p < 2); });
   }
@@ -223,11 +233,12 @@ iqr = q3 - q1
   function buildCells() {
     $$('.cell').forEach(c => {
       if (c.children.length) return;
-      c.innerHTML = `<textarea class="code" spellcheck="false" aria-label="Код Python"></textarea><div class="bar"><button type="button" class="btn sm run" disabled>▶ Выполнить</button><span class="k">Shift+Enter — выполнить</span><span class="hbtns"></span></div><pre class="hint" hidden></pre><div class="o"></div>`;
+      c.innerHTML = `<textarea class="code" spellcheck="false" aria-label="Код Python"></textarea><div class="bar"><button type="button" class="btn sm run" disabled>▶ Выполнить</button><span class="k">Shift+Enter — выполнить</span><span class="hbtns"></span></div><p class="k msg-bad pw" role="status"></p><pre class="hint" hidden></pre><div class="o"></div>`;
       const ta = $('textarea', c), run = $('.run', c); ta.value = CELLS[c.dataset.cell]; ta.rows = Math.max(12, ta.value.split('\n').length + 1);
       const H = HINTS[c.dataset.cell] || [], hp = $('.hint', c);
       H.forEach((t, k) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm ghost'; b.textContent = 'Подсказка ' + (k + 1); b.onclick = () => { if (!hp.hidden && hp.dataset.k == k) { hp.hidden = true; return; } hp.textContent = t; hp.dataset.k = k; hp.hidden = false; }; $('.hbtns', c).appendChild(b); });
       ta.addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); const s = ta.selectionStart; ta.setRangeText('    ', s, ta.selectionEnd, 'end'); } if (e.key === 'Enter' && e.shiftKey) { e.preventDefault(); run.click(); } });
+      wireCode(ta, $('.pw', c));
       run.onclick = () => runCell(ta.value, $('.o', c), run, c.dataset.cell);
     });
     wireCsv();
