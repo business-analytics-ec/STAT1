@@ -16,7 +16,7 @@
 <header class="top"><div class="wrap"><a class="logo" href="../../index.html" aria-label="На главную"><img src="../../assets/img/almau-white.png" alt="Almaty Management University" onerror="this.parentNode.style.opacity=0"></a><div class="ttl"><span class="eyebrow c">AlmaU · SEF 2134 · M3 · Практическое задание</span><h1 style="font-size:clamp(26px,3.6vw,42px)">От связи к решению</h1></div><a class="back" href="index.html#practice">← К модулю M3</a></div></header>
 
 <div class="wrap" id="main">
-<p class="lead">Тренировочное задание с оценкой: 100 баллов, до 3 попыток, засчитывается лучшая. У каждого студента свой вариант данных. Считать можно в Excel или в Python прямо на этой странице: баллы не зависят от инструмента. Расчёты проверяются автоматически на сервере, вывод набирается вручную. Во всех заданиях α = 0,05.</p>
+<p class="lead">Тренировочное задание с оценкой: 100 баллов, до 3 попыток, засчитывается лучшая. У каждого студента свой вариант данных. Работа выполняется в Python прямо на этой странице: числа попадают в ответы только из вашего кода. Google Colab служит для тренировки. Расчёты проверяются автоматически на сервере, вывод набирается вручную. Во всех заданиях α = 0,05.</p>
 
 <section class="card" id="p-login">
   <h2>1. Вход и вариант</h2>
@@ -32,13 +32,24 @@
 
 <div id="work" hidden>
 <section class="card">
-  <h2>2. Инструменты</h2>
-  <p><b>Excel.</b> Скачайте файл своего варианта: данные каждого задания лежат на отдельном листе.</p>
-  <p><b>Python на этой странице.</b> Запустите среду: данные уже загружены в переменные, ничего устанавливать не нужно. Код набирается вручную: вставка извне отключена, копировать и вставлять можно только внутри окон Python. Первый запуск Python занимает до двух минут: браузер скачивает его из интернета. Если не загрузилось, решайте в Excel или Google Colab, баллы те же.</p>
-  <p><b>Google Colab.</b> Сначала скачайте данные, затем откройте блокнот и загрузите в него этот файл. Ответы перенесите в поля на этой странице.</p>
-  <div class="ctl sact"><button type="button" class="ghost" id="dl-x">Скачать данные (Excel)</button></div>
-  <div class="ctl sact"><a class="btn sm" target="_blank" rel="noopener" href="https://colab.research.google.com/github/business-analytics-ec/STAT1/blob/main/notebooks/M3_practice.ipynb">Открыть в Google Colab</a><button type="button" class="btn sm" id="py-start">Запустить Python</button><span id="py-status" class="k" role="status">Python не запущен</span></div>
-  <p class="k"><b>Как вводить ответы.</b> Дробная часть через запятую или точку, не меньше двух знаков после запятой, p-значения — не меньше трёх. Считайте без промежуточного округления. Если p очень мало, можно ввести 0,000. Введённое сохраняется в этом браузере до отправки.</p>
+  <h2>2. Тренировка и начало работы</h2>
+  <p><b class="hl">Тренировка.</b> Скачайте данные своего варианта и откройте блокнот Google Colab: там те же задания, время и выходы не считаются. Ответы из Colab не принимаются.</p>
+  <div class="ctl"><button type="button" class="ghost" id="dl-x">Скачать данные (Excel)</button><a class="btn sm" target="_blank" rel="noopener" href="https://colab.research.google.com/github/business-analytics-ec/STAT1/blob/main/notebooks/M3_practice.ipynb">Открыть в Google Colab</a></div>
+  <p style="margin-top:14px"><b class="hl">Работа.</b> Сначала запустите Python. Первый запуск занимает до двух минут: браузер скачивает его из интернета. Если не загрузилось, подключитесь к другой сети, например к мобильному интернету.</p>
+  <div class="ctl"><button type="button" class="btn sm" id="py-start">Запустить Python</button><span id="py-status" class="k" role="status">Не запущен</span></div>
+  <div id="rules" class="rulebox">
+    <h3>Правила работы</h3>
+    <ol class="rules">
+      <li><b>Не выходите из окна.</b> Другая вкладка, другая программа, обновление или закрытие страницы считаются выходом. Первые два выхода дают предупреждение, третий закрывает работу: она отправляется в том виде, в каком есть, и попытка израсходована.</li>
+      <li><b>Числа берутся только из расчёта.</b> После знака «=» должна стоять формула, а не готовое число.<br><span class="hl">Засчитывается:</span> <code class="good">ANS['t2_r2'] = m.rsquared</code><br><span class="no">Не засчитывается:</span> <code>ANS['t2_r2'] = 0.525</code><br>Выполните ячейку, и поля задания заполнятся сами. Данные берите из переменных, которые названы в ячейке: числа из условия, набранные вручную, тоже считаются вписанными.</li>
+      <li><b>Код и вывод набираются вручную.</b> Копировать и вставлять можно только внутри окон Python.</li>
+      <li><b>Преподаватель видит</b> ваш код, число выходов, время вне окна, вписанные числа и попытки вставить текст.</li>
+    </ol>
+    <p class="k"><b class="hl">До начала:</b> откройте лекцию и сделайте записи, скачайте данные, отключите уведомления. Набранный код и текст сохраняются в этом браузере.</p>
+    <div class="ctl"><label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="rules-ok"> Правила прочитаны</label><button type="button" class="btn sm" id="begin" disabled>Начать работу</button></div>
+  </div>
+  <p id="b-msg" class="k" role="status"></p>
+  <p class="k"><b class="hl">Единицы.</b> Если в названии поля стоит «%» или «п. п.», записывайте проценты: 12,75, а не 0,1275. Остальные доли и вероятности записывайте числом от 0 до 1. Промежуточные числа не округляйте. Ответы из списков выбирайте сами.</p>
 </section>
 
 <section class="card task" id="task1">
@@ -103,8 +114,8 @@
 
 <section class="card" id="answers">
   <h2>3. Отправка</h2>
-  <p>Проверьте, что заполнены все поля. Если считали в Python и записали результаты в словарь <code>ANS</code>, нажмите «Подставить из Python».</p>
-  <div class="ctl sact"><button type="button" class="btn sm" id="send">Отправить на проверку</button><button type="button" class="ghost" id="fill">Подставить из Python (ANS)</button><span id="att" class="k"></span></div>
+  <p>Числовые поля заполняются сами, когда вы записываете результат в <code>ANS</code> и выполняете ячейку. Чтобы исправить ответ, исправьте код и выполните ячейку снова. Ответы из списков выберите сами.</p>
+  <div class="ctl sact"><button type="button" class="btn sm" id="send">Отправить на проверку</button><span id="att" class="k"></span></div>
   <p id="s-msg" class="k" role="status"></p>
   <div id="result"></div>
 </section>
@@ -112,6 +123,7 @@
 <p class="src">Задание тренировочное: баллы попадают в раздел «Оценки» сайта. Официальные оценки выставляются в Platonus/Moodle. Показатели регионов: Бюро национальной статистики РК (stat.gov.kz), обработка автора курса. Ответов и ключей на сайте нет. Теория: <a href="lecture.html">лекция, часть 1</a>, <a href="lecture-multiple.html">часть 2</a>, <a href="lecture-dummy.html">часть 3</a>. Потренироваться: <a href="simulator.html">симулятор</a>.</p>
 </div>
 <script src="../../assets/js/config.js"></script>
+<script src="../../assets/js/practice-guard.js"></script>
 <script src="../../assets/js/practice-m3.js"></script>
 <script src="../../assets/js/sigma.js"></script>
 </body>
