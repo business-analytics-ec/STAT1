@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M5 · Симулятор · Статистический анализ с Excel и R/Python</title>
+<meta name="theme-color" content="#061B40">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="stylesheet" href="../../assets/css/modules.css">
+<link rel="stylesheet" href="../../assets/css/simulator.css">
+</head>
+<body>
+<a class="skip" href="#main">К содержанию</a>
+<header class="top"><div class="wrap"><a class="logo" href="../../index.html" aria-label="На главную"><img src="../../assets/img/almau-white.png" alt="Almaty Management University" onerror="this.parentNode.style.opacity=0"></a><div class="ttl"><span class="eyebrow c">AlmaU · SEF 2134 · M5 · Симулятор</span><h1 style="font-size:clamp(26px,3.6vw,42px)">Симулятор: от ряда к прогнозу</h1></div><a class="back" href="index.html#simulator">← К модулю M5</a></div></header>
+
+<div class="wrap" id="main">
+<p id="sim-error" class="warn" hidden></p>
+<div id="sim-app">
+<div class="stabs" role="tablist" aria-label="Сцены симулятора">
+  <button class="stab on" role="tab" data-sc="cp"><i>1</i>Компоненты</button>
+  <button class="stab" role="tab" data-sc="ma"><i>2</i>Сглаживание</button>
+  <button class="stab" role="tab" data-sc="ac"><i>3</i>Автокорреляция</button>
+  <button class="stab" role="tab" data-sc="es"><i>4</i>Хольт – Уинтерс</button>
+  <button class="stab" role="tab" data-sc="fh"><i>5</i>Горизонт и сдвиг</button>
+</div>
+
+<section class="scene on" id="sc-cp">
+  <h2>Компоненты ряда: сложение или умножение</h2>
+  <p class="lead">Квартальные продажи магазина за 10 лет. Вы сами создаёте ряд: задаёте тренд, сезонность и шум. Затем выбираете модель и смотрите, подходит ли она. Данные условные.</p>
+  <div class="ctl"><label>Как создан ряд<select id="c-gen"><option value="a">Сложением: T + S + E</option><option value="m">Умножением: T · S · E</option></select></label><label>Какой моделью разложить<select id="c-md"><option value="a">Аддитивной</option><option value="m">Мультипликативной</option></select></label><label>Прирост тренда за квартал: <output id="c-g-o"></output><input type="range" id="c-g" min="0" max="10" step="1" value="5"></label><label>Сила сезонности: <output id="c-a-o"></output><input type="range" id="c-a" min="0" max="40" step="5" value="30"></label><label>Шум: <output id="c-e-o"></output><input type="range" id="c-e" min="0" max="15" step="1" value="0"></label></div>
+  <div class="ctl sact"><button type="button" class="btn sm" id="c-new">Новый шум</button><button type="button" class="ghost" id="c-0">Сбросить</button></div>
+  <div class="grid2"><div class="col"><div class="card"><h3>Ряд и модель</h3><p class="k"><span style="color:#00BFFF">Голубая</span> — ряд, <span class="g">бирюзовая</span> — модель, <span style="color:#8B7CFF">фиолетовая</span> пунктирная — истинный тренд.</p><div id="c-top" class="chart"></div><h3>Остатки: что модель не объяснила</h3><p class="k">Если модель подходит, в остатках нет сезонного рисунка.</p><div id="c-bot" class="chart"></div></div><div class="card concl" id="c-concl" aria-live="polite"></div></div>
+  <aside><div class="card"><h3>Показатели</h3><div id="c-m" class="mts"></div></div><div class="card" id="c-pred"></div></aside></div>
+  <div class="card task"><h3>Задание</h3><ol><li>Создайте ряд сложением и разложите аддитивной моделью. Запишите размах в 1-м и 10-м годах и MAPE.</li><li>Создайте ряд умножением. Разложите его сначала аддитивной, затем мультипликативной моделью. Запишите оба результата.</li><li>Поставьте прирост тренда 0. Насколько теперь различаются две модели?</li></ol><p class="tq"><b>Вопрос для вывода.</b> Как по графику понять, какая модель нужна, ещё до расчётов? Почему одной только MAPE для выбора мало и нужно смотреть на остатки?</p></div>
+  <div class="card"><div class="jh"><h3>Журнал наблюдений</h3><span><button type="button" class="ghost" id="c-log">Записать текущий результат</button> <button type="button" class="ghost" id="c-copy" disabled>Скопировать таблицу</button> <button type="button" class="ghost" id="c-clr" disabled>Очистить</button></span></div><div class="jt" id="c-jr"><p class="k">Записывайте результат после каждого шага задания: таблица пригодится для вывода. При закрытии страницы журнал не сохраняется.</p></div></div>
+</section>
+<section class="scene" id="sc-ma">
+  <h2>Сглаживание: какой длины взять окно</h2>
+  <p class="lead">Истинный тренд известен только нам: жёлтый пунктир. Подберите окно скользящей средней так, чтобы бирюзовая линия шла к нему как можно ближе. Данные условные.</p>
+  <div class="ctl"><label>Период сезонности<select id="w-p"><option value="4">4: кварталы</option><option value="12">12: месяцы</option></select></label><label>Вид среднего<select id="w-k"><option value="c">Центрированное</option><option value="b">Только по прошлым периодам</option></select></label><label>Длина окна: <output id="w-w-o"></output><input type="range" id="w-w" min="1" max="24" step="1" value="3"></label><label>Шум: <output id="w-e-o"></output><input type="range" id="w-e" min="0" max="20" step="1" value="5"></label></div>
+  <div class="ctl sact"><button type="button" class="btn sm" id="w-new">Новый ряд</button><button type="button" class="ghost" id="w-0">Сбросить</button></div>
+  <div class="grid2"><div class="col"><div class="card"><h3>Ряд, тренд и среднее</h3><p class="k"><span style="color:#00BFFF">Голубая</span> — ряд, <span style="color:#FFD166">жёлтый</span> пунктир — истинный тренд, <span class="g">бирюзовая</span> — скользящая средняя.</p><div id="w-top" class="chart"></div><h3>Ошибка при разной длине окна</h3><p class="k">Белый столбик — ваше окно, <span class="g">бирюзовые</span> — окна, кратные периоду.</p><div id="w-bot" class="chart"></div></div><div class="card concl" id="w-concl" aria-live="polite"></div></div>
+  <aside><div class="card"><h3>Показатели</h3><div id="w-m" class="mts"></div></div><div class="card" id="w-pred"></div></aside></div>
+  <div class="card task"><h3>Задание</h3><ol><li>Период 4, центрированное среднее. Запишите результат для окон 3, 4, 5 и 8.</li><li>Выберите период 12. Найдите окно с самой маленькой ошибкой. Сравните его с окном 24.</li><li>При периоде 4 и окне 4 переключитесь на среднее по прошлым периодам. Запишите лаг и ошибку. Затем увеличьте окно до 12.</li></ol><p class="tq"><b>Вопрос для вывода.</b> Почему длина окна должна быть кратна периоду сезонности? Когда на практике приходится брать среднее только по прошлым периодам, хотя оно отстаёт?</p></div>
+  <div class="card"><div class="jh"><h3>Журнал наблюдений</h3><span><button type="button" class="ghost" id="w-log">Записать текущий результат</button> <button type="button" class="ghost" id="w-copy" disabled>Скопировать таблицу</button> <button type="button" class="ghost" id="w-clr" disabled>Очистить</button></span></div><div class="jt" id="w-jr"><p class="k">Записывайте результат после каждого шага задания: таблица пригодится для вывода. При закрытии страницы журнал не сохраняется.</p></div></div>
+</section>
+<section class="scene" id="sc-ac">
+  <h2>Автокорреляция: что скрывает ряд</h2>
+  <p class="lead">Пять видов рядов оставляют на коррелограмме разные следы. Выберите ряд, возьмите разность и посмотрите, что изменится. Данные условные.</p>
+  <div class="ctl"><label>Ряд<select id="a-t"><option value="ts">Тренд и сезонность</option><option value="tr">Только тренд</option><option value="se">Только сезонность</option><option value="wn">Белый шум</option><option value="rw">Случайное блуждание</option></select></label><label>Преобразование<select id="a-d"><option value="0">Уровни</option><option value="1">Первая разность</option><option value="4">Сезонная разность, лаг 4</option></select></label><label>Длина ряда n: <output id="a-n-o"></output><input type="range" id="a-n" min="0" max="4" step="1" value="2"></label><label>Лаг k: <output id="a-k-o"></output><input type="range" id="a-k" min="1" max="12" step="1" value="4"></label></div>
+  <div class="ctl sact"><button type="button" class="btn sm" id="a-new">Новый ряд</button><button type="button" class="ghost" id="a-1000">+1000 рядов</button><button type="button" class="ghost" id="a-0">Сбросить</button></div>
+  <div class="grid2"><div class="col"><div class="card"><h3>Ряд</h3><div id="a-top" class="chart"></div><h3>Коррелограмма</h3><p class="k"><span class="g">Бирюзовые</span> столбцы вышли за границы (жёлтый пунктир). Нажмите на столбец, чтобы выбрать лаг.</p><div id="a-mid" class="chart"></div><h3>Значение сейчас и k периодов назад</h3><p class="k">Чем теснее точки вытянуты вдоль прямой, тем сильнее связь.</p><div id="a-bot" class="chart"></div></div><div class="card concl" id="a-concl" aria-live="polite"></div></div>
+  <aside><div class="card"><h3>Показатели</h3><div id="a-m" class="mts"></div></div><div class="card" id="a-pred"></div></aside></div>
+  <div class="card task"><h3>Задание</h3><ol><li>Ряд «Тренд и сезонность», n = 200. Запишите r₁, r₄ и r₈ для уровней, затем для первых разностей.</li><li>Выберите белый шум, n = 100, и нажмите «+1000 рядов». Как часто за границу выходит один лаг и как часто хотя бы один из 12?</li><li>Сравните случайное блуждание и ряд «Только тренд», n = 200: сначала уровни, затем первые разности. Чем они различаются?</li></ol><p class="tq"><b>Вопрос для вывода.</b> Почему по коррелограмме уровней нельзя отличить случайное блуждание от тренда? Можно ли объявить сезонность, если из 12 столбцов за границы вышел один, на лаге 7?</p></div>
+  <div class="card"><div class="jh"><h3>Журнал наблюдений</h3><span><button type="button" class="ghost" id="a-log">Записать текущий результат</button> <button type="button" class="ghost" id="a-copy" disabled>Скопировать таблицу</button> <button type="button" class="ghost" id="a-clr" disabled>Очистить</button></span></div><div class="jt" id="a-jr"><p class="k">Записывайте результат после каждого шага задания: таблица пригодится для вывода. При закрытии страницы журнал не сохраняется.</p></div></div>
+</section>
+<section class="scene" id="sc-es">
+  <h2>Экспоненциальное сглаживание: сколько помнить</h2>
+  <p class="lead">Модель учится на 40 кварталах и строит прогноз на 8. Меняйте метод и параметры: насколько быстро модель должна забывать прошлое? Данные условные.</p>
+  <div class="ctl"><label>Ряд<select id="e-d"><option value="n">Постоянный уровень и шум</option><option value="s">Резкий рост уровня</option><option value="t">Тренд и сезонность</option></select></label><label>Метод<select id="e-k"><option value="1">Простое сглаживание</option><option value="2">Хольт</option><option value="3">Хольт – Уинтерс</option></select></label><label>α, уровень: <output id="e-a-o"></output><input type="range" id="e-a" min="0.05" max="1" step="0.05" value="0.3"></label><label>β, тренд: <output id="e-b-o"></output><input type="range" id="e-b" min="0" max="1" step="0.05" value="0.1"></label><label>γ, сезонность: <output id="e-g-o"></output><input type="range" id="e-g" min="0" max="1" step="0.05" value="0.1"></label></div>
+  <div class="ctl sact"><button type="button" class="btn sm" id="e-best">Подобрать по обучению</button><button type="button" class="ghost" id="e-new">Новый ряд</button><button type="button" class="ghost" id="e-0">Сбросить</button></div>
+  <div class="grid2"><div class="col"><div class="card"><h3>Ряд и прогноз</h3><p class="k"><span style="color:#00BFFF">Голубая</span> — обучение, белая — тест, <span class="g">бирюзовая</span>: пунктир — прогноз на шаг вперёд, сплошная — прогноз на 8 кварталов.</p><div id="e-top" class="chart"></div><h3>Сколько весит прошлое</h3><p class="k">Вес значения в сглаженном уровне: α(1 − α)ᵏ.</p><div id="e-bot" class="chart"></div></div><div class="card concl" id="e-concl" aria-live="polite"></div></div>
+  <aside><div class="card"><h3>Показатели</h3><div id="e-m" class="mts"></div></div><div class="card" id="e-pred"></div></aside></div>
+  <div class="card task"><h3>Задание</h3><ol><li>Ряд «Постоянный уровень и шум», простое сглаживание. Запишите результат при α = 0,1 и α = 0,9.</li><li>Ряд «Резкий рост уровня», простое сглаживание: снова α = 0,1 и α = 0,9. Почему лучший ответ изменился?</li><li>Ряд «Тренд и сезонность»: для каждого из трёх методов нажмите «Подобрать по обучению» и запишите ошибки.</li></ol><p class="tq"><b>Вопрос для вывода.</b> От чего зависит, какое α лучше? Почему параметры подбирают по обучающей части, а не по тесту?</p></div>
+  <div class="card"><div class="jh"><h3>Журнал наблюдений</h3><span><button type="button" class="ghost" id="e-log">Записать текущий результат</button> <button type="button" class="ghost" id="e-copy" disabled>Скопировать таблицу</button> <button type="button" class="ghost" id="e-clr" disabled>Очистить</button></span></div><div class="jt" id="e-jr"><p class="k">Записывайте результат после каждого шага задания: таблица пригодится для вывода. При закрытии страницы журнал не сохраняется.</p></div></div>
+</section>
+<section class="scene" id="sc-fh">
+  <h2>Горизонт прогноза, интервал и структурный сдвиг</h2>
+  <p class="lead">Ряд растёт в среднем на 2 единицы за квартал, и к росту каждый раз добавляется случайный шаг. Прогноз строится по 40 кварталам на 12 вперёд. Проверим, сдерживает ли интервал своё обещание. Данные условные.</p>
+  <div class="ctl"><label>Структурный сдвиг<select id="f-t"><option value="0">Нет</option><option value="f">Во время прогноза</option><option value="h">В истории ряда</option></select></label><label>Модель учится<select id="f-u"><option value="a">На всех данных</option><option value="p">Только на последних 12</option></select></label><label>Надёжность интервала<select id="f-l"><option value="80">80%</option><option value="95" selected>95%</option><option value="99">99%</option></select></label><label>Разброс случайного шага σ: <output id="f-s-o"></output><input type="range" id="f-s" min="1" max="10" step="1" value="5"></label><label>Размер падения при сдвиге: <output id="f-j-o"></output><input type="range" id="f-j" min="10" max="100" step="10" value="60"></label><label>Горизонт h: <output id="f-h-o"></output><input type="range" id="f-h" min="1" max="12" step="1" value="4"></label></div>
+  <div class="ctl sact"><button type="button" class="btn sm" id="f-1">Новый ряд</button><button type="button" class="ghost" id="f-1000">+1000 рядов</button><button type="button" class="ghost" id="f-0">Сбросить</button></div>
+  <div class="grid2"><div class="col"><div class="card"><h3>Прогноз и факт</h3><p class="k"><span style="color:#00BFFF">Голубая</span> — история, белая — что произошло на самом деле, <span class="g">бирюзовая</span> — прогноз и интервал. <span class="r">Розовая</span> точка — факт вне интервала.</p><div id="f-top" class="chart"></div><h3>Как часто интервал накрывает факт</h3><p class="k">Жёлтый пунктир — обещанная доля. Белый столбик — ваш горизонт.</p><div id="f-bot" class="chart"></div></div><div class="card concl" id="f-concl" aria-live="polite"></div></div>
+  <aside><div class="card"><h3>Показатели</h3><div id="f-m" class="mts"></div></div><div class="card" id="f-pred"></div></aside></div>
+  <div class="card task"><h3>Задание</h3><ol><li>Сдвига нет, 95%. Проведите 1000 рядов и запишите ширину и долю накрытых для h = 1, 4 и 12.</li><li>Выберите сдвиг «Во время прогноза» и проведите 1000 рядов. Сравните h = 2 и h = 4.</li><li>Выберите сдвиг «В истории ряда», h = 4. Запишите ширину и долю накрытых для обучения на всех данных и только на последних 12.</li></ol><p class="tq"><b>Вопрос для вывода.</b> Что именно обещает 95-процентный интервал и чего он не обещает? Почему после смены методики 12 однородных наблюдений полезнее, чем 40?</p></div>
+  <div class="card"><div class="jh"><h3>Журнал наблюдений</h3><span><button type="button" class="ghost" id="f-log">Записать текущий результат</button> <button type="button" class="ghost" id="f-copy" disabled>Скопировать таблицу</button> <button type="button" class="ghost" id="f-clr" disabled>Очистить</button></span></div><div class="jt" id="f-jr"><p class="k">Записывайте результат после каждого шага задания: таблица пригодится для вывода. При закрытии страницы журнал не сохраняется.</p></div></div>
+</section>
+<p class="src">Все данные симулятора условные. Расчёты выполняются в браузере и носят учебный характер. Примеры на реальных данных Казахстана и теория: лекция, <a href="lecture.html">часть 1</a> и <a href="lecture-forecast.html">часть 2</a>.</p>
+</div>
+</div>
+<script src="../../assets/js/sim-core.js"></script>
+<script src="../../assets/js/sim-m5.js"></script>
+<script src="../../assets/js/sigma.js"></script>
+</body>
+</html>
