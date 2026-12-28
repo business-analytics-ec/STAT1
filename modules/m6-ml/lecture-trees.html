@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M6 · Лекция, часть 3 · Статистический анализ с Excel и R/Python</title>
+<meta name="theme-color" content="#061B40">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="stylesheet" href="../../assets/css/modules.css">
+<link rel="stylesheet" href="../../assets/css/lecture.css">
+</head>
+<body>
+<a class="skip" href="#main">К содержанию</a>
+<header class="top"><div class="wrap"><a class="logo" href="../../index.html" aria-label="На главную"><img src="../../assets/img/almau-white.png" alt="Almaty Management University" onerror="this.parentNode.style.opacity=0"></a><div class="ttl"><span class="eyebrow c">AlmaU · SEF 2134 · M6 · Лекция</span><h1 style="font-size:clamp(26px,3.6vw,42px)">Деревья решений, случайный лес, бустинговые алгоритмы</h1></div><a class="back" href="index.html#lecture">← К модулю M6</a></div></header>
+
+<div class="wrap lec m6">
+<nav class="toc" aria-label="Содержание лекции">
+<b>Часть 3</b>
+<a href="#s0">Цели и план</a>
+<a href="#s1">1. Дерево решений</a>
+<a href="#s2">2. Как дерево задаёт вопросы</a>
+<a href="#s3">3. Дерево регрессии</a>
+<a href="#s4">4. Переобучение</a>
+<a href="#s5">5. Подбор настроек</a>
+<a href="#s6">6. Случайный лес</a>
+<a href="#s7">7. Бустинг</a>
+<a href="#s8">8. XGBoost, LightGBM, CatBoost</a>
+<a href="#s9">9. Важность признаков</a>
+<a href="#s10">10. Сравнение моделей</a>
+<a href="#s11">11. Когда нужны сложные методы</a>
+<a href="#s12">12. Утечка и разрыв в данных</a>
+<a href="#s13">13. Excel, Python, R</a>
+<a href="#s14">14. Самопроверка</a>
+<a href="#src">Источники</a>
+<a href="lecture-factor.html">← Часть 2: факторный анализ</a>
+</nav>
+
+<main id="main" class="body">
+
+<section id="s0" class="lsec">
+<h2>Цели и план лекции</h2>
+<p class="lead">В M4 мы предсказывали, вырастет ли население района, с помощью логистической регрессии. Есть и другой путь: задавать простые вопросы «да или нет», а затем объединить сотни таких моделей. Станет ли прогноз точнее? Проверим честно, на тех же данных.</p>
+<div class="goals">
+<div><b>Знать</b><span>дерево решений, критерий Джини, переобучение, ансамбль, случайный лес, OOB, бустинг, важность признаков</span></div>
+<div><b>Уметь</b><span>выбирать разбиение, подбирать глубину кросс-валидацией, сравнивать модели на train и test, находить утечку данных</span></div>
+<div><b>Применять</b><span>Python, R и Excel к прогнозу роста населения районов Казахстана</span></div>
+</div>
+<p class="meta">Недели 12–14 · Интерактивные блоки отмечены значком ▶</p>
+<div class="exm"><h3>Сквозной пример: вырастет ли население района</h3>
+<p>Те же 228 районов и городов, что в M4. <b>y = 1</b>, если население выросло за 2022–2025 годы (таких 75), <b>y = 0</b>, если нет (153). Три признака на начало 2022 года: город или село, доля детей, log₂ численности в тысячах.</p>
+<p>Разбиение тоже прежнее: <b>обучающая выборка (train)</b> 159 районов, <b>тестовая (test)</b> 69. Модель учится только на train, а test показывает, как она работает на новых районах.</p>
+<p><a class="btn sm" href="../../downloads/M6_derevya_RK.xlsx" download>Скачать данные (Excel)</a></p></div>
+</section>
+
+<section id="s1" class="lsec">
+<h2>1. Дерево решений</h2>
+<p><b>Дерево решений</b> — модель, которая приходит к ответу через цепочку вопросов «да или нет». Так рассуждает и человек: «Район большой? Детей много? Тогда население, скорее всего, вырастет».</p>
+<ul class="defs">
+<li><b>Корень</b> — первый вопрос, через него проходят все объекты.</li>
+<li><b>Узел</b> — следующий вопрос.</li>
+<li><b>Лист</b> — конец ветви. Здесь даётся ответ: класс большинства, а доля класса в листе служит оценкой вероятности.</li>
+<li><b>Глубина</b> — наибольшее число вопросов от корня до листа.</li>
+</ul>
+<div class="exm"><h3>Дерево глубины 3 для районов Казахстана</h3>
+<div class="tbl-wrap" style="background:rgba(3,14,36,.65)"><svg viewBox="0 0 934 400" width="100%" role="img" aria-label="Дерево решений глубины 3" style="display:block;min-width:760px;font-family:sans-serif;margin:0 auto"><line x1="136" y1="280" x2="70" y2="332" stroke="#9DB2D6" stroke-width="1.5"/><line x1="136" y1="280" x2="202" y2="332" stroke="#9DB2D6" stroke-width="1.5"/><line x1="400" y1="280" x2="334" y2="332" stroke="#9DB2D6" stroke-width="1.5"/><line x1="400" y1="280" x2="466" y2="332" stroke="#9DB2D6" stroke-width="1.5"/><line x1="268" y1="172" x2="136" y2="224" stroke="#9DB2D6" stroke-width="1.5"/><line x1="268" y1="172" x2="400" y2="224" stroke="#9DB2D6" stroke-width="1.5"/><line x1="664" y1="280" x2="598" y2="332" stroke="#9DB2D6" stroke-width="1.5"/><line x1="664" y1="280" x2="730" y2="332" stroke="#9DB2D6" stroke-width="1.5"/><line x1="763" y1="172" x2="664" y2="224" stroke="#9DB2D6" stroke-width="1.5"/><line x1="763" y1="172" x2="862" y2="224" stroke="#9DB2D6" stroke-width="1.5"/><line x1="516" y1="64" x2="268" y2="116" stroke="#9DB2D6" stroke-width="1.5"/><line x1="516" y1="64" x2="763" y2="116" stroke="#9DB2D6" stroke-width="1.5"/><rect x="10" y="332" width="120" height="56" rx="10" fill="#8B7CFF" fill-opacity=".16" stroke="#8B7CFF" stroke-width="1.5"/><text x="70" y="355" text-anchor="middle" fill="#EAF2FF" font-size="13" font-weight="700">не вырастет</text><text x="70" y="375" text-anchor="middle" fill="#D3E1F7" font-size="12">выросли 0 из 46</text><rect x="142" y="332" width="120" height="56" rx="10" fill="#8B7CFF" fill-opacity=".16" stroke="#8B7CFF" stroke-width="1.5"/><text x="202" y="355" text-anchor="middle" fill="#EAF2FF" font-size="13" font-weight="700">не вырастет</text><text x="202" y="375" text-anchor="middle" fill="#D3E1F7" font-size="12">выросли 2 из 30</text><rect x="76" y="224" width="120" height="56" rx="10" fill="#00BFFF" fill-opacity=".16" stroke="#00BFFF" stroke-width="1.5"/><text x="136" y="247" text-anchor="middle" fill="#EAF2FF" font-size="13" font-weight="700">log₂ числ. ≤ 4,61?</text><text x="136" y="267" text-anchor="middle" fill="#D3E1F7" font-size="12">выросли 2 из 76</text><rect x="274" y="332" width="120" height="56" rx="10" fill="#8B7CFF" fill-opacity=".16" stroke="#8B7CFF" stroke-width="1.5"/><text x="334" y="355" text-anchor="middle" fill="#EAF2FF" font-size="13" font-weight="700">не вырастет</text><text x="334" y="375" text-anchor="middle" fill="#D3E1F7" font-size="12">выросли 0 из 5</text><rect x="406" y="332" width="120" height="56" rx="10" fill="#8B7CFF" fill-opacity=".16" stroke="#8B7CFF" stroke-width="1.5"/><text x="466" y="355" text-anchor="middle" fill="#EAF2FF" font-size="13" font-weight="700">не вырастет</text><text x="466" y="375" text-anchor="middle" fill="#D3E1F7" font-size="12">выросли 10 из 27</text><rect x="340" y="224" width="120" height="56" rx="10" fill="#00BFFF" fill-opacity=".16" stroke="#00BFFF" stroke-width="1.5"/><text x="400" y="247" text-anchor="middle" fill="#EAF2FF" font-size="13" font-weight="700">дети, % ≤ 20,20?</text><text x="400" y="267" text-anchor="middle" fill="#D3E1F7" font-size="12">выросли 10 из 32</text><rect x="208" y="116" width="120" height="56" rx="10" fill="#00BFFF" fill-opacity=".16" stroke="#00BFFF" stroke-width="1.5"/><text x="268" y="139" text-anchor="middle" fill="#EAF2FF" font-size="13" font-weight="700">log₂ числ. ≤ 5,23?</text><text x="268" y="159" text-anchor="middle" fill="#D3E1F7" font-size="12">выросли 12 из 108</text><rect x="538" y="332" width="120" height="56" rx="10" fill="#8B7CFF" fill-opacity=".16" stroke="#8B7CFF" stroke-width="1.5"/><text x="598" y="355" text-anchor="middle" fill="#EAF2FF" font-size="13" font-weight="700">не вырастет</text><text x="598" y="375" text-anchor="middle" fill="#D3E1F7" font-size="12">выросли 4 из 13</text><rect x="670" y="332" width="120" height="56" rx="10" fill="#00E5C0" fill-opacity=".16" stroke="#00E5C0" stroke-width="1.5"/><text x="730" y="355" text-anchor="middle" fill="#EAF2FF" font-size="13" font-weight="700">вырастет</text><text x="730" y="375" text-anchor="middle" fill="#D3E1F7" font-size="12">выросли 12 из 14</text><rect x="604" y="224" width="120" height="56" rx="10" fill="#00BFFF" fill-opacity=".16" stroke="#00BFFF" stroke-width="1.5"/><text x="664" y="247" text-anchor="middle" fill="#EAF2FF" font-size="13" font-weight="700">дети, % ≤ 32,55?</text><text x="664" y="267" text-anchor="middle" fill="#D3E1F7" font-size="12">выросли 16 из 27</text><rect x="802" y="224" width="120" height="56" rx="10" fill="#00E5C0" fill-opacity=".16" stroke="#00E5C0" stroke-width="1.5"/><text x="862" y="247" text-anchor="middle" fill="#EAF2FF" font-size="13" font-weight="700">вырастет</text><text x="862" y="267" text-anchor="middle" fill="#D3E1F7" font-size="12">выросли 24 из 24</text><rect x="703" y="116" width="120" height="56" rx="10" fill="#00BFFF" fill-opacity=".16" stroke="#00BFFF" stroke-width="1.5"/><text x="763" y="139" text-anchor="middle" fill="#EAF2FF" font-size="13" font-weight="700">log₂ числ. ≤ 7,52?</text><text x="763" y="159" text-anchor="middle" fill="#D3E1F7" font-size="12">выросли 40 из 51</text><rect x="456" y="8" width="120" height="56" rx="10" fill="#00BFFF" fill-opacity=".16" stroke="#00BFFF" stroke-width="1.5"/><text x="516" y="31" text-anchor="middle" fill="#EAF2FF" font-size="13" font-weight="700">log₂ числ. ≤ 6,08?</text><text x="516" y="51" text-anchor="middle" fill="#D3E1F7" font-size="12">выросли 52 из 159</text></svg></div>
+<p class="k"><i class="lg" style="background:#00E5C0"></i>ответ «вырастет»<i class="lg" style="background:#8B7CFF"></i>ответ «не вырастет». Влево — «да», вправо — «нет». На телефоне рисунок прокручивается</p>
+<p><b>Прогноз для района</b> с log₂ численности 7,0 (128 тыс. человек) и долей детей 35%: 7,0 ≤ 6,08? Нет. 7,0 ≤ 7,52? Да. 35 ≤ 32,55? Нет. Лист: из 14 районов выросли 12. Ответ — «вырастет», вероятность 12/14 = 0,86.</p></div>
+<p>Признак «город» в дерево не попал: численность уже содержит почти всю эту информацию.</p>
+<h3>Чем удобно дерево</h3>
+<ul class="defs">
+<li>Правила понятны без формул.</li>
+<li>Стандартизация не нужна: важен только порядок значений, а не единицы.</li>
+<li>Само находит нелинейные связи и взаимодействия признаков.</li>
+</ul>
+</section>
+
+<section id="s2" class="lsec">
+<h2>2. Как дерево задаёт вопросы</h2>
+<p>Хороший вопрос делит объекты так, чтобы в каждой группе остался почти один класс. Смешанность класса измеряет <b>критерий Джини</b>.</p>
+<div class="fml">G = 1 − Σp<sub>k</sub>²<small>p<sub>k</sub> — доля класса k в узле. 0: в узле один класс. Для двух классов наибольшее значение 0,5: классов поровну</small></div>
+<p>Алгоритм перебирает все признаки и все пороги и выбирает вопрос, после которого средняя смешанность <b>снижается сильнее всего</b>. Затем повторяет то же в каждой группе.</p>
+<div class="exm"><h3>Пример 1. Какой вопрос задать первым</h3>
+<p><b>Корень.</b> 159 районов, выросли 52. G = 1 − (52/159)² − (107/159)² = <b>0,440</b>.</p>
+<div class="tbl-wrap"><table class="dt num"><thead><tr><th>Вопрос</th><th>Да: всего / выросли</th><th>G «да»</th><th>Нет: всего / выросли</th><th>G «нет»</th><th>Средняя G</th><th>Снижение</th></tr></thead><tbody>
+<tr><td><b>log₂ численности ≤ 6,08?</b></td><td>108 / 12</td><td>0,198</td><td>51 / 40</td><td>0,338</td><td>0,243</td><td><b>0,197</b></td></tr>
+<tr><td>Село?</td><td>119 / 23</td><td>0,312</td><td>40 / 29</td><td>0,399</td><td>0,334</td><td>0,106</td></tr>
+<tr><td>Доля детей ≤ 27%?</td><td>72 / 11</td><td>0,259</td><td>87 / 41</td><td>0,498</td><td>0,390</td><td>0,050</td></tr>
+</tbody></table></div>
+<p><b>Средняя G</b> учитывает размер групп: (108 · 0,198 + 51 · 0,338) / 159 = 0,243. Снижение: 0,440 − 0,243 = 0,197.</p>
+<p><b>Вывод:</b> первым идёт вопрос о численности. Порог 6,08 — это около 68 тыс. человек.</p></div>
+<div class="lab" id="gi">
+<div class="gh"><b>▶ Найдите лучший порог</b><span>Обучающая выборка, 159 районов</span></div>
+<div class="gb" id="gi-b"><button type="button" data-f="1" class="right">log₂ численности</button><button type="button" data-f="0">Доля детей</button></div>
+<div class="ctl"><label>Порог: <b id="gi-v"></b><input id="gi-t" type="range" min="0" max="100" step="1" value="25"></label></div>
+<canvas id="gi-c" height="230" role="img" aria-label="Районы двух классов и порог разбиения"></canvas>
+<canvas id="gi-g" height="200" role="img" aria-label="Снижение критерия Джини при разных порогах"></canvas>
+<p class="k"><i class="lg" style="background:#00E5C0"></i>выросло<i class="lg" style="background:#8B7CFF"></i>не выросло</p>
+<div class="stats" id="gi-s"></div>
+<div class="out" id="gi-o" aria-live="polite"></div>
+</div>
+<details class="adv"><summary>Углублённо: энтропия</summary>
+<p>Вместо Джини можно взять <b>энтропию</b>: H = −Σp<sub>k</sub> log₂p<sub>k</sub>. Для двух классов она меняется от 0 до 1. В корне нашего дерева H = 0,912. Снижение энтропии называют <b>приростом информации</b>. На практике оба критерия обычно дают похожие деревья.</p></details>
+</section>
+
+<section id="s3" class="lsec">
+<h2>3. Дерево регрессии</h2>
+<p>Если y — число, а не класс, строят <b>дерево регрессии</b>. Отличий два:</p>
+<ul class="defs">
+<li>прогноз в листе — <b>среднее</b> значение y;</li>
+<li>вопрос выбирают так, чтобы сильнее всего уменьшить сумму квадратов отклонений от среднего (SSE).</li>
+</ul>
+<div class="exm"><h3>Пример 2. Прирост населения шести городов</h3>
+<div class="tbl-wrap"><table class="dt num"><thead><tr><th>Город</th><th>Население в 2022 году, тыс.</th><th>Прирост за 2022–2025, %</th></tr></thead><tbody><tr><td>Аркалык</td><td>39</td><td>−4,8</td></tr><tr><td>Степногорск</td><td>69</td><td>−3,3</td></tr><tr><td>Рудный</td><td>124</td><td>−0,3</td></tr><tr><td>Кокшетау</td><td>189</td><td>+4,0</td></tr><tr><td>Семей</td><td>306</td><td>+2,6</td></tr><tr><td>Актобе</td><td>549</td><td>+6,4</td></tr></tbody></table></div>
+<p><b>До разбиения:</b> среднее 0,77%, SSE = 94,2.</p>
+<div class="tbl-wrap"><table class="dt num"><thead><tr><th>Граница между городами</th><th>Среднее слева</th><th>Среднее справа</th><th>SSE после</th></tr></thead><tbody><tr><td>Аркалык | Степногорск</td><td>−4,80</td><td>1,88</td><td>57,0</td></tr><tr><td>Степногорск | Рудный</td><td>−4,05</td><td>3,18</td><td>24,6</td></tr><tr><td><b>Рудный | Кокшетау</b></td><td><b>−2,80</b></td><td><b>4,33</b></td><td><b>17,9</b></td></tr><tr><td>Кокшетау | Семей</td><td>−1,10</td><td>4,50</td><td>52,4</td></tr><tr><td>Семей | Актобе</td><td>−0,36</td><td>6,40</td><td>56,1</td></tr></tbody></table></div>
+<p><b>Вывод:</b> лучшая граница — между Рудным и Кокшетау, порог (124 + 189) / 2 = 156,5 тыс. Прогноз: для городов меньше порога −2,80%, для остальных 4,33%.</p></div>
+<h3>Прирост населения всех районов</h3>
+<p>Качество измеряют метриками из M3: R² и MAE (средняя абсолютная ошибка).</p>
+<div class="tbl-wrap"><table class="dt num"><thead><tr><th>Модель</th><th>R², train</th><th>R², test</th><th>MAE, train</th><th>MAE, test</th><th>MAE, кросс-валидация</th></tr></thead><tbody><tr><td>Среднее значение</td><td>0,00</td><td>−0,02</td><td>4,90</td><td>4,52</td><td>4,76</td></tr><tr><td>Линейная регрессия</td><td>0,41</td><td>0,49</td><td>3,13</td><td>2,69</td><td>3,05</td></tr><tr><td>Дерево, глубина 3</td><td>0,81</td><td>0,39</td><td>2,37</td><td>2,99</td><td>3,34</td></tr><tr><td>Дерево без ограничений</td><td>1,00</td><td>−0,16</td><td>0,00</td><td>4,01</td><td>4,17</td></tr><tr><td>Случайный лес</td><td>0,89</td><td>0,32</td><td>1,32</td><td>3,19</td><td>3,47</td></tr><tr><td>Бустинг</td><td>0,86</td><td>0,33</td><td>2,08</td><td>3,01</td><td>3,23</td></tr></tbody></table></div>
+<p>Полное дерево помнит обучающую выборку наизусть: R² = 1. На тесте R² <b>отрицательный</b>, то есть прогноз хуже, чем просто назвать средний прирост. Лучше всех здесь линейная регрессия.</p>
+<p class="note"><b>Дерево не умеет продолжать тренд.</b> Прогноз в листе — среднее уже виденных значений. Если новый город крупнее всех прежних, дерево ответит так же, как для самого крупного из известных.</p>
+</section>
+
+<section id="s4" class="lsec">
+<h2>4. Переобучение</h2>
+<p>Если дерево не ограничивать, оно задаёт вопросы, пока в каждом листе не останется один класс. Такое дерево повторяет и закономерности, и случайности.</p>
+<ul class="defs">
+<li><b>Переобучение</b> — модель отлично работает на train и заметно хуже на test.</li>
+<li><b>Недообучение</b> — модель слишком проста и плохо работает на обеих выборках.</li>
+</ul>
+<div class="lab" id="dp">
+<div class="gh"><b>▶ Глубина дерева</b><span>Два признака: доля детей и log₂ численности</span></div>
+<div class="ctl"><label>Глубина: <b id="dp-v"></b><input id="dp-k" type="range" min="1" max="12" step="1" value="2"></label></div>
+<div class="gb" id="dp-b"><button type="button" data-s="0" class="right">Точки train</button><button type="button" data-s="1">Точки test</button></div>
+<canvas id="dp-c" height="360" role="img" aria-label="Области решений дерева"></canvas>
+<canvas id="dp-g" height="220" role="img" aria-label="Точность на train и test при разной глубине"></canvas>
+<p class="k">Фон — ответ дерева, точки — районы: <i class="lg" style="background:#00E5C0"></i>выросло<i class="lg" style="background:#8B7CFF"></i>не выросло. На нижнем графике <i class="lg" style="background:#00BFFF"></i>train<i class="lg" style="background:#FF4F91"></i>test</p>
+<div class="stats" id="dp-s"></div>
+<div class="out" id="dp-o" aria-live="polite"></div>
+</div>
+<div class="exm"><h3>Пример 3. Дерево на трёх признаках</h3>
+<div class="tbl-wrap"><table class="dt num"><thead><tr><th>Глубина</th><th>Листьев</th><th>Accuracy, train</th><th>Accuracy, test</th><th>Кросс-валидация</th></tr></thead><tbody><tr><td>1</td><td>2</td><td>0,855</td><td>0,928</td><td>0,865</td></tr><tr><td>2</td><td>4</td><td>0,855</td><td>0,928</td><td>0,861</td></tr><tr><td>3</td><td>7</td><td>0,887</td><td>0,913</td><td>0,856</td></tr><tr><td>4</td><td>11</td><td>0,912</td><td>0,870</td><td>0,854</td></tr><tr><td>5</td><td>16</td><td>0,931</td><td>0,855</td><td>0,850</td></tr><tr><td>7</td><td>23</td><td>0,962</td><td>0,826</td><td>0,849</td></tr><tr><td>9</td><td>27</td><td>0,987</td><td>0,783</td><td>0,839</td></tr></tbody></table></div>
+<p>Accuracy на train растёт до 1, а на test падает с 0,928 до 0,783. Самый простой вариант, <b>один вопрос</b> о численности, оказался не хуже глубоких деревьев.</p></div>
+<h3>Смещение и разброс</h3>
+<ul class="defs">
+<li><b>Смещение</b> (bias) — ошибка из-за слишком простой модели. Велико у мелких деревьев.</li>
+<li><b>Разброс</b> (variance) — насколько меняется модель, если взять другую обучающую выборку. Велик у глубоких деревьев: уберите несколько районов, и правила станут другими.</li>
+</ul>
+<p>Усложняя модель, мы уменьшаем смещение, но увеличиваем разброс. Нужна середина. А ещё можно объединить много моделей: этим займутся лес и бустинг.</p>
+</section>
+
+<section id="s5" class="lsec">
+<h2>5. Подбор настроек: кросс-валидация</h2>
+<p><b>Гиперпараметр</b> — настройка, которую задают до обучения: глубина дерева, наименьшее число объектов в листе, число деревьев. Коэффициенты регрессии модель находит сама, а гиперпараметры выбираем мы.</p>
+<p class="note"><b>Нельзя выбирать настройки по тестовой выборке.</b> Если попробовать 100 вариантов и взять лучший на test, часть успеха будет случайной. Test нужен один раз, в самом конце.</p>
+<p>Поэтому настройки подбирают <b>кросс-валидацией внутри train</b>:</p>
+<ol>
+<li>Делим train на 5 частей.</li>
+<li>Учим модель на четырёх, проверяем на пятой. Повторяем 5 раз, чтобы каждая часть побывала проверочной.</li>
+<li>Считаем среднее качество для каждого набора настроек.</li>
+<li>Лучший набор обучаем на всём train и один раз проверяем на test.</li>
+</ol>
+<div class="exm"><h3>Пример 4. Подобранные настройки</h3>
+<p>Перебор по сетке, 5 частей, 5 повторов, критерий выбора — AUC (площадь под ROC-кривой, M4).</p>
+<div class="tbl-wrap"><table class="dt"><thead><tr><th>Модель</th><th>Вариантов</th><th>Лучшие настройки</th><th>AUC, кросс-валидация</th><th>Accuracy, test</th><th>AUC, test</th></tr></thead><tbody><tr><td>Дерево</td><td>24</td><td>глубина 3, в листе не меньше 10</td><td>0,890</td><td>0,913</td><td>0,928</td></tr><tr><td>Случайный лес, 200 деревьев</td><td>8</td><td>2 признака на узел, в листе не меньше 10</td><td>0,915</td><td>0,928</td><td>0,955</td></tr><tr><td>Бустинг</td><td>27</td><td>100 деревьев глубины 1, скорость 0,05</td><td>0,918</td><td>0,928</td><td>0,957</td></tr></tbody></table></div>
+<p>Все три метода выбрали <b>простые</b> варианты: неглубокие деревья и крупные листья. Данных мало, и сложная модель здесь только запоминает случайности.</p></div>
+</section>
+
+<section id="s6" class="lsec">
+<h2>6. Случайный лес</h2>
+<p><b>Ансамбль</b> — несколько моделей, которые дают общий ответ. Идея проста: один эксперт ошибается, но если опросить сто <b>независимых</b> экспертов, их ошибки частично погасят друг друга.</p>
+<p>Но если построить сто деревьев на одних данных, они будут одинаковыми. <b>Случайный лес</b> делает их разными двумя способами:</p>
+<ul class="defs">
+<li><b>Бутстреп:</b> каждое дерево учится на своей случайной выборке из train <b>с возвращением</b>. Одни районы попадают в неё дважды, другие ни разу. Обучение на таких выборках с общим голосованием называют <b>бэггингом</b>.</li>
+<li><b>Случайные признаки:</b> в каждом узле дерево выбирает вопрос не из всех признаков, а из случайной части.</li>
+</ul>
+<p>Ответ леса — класс, за который проголосовало больше деревьев, а для регрессии среднее их прогнозов. В scikit-learn усредняют вероятности, что даёт почти то же самое.</p>
+<div class="lab" id="rf">
+<div class="gh"><b>▶ Вырастите лес</b><span>Деревья полной глубины, два признака</span></div>
+<div class="ctl"><label>Деревьев: <b id="rf-v"></b><input id="rf-k" type="range" min="0" max="8" step="1" value="0"></label></div>
+<div class="gb"><button type="button" id="rf-n">Другой случайный лес</button></div>
+<canvas id="rf-c" height="360" role="img" aria-label="Области решений случайного леса"></canvas>
+<canvas id="rf-g" height="220" role="img" aria-label="Точность леса при разном числе деревьев"></canvas>
+<p class="k">Чем ярче фон, тем единодушнее деревья. Точки — тестовая выборка. На нижнем графике <i class="lg" style="background:#FF4F91"></i>test<i class="lg" style="background:#8B7CFF"></i>OOB</p>
+<div class="stats" id="rf-s"></div>
+<div class="out" id="rf-o" aria-live="polite"></div>
+</div>
+<h3>Ошибка OOB</h3>
+<p>В бутстреп-выборку не попадает в среднем около 37% объектов. Для каждого дерева это готовая проверочная выборка. <b>OOB-оценка</b> (out-of-bag) проверяет каждый объект только теми деревьями, которые его не видели. Так можно оценить лес без отдельной выборки.</p>
+<div class="exm"><h3>Пример 5. Лес из 300 деревьев, три признака</h3>
+<p>Accuracy: train 1,000; OOB <b>0,855</b>; test 0,913; кросс-валидация 0,878.</p>
+<p>Одно полное дерево давало на тесте 0,783. Лес из таких же деревьев намного лучше: усреднение уменьшило разброс.</p></div>
+<p><b>Сколько деревьев брать?</b> Больше деревьев не ведёт к переобучению: ответ просто становится устойчивее. Обычно хватает нескольких сотен. А вот слишком мелкие листья переобучить лес могут.</p>
+</section>
+
+<section id="s7" class="lsec">
+<h2>7. Бустинг</h2>
+<p>В лесу деревья растут независимо. В <b>бустинге</b> они строятся <b>по очереди</b>, и каждое следующее исправляет ошибки предыдущих.</p>
+<div class="tbl-wrap"><table class="dt"><thead><tr><th></th><th>Случайный лес</th><th>Градиентный бустинг</th></tr></thead><tbody>
+<tr><th>Порядок</th><td>деревья независимы</td><td>каждое учитывает ошибки предыдущих</td></tr>
+<tr><th>Деревья</th><td>глубокие</td><td>мелкие, глубина 1–6</td></tr>
+<tr><th>Что уменьшает</th><td>разброс</td><td>прежде всего смещение</td></tr>
+<tr><th>Лишние деревья</th><td>не вредят</td><td>ведут к переобучению</td></tr>
+<tr><th>Настройка</th><td>часто хорош сразу</td><td>нужен подбор</td></tr>
+</tbody></table></div>
+<ul class="defs">
+<li><b>AdaBoost</b> — первый успешный алгоритм. После каждого дерева он увеличивает вес объектов, на которых ошибся.</li>
+<li><b>Градиентный бустинг</b> — каждое новое дерево предсказывает <b>остатки</b>: разность между фактом и текущим прогнозом. В классификации вместо обычных остатков берут y − p, где p — текущая вероятность.</li>
+</ul>
+<div class="fml">F<sub>m</sub>(x) = F<sub>m−1</sub>(x) + ν · h<sub>m</sub>(x)<small>F — общий прогноз, h — новое дерево, ν (от 0 до 1) — скорость обучения: какую часть поправки принять</small></div>
+<div class="exm"><h3>Пример 6. Два шага бустинга вручную</h3>
+<p>Шесть городов из примера 2, деревья с одним вопросом, ν = 0,5.</p>
+<ol>
+<li><b>Начало.</b> Прогноз для всех — среднее, 0,77%. Остаток = факт − прогноз.</li>
+<li><b>Дерево 1</b> учится на остатках. Граница 156,5 тыс.: поправка −3,57 слева и +3,57 справа. Берём половину и прибавляем к прогнозу.</li>
+<li><b>Дерево 2</b> учится на новых остатках. Граница 96,5 тыс.: поправка −3,03 и +1,52. Снова берём половину.</li>
+</ol>
+<div class="tbl-wrap"><table class="dt num"><thead><tr><th>Город</th><th>Факт</th><th>Прогноз 0</th><th>Остаток</th><th>Прогноз 1</th><th>Остаток</th><th>Прогноз 2</th></tr></thead><tbody><tr><td>Аркалык</td><td>−4,8</td><td>0,77</td><td>−5,57</td><td>−1,02</td><td>−3,78</td><td>−2,53</td></tr><tr><td>Степногорск</td><td>−3,3</td><td>0,77</td><td>−4,07</td><td>−1,02</td><td>−2,28</td><td>−2,53</td></tr><tr><td>Рудный</td><td>−0,3</td><td>0,77</td><td>−1,07</td><td>−1,02</td><td>+0,72</td><td>−0,26</td></tr><tr><td>Кокшетау</td><td>4,0</td><td>0,77</td><td>+3,23</td><td>2,55</td><td>+1,45</td><td>3,31</td></tr><tr><td>Семей</td><td>2,6</td><td>0,77</td><td>+1,83</td><td>2,55</td><td>+0,05</td><td>3,31</td></tr><tr><td>Актобе</td><td>6,4</td><td>0,77</td><td>+5,63</td><td>2,55</td><td>+3,85</td><td>3,31</td></tr></tbody></table></div>
+<p>Сумма квадратов остатков уменьшается: 94,2 → 37,0 → <b>16,3</b>.</p></div>
+<div class="lab" id="bo">
+<div class="gh"><b>▶ Бустинг по шагам</b><span>Условные данные, деревья глубины 2</span></div>
+<div class="gb" id="bo-b"><button type="button" data-r="0">ν = 0,05</button><button type="button" data-r="1" class="right">ν = 0,3</button><button type="button" data-r="2">ν = 1</button></div>
+<div class="ctl"><label>Деревьев: <b id="bo-v"></b><input id="bo-k" type="range" min="0" max="200" step="1" value="0"></label></div>
+<canvas id="bo-c" height="300" role="img" aria-label="Прогноз бустинга и данные"></canvas>
+<canvas id="bo-g" height="230" role="img" aria-label="Ошибка на train и test по числу деревьев"></canvas>
+<p class="k"><i class="lg" style="background:#00BFFF"></i>train<i class="lg" style="background:#FF4F91"></i>test<i class="lg" style="background:#00E5C0"></i>прогноз</p>
+<div class="stats" id="bo-s"></div>
+<div class="out" id="bo-o" aria-live="polite"></div>
+</div>
+<h3>Как не переобучить бустинг</h3>
+<ul class="defs">
+<li><b>Небольшая скорость обучения</b>, обычно 0,01–0,1. Чем она меньше, тем больше нужно деревьев.</li>
+<li><b>Ранняя остановка:</b> прекратить, когда ошибка на проверочной части перестала уменьшаться. Проверочную часть берут из train, а не из test.</li>
+<li><b>Мелкие деревья</b> и случайная часть объектов для каждого дерева.</li>
+</ul>
+<p>На районах Казахстана бустинг с деревьями глубины 3 и ν = 0,1 достигает наименьшей ошибки на 43-м дереве, а к 300-му ошибка (log-loss) почти вдвое больше: 0,30 и 0,56.</p>
+</section>
+
+<section id="s8" class="lsec">
+<h2>8. XGBoost, LightGBM, CatBoost</h2>
+<p>Это три популярные библиотеки градиентного бустинга. Идея одна, различаются приёмы, которые ускоряют расчёт и сдерживают переобучение.</p>
+<div class="tbl-wrap"><table class="dt"><thead><tr><th></th><th>XGBoost</th><th>LightGBM</th><th>CatBoost</th></tr></thead><tbody>
+<tr><th>Как растёт дерево</th><td>по уровням</td><td>по листьям: делит лист с наибольшей пользой</td><td>симметрично: один вопрос на весь уровень</td></tr>
+<tr><th>Сильная сторона</th><td>штраф за сложность дерева, много настроек</td><td>скорость на больших данных</td><td>номинальные признаки без ручного кодирования</td></tr>
+<tr><th>На что смотреть</th><td>глубина, скорость, штрафы</td><td>число листьев: на малых данных легко переобучить</td><td>хорош с настройками по умолчанию, но обучается дольше</td></tr>
+<tr><th>Accuracy, кросс-валидация</th><td>0,873</td><td>0,873</td><td>0,878</td></tr>
+<tr><th>AUC, кросс-валидация</th><td>0,932</td><td>0,929</td><td>0,937</td></tr>
+</tbody></table></div>
+<p>Числа — для 228 районов: 100 деревьев, скорость обучения 0,05, мелкие деревья. Разница между библиотеками меньше, чем разброс между частями кросс-валидации, поэтому <b>победителя назвать нельзя</b>.</p>
+<details class="adv"><summary>Углублённо: регуляризация</summary>
+<p><b>Регуляризация</b> — штраф за сложность модели. В XGBoost к ошибке добавляют слагаемое γT + ½λΣw²: T — число листьев, w — поправки в листьях. Чем больше γ и λ, тем проще деревья и осторожнее поправки. В линейных моделях тот же приём ограничивает размер коэффициентов.</p></details>
+</section>
+
+<section id="s9" class="lsec">
+<h2>9. Важность признаков</h2>
+<p>Лес из сотен деревьев нельзя прочитать как одно правило. Но можно спросить, какие признаки повлияли на прогноз сильнее.</p>
+<ul class="defs">
+<li><b>Важность по Джини</b> — на сколько признак в сумме снизил смешанность во всех узлах. Считается быстро, но по обучающей выборке, и завышает признаки со многими разными значениями.</li>
+<li><b>Перестановочная важность</b> — на сколько падает качество на test, если перемешать значения одного признака. Перемешали, а качество прежнее? Значит, признак не нужен.</li>
+</ul>
+<div class="lab" id="im">
+<div class="gh"><b>▶ Проверка случайным числом</b><span>Лес, к трём признакам добавлен столбец случайных чисел</span></div>
+<div class="gb" id="im-b"><button type="button" data-m="g" class="right">По Джини</button><button type="button" data-m="p">Перестановочная, test</button></div>
+<canvas id="im-c" height="230" role="img" aria-label="Важность признаков"></canvas>
+<div class="out" id="im-o" aria-live="polite"></div>
+</div>
+<p class="note"><b>Важность — не причина.</b> Численность помогает предсказать рост, но это не значит, что большой размер его вызывает. Кроме того, если два признака сильно связаны, важность делится между ними, и оба кажутся слабее. Направление связи важность тоже не показывает.</p>
+<details class="adv"><summary>Углублённо: SHAP</summary>
+<p><b>SHAP</b> раскладывает прогноз одного объекта на вклады признаков. Например: средняя вероятность роста 0,33, размер района добавил 0,40, доля детей 0,10, село отняло 0,05, итог 0,78 (числа условные). В отличие от общей важности, SHAP показывает направление и объясняет отдельный прогноз. В Python есть библиотека <code>shap</code>.</p></details>
+</section>
+
+<section id="s10" class="lsec">
+<h2>10. Сравнение моделей</h2>
+<div class="exm"><h3>Пример 7. Кто лучше предсказывает рост населения</h3>
+<p>228 районов. Кросс-валидация: 10 частей, 5 повторов, одинаковые для всех моделей.</p>
+<div class="tbl-wrap"><table class="dt num"><thead><tr><th>Модель</th><th>Accuracy, train</th><th>Accuracy, test</th><th>F1, test</th><th>Accuracy, кросс-вал.</th><th>AUC, кросс-вал.</th></tr></thead><tbody><tr><td>Всегда «нет»</td><td>0,673</td><td>0,667</td><td>0,000</td><td>0,671</td><td>0,500</td></tr><tr><td>Логистическая регрессия</td><td>0,887</td><td>0,942</td><td>0,917</td><td>0,888</td><td>0,947</td></tr><tr><td>Дерево, глубина 3</td><td>0,887</td><td>0,913</td><td>0,870</td><td>0,856</td><td>0,887</td></tr><tr><td>Дерево без ограничений</td><td>1,000</td><td>0,783</td><td>0,717</td><td>0,832</td><td>0,813</td></tr><tr><td>Случайный лес, 300</td><td>1,000</td><td>0,913</td><td>0,880</td><td>0,878</td><td>0,925</td></tr><tr><td>Градиентный бустинг</td><td>0,943</td><td>0,913</td><td>0,880</td><td>0,870</td><td>0,928</td></tr></tbody></table></div>
+<p>«Всегда нет» — правило большинства: оно не использует признаков. С ним сравнивают любую модель.</p></div>
+<div class="lab" id="cm">
+<div class="gh"><b>▶ Train, test и кросс-валидация</b></div>
+<div class="gb" id="cm-b"><button type="button" data-d="a" class="right">228 районов</button><button type="button" data-d="p">3104 строки «район и год»</button></div>
+<canvas id="cm-c" height="330" role="img" aria-label="Точность моделей"></canvas>
+<p class="k"><i class="lg" style="background:#00BFFF"></i>train<i class="lg" style="background:#FF4F91"></i>test<i class="lg" style="background:#00E5C0"></i>кросс-валидация</p>
+<div class="out" id="cm-o" aria-live="polite"></div>
+</div>
+<p><b>Вывод:</b> на этих данных сложные методы <b>не лучше</b> логистической регрессии. Лес и бустинг намного обошли одно полное дерево, но простую модель не превзошли. Причины: данных мало, а связь простая: чем крупнее район, тем вероятнее рост.</p>
+<p>А если данных больше? Мы собрали таблицу «район и год»: 3104 строки, вопрос — вырастет ли население в <b>следующем</b> году. К признакам добавлены доля пожилых, доля женщин и прирост за прошлый год. Результат тот же: логистическая регрессия 0,886, лес 0,883, бустинг 0,883. Значит, дело не только в объёме, а в форме связи.</p>
+</section>
+
+<section id="s11" class="lsec">
+<h2>11. Когда нужны сложные методы</h2>
+<p>Логистическая регрессия проводит между классами <b>прямую</b> границу. Если настоящая граница изогнута или признаки действуют только вместе, она бессильна, пока вы сами не добавите нужные слагаемые. Дерево находит такие правила само.</p>
+<div class="lab" id="xo">
+<div class="gh"><b>▶ Форма границы решает всё</b><span>Условные данные</span></div>
+<div class="gb" id="xo-d"><button type="button" data-d="0">Прямая граница</button><button type="button" data-d="1" class="right">Взаимодействие</button><button type="button" data-d="2">Кольцо</button></div>
+<div class="gb" id="xo-m"><button type="button" data-m="0" class="right">Логистическая</button><button type="button" data-m="1">Дерево, глубина 3</button><button type="button" data-m="2">Лес</button><button type="button" data-m="3">Бустинг</button></div>
+<canvas id="xo-c" height="360" role="img" aria-label="Области решений разных моделей"></canvas>
+<div class="stats" id="xo-s"></div>
+<div class="out" id="xo-o" aria-live="polite"></div>
+</div>
+<div class="tbl-wrap"><table class="dt"><thead><tr><th>Ситуация</th><th>С чего начать</th></tr></thead><tbody>
+<tr><td>Мало данных, нужно объяснить влияние каждого признака</td><td>логистическая или линейная регрессия</td></tr>
+<tr><td>Нужны понятные правила для сотрудников</td><td>дерево глубины 2–4</td></tr>
+<tr><td>Много признаков, сложные связи, важна точность</td><td>случайный лес, затем бустинг с подбором настроек</td></tr>
+<tr><td>Нужен прогноз за пределами известных значений</td><td>регрессия: деревья не продолжают тренд</td></tr>
+<tr><td>Изображения, звук, тексты</td><td>нейронные сети: это другой курс</td></tr>
+</tbody></table></div>
+<p>В исследовании Гринштайна и соавторов (2022) на 45 таблицах среднего размера лес и бустинг в целом оказались точнее нейронных сетей. Поэтому для табличных данных их пробуют часто. Но сравнивать всегда нужно и с простой моделью.</p>
+</section>
+
+<section id="s12" class="lsec">
+<h2>12. Утечка и разрыв в данных</h2>
+<h3>Утечка данных</h3>
+<p><b>Утечка данных</b> — модель получает при обучении сведения, которых в реальности на момент прогноза не будет. На проверке она выглядит отлично, а в работе подводит.</p>
+<ul class="defs">
+<li>В признаках спрятан ответ. Прирост за 2022–2025 годы был показателем в частях 1 и 2, но здесь это сам ответ, и среди признаков его нет.</li>
+<li>Один и тот же объект попал и в train, и в test.</li>
+<li>Стандартизацию или отбор признаков выполнили по всем данным до разбиения.</li>
+<li>Будущее использовали для прогноза прошлого.</li>
+</ul>
+<div class="exm"><h3>Пример 8. Один район в двух выборках</h3>
+<p>В таблице «район и год» каждый район встречается много раз. Разобьём строки двумя способами (пять признаков, без прошлогоднего прироста):</p>
+<div class="tbl-wrap"><table class="dt num"><thead><tr><th>Accuracy, кросс-валидация</th><th>Строки случайно</th><th>Районы целиком</th></tr></thead><tbody><tr><td>Дерево без ограничений</td><td>0,834</td><td>0,746</td></tr><tr><td>Случайный лес</td><td>0,862</td><td>0,831</td></tr><tr><td>Логистическая регрессия</td><td>0,833</td><td>0,831</td></tr></tbody></table></div>
+<p>При случайном разбиении соседние годы одного района попадают в обе выборки. Полное дерево <b>узнаёт район</b> и повторяет его прошлый ответ. На незнакомых районах точность падает с 0,83 до 0,75. Логистическая регрессия районов не запоминает, и у неё разницы почти нет.</p>
+<p><b>Правило:</b> если объект повторяется, делите данные по объектам (<code>GroupKFold</code>), а если прогнозируете будущее, по времени.</p></div>
+<h3>Разрыв в данных</h3>
+<div class="exm"><h3>Пример 9. Как ошибка в данных меняет победителя</h3>
+<p>Сначала в таблице были все годы. Между 2021 и 2022 годами население некоторых районов «изменилось» от −53 до +173%. Люди столько не переезжают: вероятные причины — новые границы областей и районов и пересчёт по итогам переписи.</p>
+<div class="tbl-wrap"><table class="dt num"><thead><tr><th>Accuracy, кросс-валидация по районам</th><th>С разрывом, 3544 строки</th><th>Без разрыва, 3104 строки</th></tr></thead><tbody>
+<tr><td>Логистическая регрессия</td><td>0,829</td><td>0,886</td></tr>
+<tr><td>Случайный лес</td><td>0,861</td><td>0,883</td></tr>
+</tbody></table></div>
+<p>С разрывом лес казался лучше на 3 процентных пункта. Но огромные скачки испортили линейную модель, а дерево к выбросам в признаках почти нечувствительно. После удаления строк с этим переходом преимущество исчезло.</p>
+<p><b>Вывод:</b> сначала проверяйте данные, потом сравнивайте модели.</p></div>
+<div class="game" id="g1">
+<div class="gh"><b>▶ Есть ли утечка?</b><span class="gsc"></span></div>
+<div class="gq"></div><div class="gb"></div><div class="out" aria-live="polite"></div>
+<button class="btn sm gnx" type="button" hidden>Далее</button>
+</div>
+</section>
+
+<section id="s13" class="lsec">
+<h2>13. Расчёт в Excel, Python и R</h2>
+<p>Файл <a href="../../downloads/M6_derevya_RK.xlsx" download>M6_derevya_RK.xlsx</a>: лист «Прогноз» (228 районов, разбиение отмечено в столбце sample) и лист «Район-год» (3104 строки).</p>
+<div class="tabs" role="tablist" id="cd-tabs"><button class="tb on" data-t="py" type="button">Python</button><button class="tb" data-t="rr" type="button">R</button><button class="tb" data-t="xl" type="button">Excel</button></div>
+<div class="tp on" id="c-py"><pre><code>import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.model_selection import (cross_val_score, RepeatedStratifiedKFold,
+                                     GridSearchCV, StratifiedKFold, GroupKFold)
+from sklearn.linear_model import LogisticRegression
+from sklearn.tree import DecisionTreeClassifier, plot_tree
+from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
+from sklearn.metrics import confusion_matrix, classification_report
+from sklearn.inspection import permutation_importance
+
+# В Google Colab сначала загрузите файл через панель «Файлы»
+df = pd.read_excel('M6_derevya_RK.xlsx', sheet_name='Прогноз')
+cols = ['town', 'children_pct', 'log2_pop']
+train, test = df[df['sample'] == 'train'], df[df['sample'] == 'test']
+X_train, y_train = train[cols], train['growth']
+X_test, y_test = test[cols], test['growth']
+
+# 1. Дерево глубины 3
+tree = DecisionTreeClassifier(max_depth=3, random_state=42).fit(X_train, y_train)
+plt.figure(figsize=(14, 7))
+plot_tree(tree, feature_names=cols, class_names=['нет', 'рост'], filled=True)
+plt.show()
+
+# 2. Сравнение моделей: train, test и кросс-валидация
+models = {
+    'логистическая': LogisticRegression(C=1e6, max_iter=5000),
+    'дерево, глубина 3': DecisionTreeClassifier(max_depth=3, random_state=42),
+    'дерево полное': DecisionTreeClassifier(random_state=42),
+    'случайный лес': RandomForestClassifier(300, oob_score=True, random_state=42),
+    'бустинг': GradientBoostingClassifier(n_estimators=100, learning_rate=0.05,
+                                          max_depth=2, subsample=0.7,
+                                          random_state=42),
+}
+cv = RepeatedStratifiedKFold(n_splits=10, n_repeats=5, random_state=42)
+for name, m in models.items():
+    acc = cross_val_score(m, df[cols], df['growth'], cv=cv).mean()
+    m.fit(X_train, y_train)
+    print(f'{name:18} train {m.score(X_train, y_train):.3f}  '
+          f'test {m.score(X_test, y_test):.3f}  CV {acc:.3f}')
+rf = models['случайный лес']
+print('OOB:', round(rf.oob_score_, 3))
+
+# 3. Матрица ошибок: сначала факт, потом прогноз
+pred = rf.predict(X_test)
+print(confusion_matrix(y_test, pred))
+print(classification_report(y_test, pred, digits=3))
+
+# 4. Подбор настроек только на train
+grid = {'max_depth': [1, 2, 3, 4, 5, None], 'min_samples_leaf': [1, 5, 10, 20]}
+inner = RepeatedStratifiedKFold(n_splits=5, n_repeats=5, random_state=42)
+gs = GridSearchCV(DecisionTreeClassifier(random_state=42), grid,
+                  cv=inner, scoring='roc_auc').fit(X_train, y_train)
+print(gs.best_params_, round(gs.score(X_test, y_test), 3))      # AUC на test
+
+# 5. Важность признаков
+pi = permutation_importance(rf, X_test, y_test, n_repeats=100, random_state=42)
+print(pd.DataFrame({'Джини': rf.feature_importances_,
+                    'перестановочная': pi.importances_mean}, cols).round(3))
+
+# 6. Утечка: строки случайно или районы целиком
+p = pd.read_excel('M6_derevya_RK.xlsx', sheet_name='Район-год')
+f5 = ['town', 'children', 'old', 'female', 'log2_pop']
+m = DecisionTreeClassifier(random_state=42)
+rows = StratifiedKFold(n_splits=10, shuffle=True, random_state=42)
+print('строки случайно:', cross_val_score(m, p[f5], p['grows'], cv=rows).mean().round(3))
+print('районы целиком: ', cross_val_score(m, p[f5], p['grows'], groups=p['id'],
+                                          cv=GroupKFold(10)).mean().round(3))
+
+# XGBoost, LightGBM, CatBoost: первые две есть в Colab, третью установите:
+# !pip install catboost
+# from xgboost import XGBClassifier
+# from lightgbm import LGBMClassifier
+# from catboost import CatBoostClassifier
+# XGBClassifier(n_estimators=100, learning_rate=0.05, max_depth=2).fit(X_train, y_train)</code></pre><p class="k">В другой версии библиотек результаты леса и бустинга могут отличаться в третьем знаке.</p></div>
+<div class="tp" id="c-rr"><pre><code># install.packages(c("readxl", "rpart", "rpart.plot", "randomForest", "gbm"))
+library(rpart); library(randomForest); library(gbm)
+df &lt;- as.data.frame(readxl::read_excel("M6_derevya_RK.xlsx", sheet = "Прогноз"))
+train &lt;- subset(df, sample == "train"); test &lt;- subset(df, sample == "test")
+fm &lt;- factor(growth) ~ town + children_pct + log2_pop
+acc &lt;- function(p, y) mean(p == y)
+
+# Дерево глубины 3
+tr &lt;- rpart(fm, data = train, method = "class",
+            control = rpart.control(maxdepth = 3, cp = 0, minsplit = 2))
+rpart.plot::rpart.plot(tr)
+acc(predict(tr, train, type = "class"), train$growth)
+acc(predict(tr, test, type = "class"), test$growth)
+
+# Случайный лес: в выводе есть ошибка OOB
+set.seed(42)
+rf &lt;- randomForest(fm, data = train, ntree = 300, importance = TRUE)
+rf
+acc(predict(rf, test), test$growth)
+table(fact = test$growth, pred = predict(rf, test))
+importance(rf); varImpPlot(rf)
+
+# Градиентный бустинг и число деревьев по кросс-валидации
+set.seed(42)
+gb &lt;- gbm(growth ~ town + children_pct + log2_pop, data = train,
+          distribution = "bernoulli", n.trees = 500, shrinkage = 0.05,
+          interaction.depth = 2, bag.fraction = 0.7, cv.folds = 5)
+best &lt;- gbm.perf(gb, method = "cv")
+p &lt;- predict(gb, test, n.trees = best, type = "response")
+acc(as.integer(p &gt; 0.5), test$growth)
+
+# Логистическая регрессия для сравнения
+lg &lt;- glm(growth ~ town + children_pct + log2_pop, data = train, family = binomial)
+acc(as.integer(predict(lg, test, type = "response") &gt; 0.5), test$growth)</code></pre><p class="k">Генератор случайных чисел в R другой, поэтому результаты леса будут близкими, но не такими же.</p></div>
+<div class="tp" id="c-xl"><p>Лес и бустинг в Excel не строят. Но критерий Джини и матрицу ошибок для одного вопроса посчитать легко. Лист «Прогноз»: B — город, C — доля детей, D — log₂ численности, E — рост (0 или 1), F — выборка. Данные в строках 2–229.</p>
+<div class="tbl-wrap"><table class="dt"><thead><tr><th>Ячейка</th><th>Что считаем</th><th>Формула</th><th>Результат</th></tr></thead><tbody>
+<tr><td>I1</td><td>порог</td><td>введите <code>6,08</code></td><td></td></tr>
+<tr><td>I2</td><td>«да»: районов</td><td><code>=СЧЁТЕСЛИМН(F2:F229;"train";D2:D229;"&lt;="&amp;I1)</code></td><td>108</td></tr>
+<tr><td>I3</td><td>«да»: выросли</td><td><code>=СЧЁТЕСЛИМН(F2:F229;"train";D2:D229;"&lt;="&amp;I1;E2:E229;1)</code></td><td>12</td></tr>
+<tr><td>I4</td><td>«нет»: районов</td><td><code>=СЧЁТЕСЛИМН(F2:F229;"train";D2:D229;"&gt;"&amp;I1)</code></td><td>51</td></tr>
+<tr><td>I5</td><td>«нет»: выросли</td><td><code>=СЧЁТЕСЛИМН(F2:F229;"train";D2:D229;"&gt;"&amp;I1;E2:E229;1)</code></td><td>40</td></tr>
+<tr><td>I6</td><td>G в корне</td><td><code>=1-((I3+I5)/(I2+I4))^2-(1-(I3+I5)/(I2+I4))^2</code></td><td>0,440</td></tr>
+<tr><td>I7</td><td>G «да»</td><td><code>=1-(I3/I2)^2-(1-I3/I2)^2</code></td><td>0,198</td></tr>
+<tr><td>I8</td><td>G «нет»</td><td><code>=1-(I5/I4)^2-(1-I5/I4)^2</code></td><td>0,338</td></tr>
+<tr><td>I9</td><td>снижение</td><td><code>=I6-(I2*I7+I4*I8)/(I2+I4)</code></td><td>0,197</td></tr>
+</tbody></table></div>
+<p>Меняйте порог в I1 и ищите наибольшее снижение. Теперь проверим правило «больше порога — вырастет» на test:</p>
+<div class="tbl-wrap"><table class="dt"><thead><tr><th>Ячейка</th><th>Что считаем</th><th>Формула</th><th>Результат</th></tr></thead><tbody>
+<tr><td>I11</td><td>TP</td><td><code>=СЧЁТЕСЛИМН(F2:F229;"test";D2:D229;"&gt;"&amp;I1;E2:E229;1)</code></td><td>22</td></tr>
+<tr><td>I12</td><td>TN</td><td><code>=СЧЁТЕСЛИМН(F2:F229;"test";D2:D229;"&lt;="&amp;I1;E2:E229;0)</code></td><td>42</td></tr>
+<tr><td>I13</td><td>accuracy</td><td><code>=(I11+I12)/СЧЁТЕСЛИ(F2:F229;"test")</code></td><td>0,928</td></tr>
+</tbody></table></div></div>
+</section>
+
+<section id="s14" class="lsec">
+<h2>14. Самопроверка</h2>
+<p class="hint">▶ Ответьте на вопросы: результат виден сразу. Это тренировка, оценка в рейтинг не идёт.</p>
+<div id="quiz"></div>
+<div class="out big" id="q-res" aria-live="polite"></div>
+<p>Это последняя лекция курса. Вы прошли путь от описания данных до моделей машинного обучения. Главное правило осталось прежним: сначала вопрос и данные, потом метод, и всегда честная проверка.</p>
+</section>
+
+<section id="src" class="lsec">
+<h2>Источники</h2>
+<ol class="src">
+<li>Плас Дж. Вандер. Python для сложных задач: наука о данных и машинное обучение. — СПб.: Питер, 2018. — 576 с., гл. 5 (деревья решений и случайные леса, гиперпараметры и проверка модели).</li>
+<li>James G., Witten D., Hastie T., Tibshirani R., Taylor J. An Introduction to Statistical Learning with Applications in Python. — Springer, 2023, гл. 5 и 8. <a href="https://www.statlearning.com" target="_blank" rel="noopener noreferrer">statlearning.com</a></li>
+<li>Открытый курс машинного обучения ODS: <a href="https://habr.com/ru/companies/ods/articles/322534/" target="_blank" rel="noopener noreferrer">деревья решений</a>, <a href="https://habr.com/ru/companies/ods/articles/324402/" target="_blank" rel="noopener noreferrer">случайный лес</a>, <a href="https://habr.com/ru/companies/ods/articles/327250/" target="_blank" rel="noopener noreferrer">градиентный бустинг</a>.</li>
+<li>scikit-learn. User Guide: Ensembles. <a href="https://scikit-learn.org/stable/modules/ensemble.html" target="_blank" rel="noopener noreferrer">scikit-learn.org</a></li>
+<li>Breiman L. Random forests // Machine Learning. — 2001. — Vol. 45. — P. 5–32.</li>
+<li>Friedman J. H. Greedy function approximation: a gradient boosting machine // Annals of Statistics. — 2001. — Vol. 29, No. 5. — P. 1189–1232.</li>
+<li>Grinsztajn L., Oyallon E., Varoquaux G. Why do tree-based models still outperform deep learning on tabular data? — 2022. <a href="https://arxiv.org/abs/2207.08815" target="_blank" rel="noopener noreferrer">arxiv.org</a></li>
+<li>Бюро национальной статистики Агентства по стратегическому планированию и реформам РК: численность и состав населения районов, 2009–2026 годы. Расчёты автора курса. <a href="https://stat.gov.kz" target="_blank" rel="noopener noreferrer">stat.gov.kz</a></li>
+</ol>
+<nav class="pn"><a href="lecture-factor.html">← Часть 2</a><a href="index.html">К модулю M6</a></nav>
+</section>
+
+</main>
+</div>
+
+<footer><div class="wrap"><p>Разработано для студентов SE, IS, DS, PM &nbsp;|&nbsp; Курс: Статистический анализ (SEF 2134)</p><p>© Almaty Management University &nbsp;|&nbsp; School of Digital Technologies and Economics &nbsp;|&nbsp; 2026</p></div></footer>
+<script src="../../assets/js/lecture-m6-trees.js"></script>
+<script src="../../assets/js/site.js"></script>
+<script src="../../assets/js/sigma.js"></script>
+</body>
+</html>
