@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M5 · Лекция, часть 2 · Статистический анализ с Excel и R/Python</title>
+<meta name="theme-color" content="#061B40">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="stylesheet" href="../../assets/css/modules.css">
+<link rel="stylesheet" href="../../assets/css/lecture.css">
+</head>
+<body>
+<a class="skip" href="#main">К содержанию</a>
+<header class="top"><div class="wrap"><a class="logo" href="../../index.html" aria-label="На главную"><img src="../../assets/img/almau-white.png" alt="Almaty Management University" onerror="this.parentNode.style.opacity=0"></a><div class="ttl"><span class="eyebrow c">AlmaU · SEF 2134 · M5 · Лекция</span><h1 style="font-size:clamp(26px,3.6vw,42px)">Прогнозирование</h1></div><a class="back" href="index.html#lecture">← К модулю M5</a></div></header>
+
+<div class="wrap lec m5">
+<nav class="toc" aria-label="Содержание лекции">
+<b>Часть 2</b>
+<a href="#s0">Цели и план</a>
+<a href="#s1">1. Обучение и тест (train/test)</a>
+<a href="#s2">2. Простые прогнозы</a>
+<a href="#s3">3. Ошибки прогноза</a>
+<a href="#s4">4. Экспоненциальное сглаживание</a>
+<a href="#s5">5. Стационарность</a>
+<a href="#s6">6. ARIMA и SARIMA</a>
+<a href="#s7">7. Проверка остатков</a>
+<a href="#s8">8. Сравнение моделей</a>
+<a href="#s9">9. Кросс-валидация ряда</a>
+<a href="#s10">10. Прогноз и интервал</a>
+<a href="#s11">11. Структурный сдвиг</a>
+<a href="#s12">12. Excel, Python, R</a>
+<a href="#s13">13. Самопроверка</a>
+<a href="#src">Источники</a>
+<a href="lecture.html">← Часть 1: анализ</a>
+</nav>
+
+<main id="main" class="body">
+
+<section id="s0" class="lsec">
+<h2>Цели и план лекции</h2>
+<p class="lead">В части 1 мы разобрали прошлое ВВП: тренд, сезонность, автокорреляцию. Теперь вопрос о будущем: каким будет ВВП в следующих кварталах и <b>насколько можно верить прогнозу</b>?</p>
+<div class="goals">
+<div><b>Знать</b><span>тестовая выборка ряда, экспоненциальное сглаживание, стационарность, SARIMA, интервал прогноза, структурный сдвиг</span></div>
+<div><b>Уметь</b><span>строить простой прогноз, сглаживание и SARIMA, проверять остатки, сравнивать модели по MAE, RMSE, MAPE и MASE</span></div>
+<div><b>Применять</b><span>Python, R и Excel для прогноза квартального ВВП Казахстана</span></div>
+</div>
+<p class="meta">Недели 9–11 · Интерактивные блоки отмечены значком ▶</p>
+<div class="exm"><h3>Сквозной пример тот же</h3>
+<p>ВВП Казахстана по кварталам, I квартал 2010 – II квартал 2026 года, текущие цены, трлн тенге. Прогноз тоже получится в текущих ценах: в него входит и рост производства, и рост цен.</p>
+<p><a class="btn sm" href="../../downloads/M5_VVP_RK.xlsx" download>Скачать данные (Excel)</a></p></div>
+<h3>Порядок работы</h3>
+<ol class="stl2">
+<li>Отложить последние периоды для проверки.</li>
+<li>Построить простой прогноз: с ним будем сравнивать остальные.</li>
+<li>Построить модели на обучающей части.</li>
+<li>Проверить остатки и сравнить ошибки на тесте.</li>
+<li>Переоценить выбранную модель на всех данных и дать прогноз с интервалом.</li>
+</ol>
+</section>
+
+<section id="s1" class="lsec">
+<h2>1. Обучающая и тестовая части ряда (train и test)</h2>
+<p>В модуле M4 районы делили на две выборки <b>случайно</b>. С временным рядом так нельзя: модель увидела бы будущее и по нему «предсказала» прошлое. Ряд делят <b>по времени</b>: на ранних периодах модель строят, на последних проверяют.</p>
+<div class="tbl-wrap"><table class="dt"><thead><tr><th></th><th>Обучающая часть (train)</th><th>Тестовая часть (test)</th></tr></thead><tbody>
+<tr><th>Период</th><td>I кв. 2010 – II кв. 2024</td><td>III кв. 2024 – II кв. 2026</td></tr>
+<tr><th>Кварталов</th><td>58 (88%)</td><td>8 (12%)</td></tr>
+<tr><th>Зачем нужна</th><td>найти коэффициенты и выбрать вид модели</td><td>один раз измерить ошибку прогноза</td></tr>
+</tbody></table></div>
+<div class="lab"><div class="gh"><b>Как разделён ряд</b><span>66 кварталов = 58 + 8</span></div>
+<canvas id="tt-c" height="280" role="img" aria-label="ВВП по кварталам: обучающая часть до II квартала 2024 года, тестовая с III квартала 2024 года"></canvas>
+<p class="k"><i class="lg" style="background:#00BFFF"></i>train, 58 кварталов<i class="lg" style="background:#fff"></i>test, 8 кварталов</p></div>
+<p>В Python деление занимает одну строку: <code>train, test = y[:-8], y[-8:]</code></p>
+<p>Длину теста берут не меньше, чем горизонт прогноза. <b>Горизонт</b> — число периодов вперёд, на которое строят прогноз. У нас это два года, 8 кварталов.</p>
+<p class="note"><b>Частая ошибка: подбирать модель по тесту.</b> Если перебрать двадцать моделей и взять лучшую на тестовой части, тест перестаёт быть проверкой: он сам участвовал в выборе.</p>
+</section>
+
+<section id="s2" class="lsec">
+<h2>2. Простые прогнозы: точка отсчёта</h2>
+<p>Ошибка 6% — это много или мало? Ответить можно только в сравнении. Поэтому сначала строят прогноз без всякой модели.</p>
+<div class="tbl-wrap"><table class="dt"><thead><tr><th>Прогноз</th><th>Правило</th><th>Формула</th></tr></thead><tbody>
+<tr><td><b>Наивный</b></td><td>будет как в последнем квартале</td><td>ŷ<sub>t+1</sub> = y<sub>t</sub></td></tr>
+<tr><td><b>Наивный сезонный</b></td><td>будет как в том же квартале прошлого года</td><td>ŷ<sub>t</sub> = y<sub>t−4</sub></td></tr>
+<tr><td><b>Наивный сезонный с ростом</b></td><td>тот же квартал прошлого года, умноженный на годовой рост</td><td>ŷ<sub>t</sub> = y<sub>t−4</sub> · K</td></tr>
+</tbody></table></div>
+<div class="exm"><h3>Пример 1. Прогноз на III квартал 2024 года</h3>
+<ol>
+<li>Сумма последних четырёх кварталов обучающей части: 124,93 трлн тенге. Сумма четырёх предыдущих: 109,12.</li>
+<li>Годовой рост: K = 124,93 / 109,12 = 1,145.</li>
+<li>ВВП в III квартале 2023 года 31,02. Прогноз: 31,02 · 1,145 = <b>35,51 трлн тенге</b>.</li>
+<li>На самом деле было 36,51. Ошибка 1,00 трлн, или 2,7%.</li>
+</ol>
+<p>Для второго года прогноза множитель применяют дважды: K².</p></div>
+<div class="lab" id="nv">
+<div class="gh"><b>▶ Три простых прогноза</b><span>Тест: III кв. 2024 – II кв. 2026</span></div>
+<div class="gb" id="nv-b"></div>
+<canvas id="nv-c" height="320" role="img" aria-label="Простые прогнозы ВВП и факт на тестовой части"></canvas>
+<p class="k"><i class="lg" style="background:#00BFFF"></i>обучающая часть<i class="lg" style="background:#fff"></i>факт на тесте<i class="lg" style="background:#00E5C0"></i>прогноз</p>
+<div class="stats" id="nv-s"></div>
+<div class="out" id="nv-o" aria-live="polite"></div>
+</div>
+</section>
+
+<section id="s3" class="lsec">
+<h2>3. Как измерить ошибку прогноза</h2>
+<p>Ошибка прогноза — это факт минус прогноз: e<sub>t</sub> = y<sub>t</sub> − ŷ<sub>t</sub>. Ошибки разных кварталов сводят в одно число.</p>
+<div class="tbl-wrap"><table class="dt"><thead><tr><th>Мера</th><th>Формула</th><th>Единицы</th><th>Особенность</th></tr></thead><tbody>
+<tr><td><b>MAE</b></td><td>(1/h) · Σ|e<sub>t</sub>|</td><td>трлн тенге</td><td>средний промах, легко объяснить</td></tr>
+<tr><td><b>RMSE</b></td><td>√((1/h) · Σe<sub>t</sub>²)</td><td>трлн тенге</td><td>сильнее штрафует крупные промахи</td></tr>
+<tr><td><b>MAPE</b></td><td>(1/h) · Σ|e<sub>t</sub>| / y<sub>t</sub> · 100%</td><td>%</td><td>не подходит, если факт близок к нулю</td></tr>
+<tr><td><b>MASE</b></td><td>MAE / MAE<sub>наивн</sub></td><td>нет</td><td>сравнивает с наивным сезонным прогнозом на обучающей части</td></tr>
+</tbody></table></div>
+<p class="k">h — число периодов теста. MAE<sub>наивн</sub> — средняя величина |y<sub>t</sub> − y<sub>t−4</sub>| на обучающей части, у нас 1,917 трлн тенге.</p>
+<div class="exm"><h3>Пример 2. Ошибки прогноза «с ростом»</h3>
+<div class="tbl-wrap"><table class="dt num"><thead><tr><th>Квартал</th><th>Факт</th><th>Прогноз</th><th>Ошибка e</th><th>|e| / y, %</th></tr></thead><tbody>
+<tr><td>III кв. 2024</td><td>36,51</td><td>35,51</td><td>+1,00</td><td>2,7</td></tr>
+<tr><td>IV кв. 2024</td><td>40,94</td><td>39,68</td><td>+1,26</td><td>3,1</td></tr>
+<tr><td>I кв. 2025</td><td>32,67</td><td>32,02</td><td>+0,65</td><td>2,0</td></tr>
+<tr><td>II кв. 2025</td><td>36,50</td><td>35,80</td><td>+0,70</td><td>1,9</td></tr>
+<tr><td>III кв. 2025</td><td>42,16</td><td>40,66</td><td>+1,50</td><td>3,6</td></tr>
+<tr><td>IV кв. 2025</td><td>48,27</td><td>45,43</td><td>+2,84</td><td>5,9</td></tr>
+<tr><td>I кв. 2026</td><td>36,49</td><td>36,66</td><td>−0,16</td><td>0,5</td></tr>
+<tr><td>II кв. 2026</td><td>43,82</td><td>40,99</td><td>+2,83</td><td>6,5</td></tr>
+</tbody></table></div>
+<p>MAE = <b>1,37</b> трлн тенге; RMSE = <b>1,65</b>; MAPE = <b>3,3%</b>; MASE = 1,369 / 1,917 = <b>0,71</b>.</p>
+<p>Чаще всего прогноз был ниже факта: рост ВВП ускорился по сравнению с годом, по которому посчитан K.</p></div>
+<p class="note"><b>MASE больше 1 — не приговор.</b> База для MASE посчитана на обучающей части, в ценах и масштабах прошлых лет, и для прогноза на один год вперёд. На растущем ряду ошибка в трлн тенге растёт вместе с уровнем. Поэтому MASE удобнее сравнивать между моделями, чем с единицей.</p>
+</section>
+
+<section id="s4" class="lsec">
+<h2>4. Экспоненциальное сглаживание</h2>
+<p>Идея: будущее больше похоже на недавнее прошлое, чем на далёкое. Прогноз — это взвешенное среднее всех прошлых уровней, и веса убывают с давностью.</p>
+<div class="fml">l<sub>t</sub> = α · y<sub>t</sub> + (1 − α) · l<sub>t−1</sub><small>l — сглаженный уровень, α от 0 до 1. Чем больше α, тем быстрее модель реагирует на новые данные</small></div>
+<div class="tbl-wrap"><table class="dt"><thead><tr><th>Метод</th><th>Что учитывает</th><th>Параметры</th><th>Вид прогноза</th></tr></thead><tbody>
+<tr><td><b>Простое сглаживание (SES)</b></td><td>уровень</td><td>α</td><td>горизонтальная линия</td></tr>
+<tr><td><b>Метод Хольта</b></td><td>уровень и тренд</td><td>α, β</td><td>наклонная прямая</td></tr>
+<tr><td><b>Метод Хольта – Уинтерса</b></td><td>уровень, тренд, сезонность</td><td>α, β, γ</td><td>тренд с сезонными колебаниями</td></tr>
+</tbody></table></div>
+<p>β отвечает за обновление тренда, γ — за обновление сезонности. Значение 0 означает, что компонента не меняется со временем. Программа подбирает параметры так, чтобы ошибки прогноза на один шаг были наименьшими.</p>
+<p>Сезонные колебания ВВП растут вместе с уровнем. Поэтому берём <b>ln y</b>: в логарифмах подходит аддитивная модель. Прогноз возвращаем в тенге функцией e<sup>x</sup>.</p>
+<div class="lab" id="hw">
+<div class="gh"><b>▶ Настройте сглаживание</b><span>Модель для ln y, обучение на 58 кварталах</span></div>
+<div class="gb" id="hw-b"><button type="button" data-k="1">Простое</button><button type="button" data-k="2">Хольт</button><button type="button" data-k="3" class="right">Хольт – Уинтерс</button></div>
+<div class="ctl"><label>α, уровень: <b id="hw-av"></b><input id="hw-a" type="range" min="0.05" max="1" step="0.05" value="0.3"></label><label>β, тренд: <b id="hw-bv"></b><input id="hw-t" type="range" min="0" max="1" step="0.05" value="0.3"></label><label>γ, сезонность: <b id="hw-gv"></b><input id="hw-g" type="range" min="0" max="1" step="0.05" value="0.3"></label><button class="btn sm" id="hw-go" type="button">Подобрать лучшие</button></div>
+<canvas id="hw-c" height="320" role="img" aria-label="Прогноз экспоненциальным сглаживанием"></canvas>
+<p class="k"><i class="lg" style="background:#00BFFF"></i>обучающая часть<i class="lg" style="background:#fff"></i>факт на тесте<i class="lg" style="background:#00E5C0"></i>модель и прогноз</p>
+<div class="stats" id="hw-s"></div>
+<div class="out" id="hw-o" aria-live="polite"></div>
+</div>
+<p class="k">Начальный тренд и сезонность здесь взяты из средних по обучающей части, а Python подбирает и их. Поэтому числа немного отличаются от таблицы в разделе 8.</p>
+<div class="exm"><h3>Пример 3. Что нашёл Python</h3>
+<p>Хольт – Уинтерс для ln y: α = 0,88, β = 0, γ = 0.</p>
+<ul class="defs">
+<li>α близко к 1: уровень почти полностью определяет последний квартал.</li>
+<li>β = 0 и γ = 0: темп роста и сезонность на обучающей части лучше считать постоянными.</li>
+</ul></div>
+</section>
+
+<section id="s5" class="lsec">
+<h2>5. Стационарность</h2>
+<p>Следующая модель, ARIMA, требует <b>стационарного</b> ряда: его среднее, дисперсия и автокорреляция не меняются со временем. Ряд с трендом или сезонностью нестационарен.</p>
+<h3>Как получить стационарный ряд</h3>
+<ul class="defs">
+<li><b>Логарифм</b> выравнивает размах колебаний.</li>
+<li><b>Первая разность</b> Δ = ln y<sub>t</sub> − ln y<sub>t−1</sub> убирает тренд.</li>
+<li><b>Сезонная разность</b> Δ₄ = ln y<sub>t</sub> − ln y<sub>t−4</sub> убирает сезонность.</li>
+</ul>
+<p>Берите столько разностей, сколько нужно, но не больше: лишние добавляют шум.</p>
+<h3>Два критерия с противоположными гипотезами</h3>
+<div class="tbl-wrap"><table class="dt"><thead><tr><th></th><th>ADF (Дики – Фуллера)</th><th>KPSS</th></tr></thead><tbody>
+<tr><th>H₀</th><td>ряд <b>не</b>стационарен (есть единичный корень)</td><td>ряд стационарен</td></tr>
+<tr><th>p &lt; 0,05</th><td>H₀ отклоняется: довод за стационарность</td><td>H₀ отклоняется: нужны разности</td></tr>
+<tr><th>p ≥ 0,05</th><td>H₀ не отклоняется</td><td>H₀ не отклоняется</td></tr>
+</tbody></table></div>
+<div class="exm"><h3>Пример 4. Проверка ВВП, обучающая часть</h3>
+<div class="tbl-wrap"><table class="dt num"><thead><tr><th>Ряд</th><th>ADF, p</th><th>KPSS, p</th><th>Согласны ли критерии</th></tr></thead><tbody>
+<tr><td>ln y</td><td>0,995</td><td>&lt; 0,01</td><td>да: нестационарен</td></tr>
+<tr><td>Первая разность</td><td>0,511</td><td>&gt; 0,10</td><td>нет</td></tr>
+<tr><td>Сезонная разность</td><td>0,106</td><td>&gt; 0,10</td><td>нет</td></tr>
+<tr><td>Обе разности</td><td>&lt; 0,001</td><td>&gt; 0,10</td><td><b>да: стационарен</b></td></tr>
+</tbody></table></div>
+<p><b>Вывод:</b> только после двух разностей, обычной и сезонной, оба критерия указывают на стационарность. Для модели берём d = 1 и D = 1.</p></div>
+<p class="k">Для KPSS таблица критических значений ограничена, поэтому Python сообщает только «меньше 0,01» или «больше 0,10».</p>
+<div class="lab" id="st">
+<div class="gh"><b>▶ Возьмите разности</b></div>
+<div class="gb" id="st-b"></div>
+<canvas id="st-c" height="250" role="img" aria-label="Преобразованный ряд ВВП"></canvas>
+<canvas id="st-a" height="210" role="img" aria-label="Коррелограмма преобразованного ряда"></canvas>
+<div class="out" id="st-o" aria-live="polite"></div>
+</div>
+</section>
+
+<section id="s6" class="lsec">
+<h2>6. Модели ARIMA и SARIMA</h2>
+<p>ARIMA описывает стационарный ряд через его прошлое. В названии три части:</p>
+<div class="tbl-wrap"><table class="dt"><thead><tr><th>Часть</th><th>Порядок</th><th>Смысл</th></tr></thead><tbody>
+<tr><td><b>AR</b>, авторегрессия</td><td>p</td><td>текущее значение зависит от p прошлых <b>значений</b></td></tr>
+<tr><td><b>I</b>, интегрирование</td><td>d</td><td>сколько раз взята первая разность</td></tr>
+<tr><td><b>MA</b>, скользящее среднее ошибок</td><td>q</td><td>текущее значение зависит от q прошлых <b>ошибок</b> прогноза</td></tr>
+</tbody></table></div>
+<p class="note"><b>Не путайте.</b> MA в ARIMA и скользящая средняя из части 1 — разные вещи. Там усредняли уровни ряда, здесь в модель входят прошлые ошибки.</p>
+<p><b>SARIMA</b> добавляет такую же тройку для сезонности. Запись SARIMA(p, d, q)(P, D, Q)<sub>4</sub>: число 4 — длина сезона в кварталах.</p>
+<div class="fml">SARIMA(0,1,1)(0,1,1)₄ для ln y<small>Одна обычная и одна сезонная разность; учитываются ошибка прошлого квартала и ошибка того же квартала прошлого года</small></div>
+<h3>Как выбрать порядок</h3>
+<ol class="stl2">
+<li>d и D — по критериям стационарности: у нас 1 и 1.</li>
+<li>p, q, P, Q — по коррелограмме преобразованного ряда. После двух разностей выделяется только лаг 4: r₄ = −0,41. Это довод за Q = 1.</li>
+<li>Несколько близких моделей сравнивают по <b>AICc</b> на обучающей части. Меньше — лучше. Сравнивать можно только модели с одинаковыми d и D.</li>
+</ol>
+<div class="tbl-wrap"><table class="dt num"><thead><tr><th>Модель для ln y</th><th>AICc</th><th>BIC</th></tr></thead><tbody>
+<tr><td>(0,1,0)(0,1,1)₄</td><td>−182,0</td><td>−178,3</td></tr>
+<tr><td>(0,1,1)(0,1,1)₄</td><td>−180,3</td><td>−174,9</td></tr>
+<tr><td>(1,1,0)(0,1,1)₄</td><td>−180,2</td><td>−174,8</td></tr>
+<tr><td>(0,1,1)(1,1,1)₄</td><td>−178,0</td><td>−170,9</td></tr>
+<tr><td>(0,1,1)(0,1,0)₄</td><td>−156,0</td><td>−152,3</td></tr>
+</tbody></table></div>
+<p>Первые три модели почти равны: разница меньше 2. Без сезонной части Q = 1 модель заметно хуже. Возьмём <b>(0,1,1)(0,1,1)₄</b>: это классический выбор для рядов с трендом и сезонностью. По AICc чуть лучше более простая (0,1,0)(0,1,1)₄, на тесте она даёт почти такую же ошибку.</p>
+<div class="exm"><h3>Пример 5. Коэффициенты модели</h3>
+<div class="tbl-wrap"><table class="dt num"><thead><tr><th>Коэффициент</th><th>Обучающая часть, 58</th><th>Все данные, 66</th><th>Ст. ошибка</th><th>p</th></tr></thead><tbody>
+<tr><td>θ₁, ошибка прошлого квартала</td><td>−0,111</td><td>−0,259</td><td>0,131</td><td>0,048</td></tr>
+<tr><td>Θ₁, ошибка года назад</td><td>−0,981</td><td>−0,864</td><td>0,162</td><td>&lt; 0,001</td></tr>
+</tbody></table></div>
+<p>Стандартные ошибки и p-значения приведены для всех данных. На обучающей части Θ₁ почти равен −1, то есть лежит на границе допустимых значений: p-значения там ненадёжны, и приводить их не стоит. Смысл этого −1 простой: сезонность постоянна.</p></div>
+<details class="adv"><summary>Углублённо: PACF и выбор p</summary>
+<p><b>Частная автокорреляция</b> (PACF) показывает связь с лагом k после исключения промежуточных лагов. У чистой AR(p) она обрывается после лага p, а ACF убывает плавно. У чистой MA(q) наоборот. У нашего ряда после двух разностей обе функции имеют выброс на лаге 4 (r = −0,41; PACF = −0,42), а PACF ещё и на лаге 8 (−0,47). PACF затухает по сезонным лагам, ACF обрывается: это признак сезонной MA(1).</p></details>
+<details class="adv"><summary>Углублённо: автоматический подбор</summary>
+<p>Функции <code>auto_arima</code> (Python, пакет pmdarima) и <code>auto.arima</code> (R, пакет forecast) перебирают порядки и выбирают модель с наименьшим AICc. Это удобно, но не отменяет проверку остатков и ошибки на тесте. В отчёте указывайте выбранную модель, а не только слово «авто».</p></details>
+<details class="adv"><summary>Углублённо: внешние факторы, ARIMAX</summary>
+<p>В модель можно добавить факторы: цену нефти, праздники, рекламу. Для прогноза понадобятся <b>будущие</b> значения этих факторов. Если они неизвестны, их тоже придётся прогнозировать, и ошибка вырастет. В statsmodels факторы передают в аргумент <code>exog</code>.</p></details>
+</section>
+
+<section id="s7" class="lsec">
+<h2>7. Проверка остатков</h2>
+<p>Если модель взяла из ряда всё, что можно, остатки похожи на <b>белый шум</b>: среднее около нуля, постоянный разброс, нет автокорреляции. Если автокорреляция осталась, в данных есть закономерность, которую модель пропустила.</p>
+<div class="lab">
+<div class="gh"><b>Остатки SARIMA(0,1,1)(0,1,1)₄</b><span>Обучающая часть, прогноз на один квартал</span></div>
+<canvas id="rs-c" height="230" role="img" aria-label="Остатки модели SARIMA по кварталам"></canvas>
+<canvas id="rs-a" height="200" role="img" aria-label="Коррелограмма остатков"></canvas>
+<p class="k">Все столбцы коррелограммы внутри границ</p>
+</div>
+<div class="exm"><h3>Пример 6. Критерий Льюнга – Бокса</h3>
+<ol>
+<li>H₀: в остатках нет автокорреляции до лага 8. α = 0,05.</li>
+<li>Для SARIMA(0,1,1)(0,1,1)₄ на обучающей части p = 0,49.</li>
+<li><b>Вывод:</b> p &gt; 0,05, H₀ не отклоняется. Автокорреляция в остатках не обнаружена.</li>
+</ol>
+<p>Здесь мы <b>хотим</b> получить большое p. Число степеней свободы уменьшают на число коэффициентов модели, у нас на 2.</p></div>
+<p>Сильнее всего выделяются два квартала: II квартал 2020 года, когда ВВП из-за карантина оказался на 14% ниже ожидаемого, и I квартал 2022 года, на 13% выше. Из-за таких выбросов распределение остатков не нормальное (критерий Харке – Бера, p &lt; 0,001), поэтому интервалы прогноза приблизительные.</p>
+</section>
+
+<section id="s8" class="lsec">
+<h2>8. Сравнение моделей</h2>
+<p>Все модели построены на одних и тех же 58 кварталах и проверены на одних и тех же 8.</p>
+<div class="tbl-wrap"><table class="dt num"><thead><tr><th>Модель</th><th>MAPE, обучение</th><th>MAE, тест</th><th>RMSE, тест</th><th>MAPE, тест</th><th>MASE, тест</th></tr></thead><tbody>
+<tr><td>Наивный</td><td>11,0%</td><td>8,40</td><td>9,63</td><td>20,1%</td><td>4,38</td></tr>
+<tr><td>Наивный сезонный</td><td>10,9%</td><td>8,44</td><td>9,07</td><td>20,7%</td><td>4,40</td></tr>
+<tr><td><b>Наивный сезонный с ростом</b></td><td>4,5%</td><td>1,37</td><td>1,65</td><td><b>3,3%</b></td><td>0,71</td></tr>
+<tr><td>Простое сглаживание (SES)</td><td>10,1%</td><td>8,95</td><td>10,11</td><td>21,5%</td><td>4,67</td></tr>
+<tr><td>Хольт</td><td>8,1%</td><td>4,35</td><td>5,22</td><td>10,4%</td><td>2,27</td></tr>
+<tr><td>Хольт – Уинтерс, ln y</td><td>2,4%</td><td>2,47</td><td>3,03</td><td>5,8%</td><td>1,29</td></tr>
+<tr><td>SARIMA(0,1,1)(0,1,1)₄, ln y</td><td>2,9%</td><td>2,46</td><td>3,02</td><td>5,8%</td><td>1,28</td></tr>
+</tbody></table></div>
+<p class="k">На обучающей части ошибка посчитана для прогноза на один квартал вперёд, с 9-го квартала. На тесте прогноз сделан сразу на 8 кварталов. Горизонты разные, поэтому на тесте ошибка обычно больше.</p>
+<div class="lab" id="cm">
+<div class="gh"><b>▶ Прогнозы на тестовой части</b></div>
+<div class="gb" id="cm-b"></div>
+<canvas id="cm-c" height="330" role="img" aria-label="Прогнозы моделей и факт"></canvas>
+<p class="k"><i class="lg" style="background:#00BFFF"></i>обучающая часть<i class="lg" style="background:#fff"></i>факт на тесте<i class="lg" style="background:#00E5C0"></i>модель: на обучении и прогноз</p>
+<div class="stats" id="cm-s"></div>
+<div class="out" id="cm-o" aria-live="polite"></div>
+</div>
+<h3>Неожиданный результат</h3>
+<p>Самый точный прогноз дал не SARIMA, а <b>простое правило</b>: тот же квартал прошлого года, умноженный на годовой рост. Почему?</p>
+<ul class="defs">
+<li>SARIMA и Хольт – Уинтерс продолжили <b>средний</b> темп роста за 14 лет, около 13% в год.</li>
+<li>Простое правило взяло темп <b>последнего</b> года, 14,5%.</li>
+<li>В тестовый период ВВП рос быстрее, на 11,7–20,0% к тому же кварталу прошлого года. Более высокий темп оказался ближе к факту.</li>
+</ul>
+<p class="note"><b>Значит, сложные модели не нужны?</b> Такой вывод делать рано. Тест здесь один, всего 8 кварталов, и они могли случайно подойти простому правилу. Чтобы проверить это, повторим испытание много раз.</p>
+</section>
+
+<section id="s9" class="lsec">
+<h2>9. Кросс-валидация временного ряда</h2>
+<p>Обычная кросс-валидация из M4 перемешивает наблюдения, поэтому здесь не подходит. Для ряда <b>сдвигают начало прогноза</b>: обучили модель на первых 36 кварталах и сделали прогноз, добавили один квартал и повторили, и так до конца ряда. Модель каждый раз видит только прошлое.</p>
+<div class="lab" id="cv">
+<div class="gh"><b>▶ Сдвигайте начало прогноза</b><span>30 испытаний</span></div>
+<div class="ctl"><label>Обучение до: <b id="cv-v"></b><input id="cv-i" type="range" min="36" max="65" step="1" value="40"></label></div>
+<canvas id="cv-c" height="320" role="img" aria-label="Прогнозы трёх методов из выбранной точки"></canvas>
+<p class="k"><i class="lg" style="background:#00BFFF"></i>обучение<i class="lg" style="background:#fff"></i>факт<i class="lg" style="background:#FF4F91"></i>сезонный с ростом<i class="lg" style="background:#8B7CFF"></i>Хольт – Уинтерс<i class="lg" style="background:#00E5C0"></i>SARIMA</p>
+<div class="stats" id="cv-s"></div>
+<div class="out" id="cv-o" aria-live="polite"></div>
+</div>
+<div class="exm"><h3>Пример 7. Средняя ошибка по всем испытаниям, MAPE, %</h3>
+<div class="tbl-wrap"><table class="dt num"><thead><tr><th>Модель</th><th>на 1 квартал</th><th>на 2</th><th>на 4</th><th>на 8 кварталов</th></tr></thead><tbody>
+<tr><td>Наивный сезонный</td><td>13,4</td><td>13,4</td><td>13,6</td><td>25,7</td></tr>
+<tr><td>Наивный сезонный с ростом</td><td>4,3</td><td>4,9</td><td>6,4</td><td>10,9</td></tr>
+<tr><td>Хольт – Уинтерс, ln y</td><td>4,1</td><td>5,3</td><td>5,6</td><td>8,0</td></tr>
+<tr><td>SARIMA(0,1,1)(0,1,1)₄, ln y</td><td>4,2</td><td>5,4</td><td>5,8</td><td>8,2</td></tr>
+<tr><td class="k">Число испытаний</td><td>30</td><td>29</td><td>27</td><td>23</td></tr></tbody></table></div>
+<canvas id="ch-c" height="280" role="img" aria-label="Ошибка моделей в зависимости от горизонта"></canvas>
+<p class="k"><i class="lg" style="background:#9DB2D6"></i>наивный сезонный<i class="lg" style="background:#FF4F91"></i>с ростом<i class="lg" style="background:#8B7CFF"></i>Хольт – Уинтерс<i class="lg" style="background:#00E5C0"></i>SARIMA</p>
+<ul class="defs">
+<li><b>На один квартал</b> три метода почти равны: 4,1–4,3%.</li>
+<li><b>На два года</b> Хольт – Уинтерс и SARIMA в среднем точнее: около 8% против 10,9%.</li>
+<li><b>С горизонтом ошибка в целом растёт</b> у всех методов.</li>
+</ul></div>
+<p>Почему ответ изменился? Простое правило переносит в будущее рост одного года. Если год был необычным, как 2020 или 2021, ошибка накапливается. Модели опираются на всю историю и такие годы сглаживают.</p>
+<p class="note"><b>Что делать на практике.</b> Всегда показывайте простой прогноз рядом с моделью. Выбирайте модель по кросс-валидации, а не по одному удачному тесту. Если выигрыш модели мал, берите простое правило: его легче объяснить.</p>
+</section>
+
+<section id="s10" class="lsec">
+<h2>10. Прогноз в будущее и его интервал</h2>
+<p>Тест закончен. Теперь модель <b>переоценивают на всех 66 кварталах</b>: последние данные самые ценные, и терять их нельзя. Коэффициенты уже приведены в примере 5.</p>
+<p>Прогноз без интервала неполон. <b>Интервал прогноза</b> показывает, в каких границах с заданной вероятностью окажется будущее значение, если модель верна.</p>
+<div class="fml">e<sup>m − 1,96·s</sup> … e<sup>m + 1,96·s</sup><small>m — прогноз ln y, s — его стандартная ошибка. После возврата из логарифма верхняя часть интервала шире нижней</small></div>
+<div class="exm"><h3>Пример 8. Прогноз ВВП, трлн тенге</h3>
+<div class="tbl-wrap"><table class="dt num"><thead><tr><th>Квартал</th><th>SARIMA</th><th>95% интервал</th><th>Сезонный с ростом</th></tr></thead><tbody>
+<tr><td>III кв. 2026</td><td><b>48,05</b></td><td>44,14 – 52,32</td><td>49,09</td></tr>
+<tr><td>IV кв. 2026</td><td><b>53,37</b></td><td>48,01 – 59,32</td><td>56,21</td></tr>
+<tr><td>I кв. 2027</td><td><b>44,67</b></td><td>39,49 – 50,52</td><td>42,49</td></tr>
+<tr><td>II кв. 2027</td><td><b>49,50</b></td><td>43,10 – 56,84</td><td>51,03</td></tr>
+<tr><td>III кв. 2027</td><td><b>55,08</b></td><td>47,06 – 64,46</td><td>57,16</td></tr>
+<tr><td>IV кв. 2027</td><td><b>61,17</b></td><td>51,46 – 72,71</td><td>65,46</td></tr>
+</tbody></table></div>
+<p>Расчёт для III квартала 2026 года: m = 3,8723, s = 0,0434. Прогноз e<sup>3,8723</sup> = 48,05.</p>
+<p><b>Задание:</b> когда Бюро национальной статистики опубликует новые кварталы, сравните факт с этой таблицей. Попал ли он в интервал?</p></div>
+<div class="lab" id="fo">
+<div class="gh"><b>▶ Горизонт и надёжность</b><span>SARIMA, все данные</span></div>
+<div class="ctl"><label>Горизонт, кварталов: <b id="fo-hv"></b><input id="fo-h" type="range" min="1" max="8" step="1" value="4"></label></div>
+<div class="gb" id="fo-b"><button type="button" data-z="1.2816">80%</button><button type="button" data-z="1.96" class="right">95%</button><button type="button" data-z="2.5758">99%</button></div>
+<canvas id="fo-c" height="330" role="img" aria-label="Прогноз ВВП с интервалом"></canvas>
+<p class="k"><i class="lg" style="background:#00BFFF"></i>факт<i class="lg" style="background:#00E5C0"></i>прогноз и интервал</p>
+<div class="stats" id="fo-s"></div>
+<div class="out" id="fo-o" aria-live="polite"></div>
+</div>
+<p class="note"><b>Интервал не учитывает всего.</b> Он предполагает, что модель выбрана верно и правила игры не изменятся. Кризис, смена методики или резкий скачок цен могут вывести факт за его границы. На тесте все 8 значений попали в 95-процентный интервал, но 8 — слишком мало для общего вывода.</p>
+</section>
+
+<section id="s11" class="lsec">
+<h2>11. Структурный сдвиг: когда прошлое не помогает</h2>
+<p><b>Структурный сдвиг</b> — резкое и устойчивое изменение уровня или тренда. Модель, обученная на данных до сдвига, даёт плохой прогноз.</p>
+<div class="exm"><h3>Пример 9. Перевозки грузов в Казахстане</h3>
+<p>В декабре 2021 года все виды транспорта перевезли 421 млн тонн, а в январе 2022 года — только 78 млн. Падение на 81%. Экономика остановилась?</p>
+<p>Нет. В примечании к таблице Бюро сказано: изменился подход к учёту индивидуальных предпринимателей, которые возят грузы на автомобилях, и данные 2022 года пересчитаны по новым правилам. Перевозки не исчезли, их стали <b>считать иначе</b>.</p></div>
+<div class="lab" id="br">
+<div class="gh"><b>▶ На каких данных учить модель</b><span>Хольт – Уинтерс для ln y, период 12. Прогноз на 2024 год</span></div>
+<div class="gb" id="br-b"><button type="button" data-k="0" class="right">Все данные, 2007–2023</button><button type="button" data-k="1">После сдвига, 2022–2023</button></div>
+<canvas id="br-c" height="310" role="img" aria-label="Перевозки грузов по месяцам и прогноз на 2024 год"></canvas>
+<p class="k"><i class="lg" style="background:#00BFFF"></i>факт, на котором учили<i class="lg" style="background:#9DB2D6"></i>не использовали<i class="lg" style="background:#fff"></i>факт 2024 года<i class="lg" style="background:#00E5C0"></i>прогноз</p>
+<div class="stats" id="br-s"></div>
+<div class="out" id="br-o" aria-live="polite"></div>
+</div>
+<h3>Что делать со сдвигом</h3>
+<ul class="defs">
+<li><b>Прочитать примечания</b> к данным и узнать причину. Это первый шаг, и статистика его не заменит.</li>
+<li><b>Обучать модель на данных после сдвига</b>, если их хватает.</li>
+<li><b>Ввести фиктивную переменную</b> из M3: 0 до сдвига, 1 после.</li>
+<li><b>Не сравнивать</b> уровни до и после: темп роста через границу не имеет смысла.</li>
+</ul>
+<details class="adv"><summary>Углублённо: ложная регрессия</summary>
+<p>Возьмите два не связанных ряда, которые оба растут, например ВВП одной страны и число абонентов мобильной связи в другой. Регрессия покажет высокий R² и «значимый» коэффициент, хотя связи нет: общим будет только тренд. Признак — сильная автокорреляция остатков. Решение: перейти к разностям или приростам и проверить связь заново.</p></details>
+<div class="game" id="g1"><div class="gh"><b>▶ Верно или неверно?</b><span class="gsc"></span></div><div class="gq"></div><div class="gb"></div><div class="out" aria-live="polite"></div><button class="btn sm gnx" type="button" hidden>Далее</button></div>
+</section>
+
+<section id="s12" class="lsec">
+<h2>12. Расчёт в Excel, Python и R</h2>
+<p>Файл <a href="../../downloads/M5_VVP_RK.xlsx" download>M5_VVP_RK.xlsx</a>: лист «ВВП» (66 кварталов) и лист «Перевозки» (январь 2007 – февраль 2025).</p>
+<div class="tabs" role="tablist" id="cd-tabs"><button class="tb on" data-t="py" type="button">Python</button><button class="tb" data-t="rr" type="button">R</button><button class="tb" data-t="xl" type="button">Excel</button></div>
+<div class="tp on" id="c-py"><pre><code>import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from statsmodels.tsa.stattools import adfuller, kpss
+from statsmodels.tsa.holtwinters import ExponentialSmoothing
+from statsmodels.tsa.statespace.sarimax import SARIMAX
+from statsmodels.stats.diagnostic import acorr_ljungbox
+
+# В Google Colab сначала загрузите файл через панель «Файлы»
+df = pd.read_excel('M5_VVP_RK.xlsx', sheet_name='ВВП')
+df.index = pd.PeriodIndex.from_fields(year=df['year'], quarter=df['quarter'],
+                                      freq='Q').to_timestamp()
+df.index.freq = 'QS'
+y = df['gdp']
+
+# Последние 8 кварталов – тест
+h = 8
+train, test = y[:-h], y[-h:]
+
+# Наивный сезонный прогноз с годовым ростом
+def seasonal_growth(s, h=8):
+    k = s[-4:].sum() / s[-8:-4].sum()
+    return np.array([s.iloc[-4 + i % 4] * k ** (i // 4 + 1) for i in range(h)])
+
+def holt_winters(s, h=8):
+    m = ExponentialSmoothing(np.log(s), trend='add', seasonal='add',
+                             seasonal_periods=4,
+                             initialization_method='estimated').fit()
+    return np.exp(m.forecast(h)).to_numpy()
+
+def fit_sarima(s):
+    return SARIMAX(np.log(s), order=(0, 1, 1),
+                   seasonal_order=(0, 1, 1, 4)).fit(disp=False, maxiter=300)
+
+def sarima(s, h=8):
+    return np.exp(fit_sarima(s).forecast(h)).to_numpy()
+
+# Стационарность: у критериев противоположные H0
+z = np.log(train)
+for name, s in {'ln y': z, 'd1': z.diff(), 'd4': z.diff(4),
+                'd1 d4': z.diff(4).diff()}.items():
+    s = s.dropna()
+    print(name, 'ADF p =', round(adfuller(s)[1], 4),
+          'KPSS p =', round(kpss(s, nlags='auto')[1], 3))
+
+# Ошибки на тесте
+scale = train.diff(4).abs().mean()             # база для MASE
+def errors(a, p):
+    e = a.to_numpy() - p
+    return {'MAE': np.abs(e).mean(), 'RMSE': np.sqrt((e ** 2).mean()),
+            'MAPE': (np.abs(e) / a.to_numpy()).mean() * 100,
+            'MASE': np.abs(e).mean() / scale}
+
+models = {'Сезонный с ростом': seasonal_growth, 'Хольт – Уинтерс': holt_winters,
+          'SARIMA': sarima}
+print(pd.DataFrame({k: errors(test, f(train)) for k, f in models.items()}).T.round(2))
+
+# Остатки SARIMA (первые 5 пропускаем: на них модель разгоняется)
+res = fit_sarima(train).resid[5:]
+print(acorr_ljungbox(res, lags=[8], model_df=2))   # p = 0.49
+
+# Кросс-валидация ряда: начало прогноза сдвигается на один квартал
+cv = {k: {1: [], 4: [], 8: []} for k in models}
+for n in range(36, len(y)):
+    for k, f in models.items():
+        p = f(y[:n])
+        for step in (1, 4, 8):
+            if n + step &lt;= len(y):
+                a = y.iloc[n + step - 1]
+                cv[k][step].append(abs(a - p[step - 1]) / a * 100)
+print(pd.DataFrame({k: {s: np.mean(v) for s, v in d.items()}
+                    for k, d in cv.items()}).T.round(1))
+
+# Переоценка на всех данных, прогноз и 95% интервал
+final = fit_sarima(y)
+print(final.summary())
+fc = final.get_forecast(6)
+out = np.exp(pd.concat([fc.predicted_mean, fc.conf_int(alpha=0.05)], axis=1))
+out.columns = ['прогноз', 'нижняя', 'верхняя']
+print(out.round(2))                            # III кв. 2026: 48.05
+
+ax = y['2018':].plot(label='факт')
+out['прогноз'].plot(ax=ax, label='прогноз')
+ax.fill_between(out.index, out['нижняя'], out['верхняя'], alpha=.2)
+ax.legend(); plt.show()</code></pre>
+<p class="k">Кросс-валидация обучает модели 90 раз и занимает до минуты. Предупреждения о сходимости на отдельных шагах возможны.</p></div>
+<div class="tp" id="c-rr"><pre><code># install.packages(c("readxl", "forecast", "tseries"))
+library(forecast)
+df &lt;- readxl::read_excel("M5_VVP_RK.xlsx", sheet = "ВВП")
+y &lt;- ts(df$gdp, start = c(2010, 1), frequency = 4)
+train &lt;- window(y, end = c(2024, 2))
+test  &lt;- window(y, start = c(2024, 3))
+
+# Наивный сезонный прогноз
+accuracy(snaive(train, h = 8), test)
+
+# Стационарность
+z &lt;- diff(diff(log(train), lag = 4))
+tseries::adf.test(z)
+tseries::kpss.test(z)
+
+# Хольт – Уинтерс для логарифма
+f1 &lt;- hw(log(train), seasonal = "additive", h = 8)
+accuracy(exp(f1$mean), test)
+
+# SARIMA для логарифма: lambda = 0 означает ln, прогноз сразу в тенге
+m &lt;- Arima(train, order = c(0, 1, 1), seasonal = c(0, 1, 1), lambda = 0)
+checkresiduals(m)                              # график, ACF, Льюнг – Бокс
+accuracy(forecast(m, h = 8), test)
+
+# Автоподбор для сравнения
+auto.arima(train, lambda = 0)
+
+# Кросс-валидация ряда
+fsar &lt;- function(x, h) forecast(Arima(x, order = c(0, 1, 1),
+                                seasonal = c(0, 1, 1), lambda = 0), h = h)
+e &lt;- tsCV(y, fsar, h = 8, initial = 35)
+colMeans(abs(e), na.rm = TRUE)                 # MAE по горизонтам
+
+# Прогноз на всех данных
+final &lt;- Arima(y, order = c(0, 1, 1), seasonal = c(0, 1, 1), lambda = 0)
+autoplot(forecast(final, h = 6, level = 95))</code></pre>
+<p class="k">R выбирает начальные значения и число лагов в критериях иначе, чем Python, поэтому последние знаки могут отличаться.</p></div>
+<div class="tp" id="c-xl"><p>Простой прогноз, ошибки и Хольт – Уинтерс считаются в Excel. SARIMA в Excel нет, для неё нужны Python или R.</p>
+<p>Лист «ВВП»: D — t, E — ВВП. Обучающая часть занимает строки 2–59, тест — строки 60–67.</p>
+<div class="tbl-wrap"><table class="dt"><thead><tr><th>Ячейка</th><th>Что считаем</th><th>Формула</th><th>Результат</th></tr></thead><tbody>
+<tr><td>R2</td><td>годовой рост K</td><td><code>=СУММ(E56:E59)/СУММ(E52:E55)</code></td><td>1,145</td></tr>
+<tr><td>H60, до H63</td><td>прогноз, первый год</td><td><code>=E56*$R$2</code></td><td>35,51</td></tr>
+<tr><td>H64, до H67</td><td>прогноз, второй год</td><td><code>=H60*$R$2</code></td><td>40,66</td></tr>
+<tr><td>R3</td><td>MAE</td><td><code>=СУММПРОИЗВ(ABS(E60:E67-H60:H67))/8</code></td><td>1,37</td></tr>
+<tr><td>R4</td><td>RMSE</td><td><code>=КОРЕНЬ(СУММКВРАЗН(E60:E67;H60:H67)/8)</code></td><td>1,65</td></tr>
+<tr><td>R5</td><td>MAPE, %</td><td><code>=СУММПРОИЗВ(ABS(E60:E67-H60:H67)/E60:E67)/8*100</code></td><td>3,3</td></tr>
+<tr><td>R6</td><td>база MASE</td><td><code>=СУММПРОИЗВ(ABS(E6:E59-E2:E55))/54</code></td><td>1,917</td></tr>
+<tr><td>R7</td><td>MASE</td><td><code>=R3/R6</code></td><td>0,71</td></tr>
+</tbody></table></div>
+<p><b>Экспоненциальное сглаживание</b> (Excel 2016 и новее). В столбце I посчитайте логарифм: <code>I2 =LN(E2)</code>, протяните до I59. Затем:</p>
+<ul class="defs">
+<li>прогноз в ячейке J60, протяните до J67: <code>=EXP(ПРЕДСКАЗ.ETS(D60;$I$2:$I$59;$D$2:$D$59;4))</code>. Последнее число — длина сезона;</li>
+<li>половина ширины 95-процентного интервала для логарифма: <code>=ПРЕДСКАЗ.ETS.ДОВИНТЕРВАЛ(D60;$I$2:$I$59;$D$2:$D$59;0,95;4)</code>.</li>
+</ul>
+<p>То же без формул: <i>Данные → Лист прогноза</i>. Excel подбирает параметры по-своему, и результат будет близок к таблице в разделе 8, но не совпадёт с ней точно.</p></div>
+</section>
+
+<section id="s13" class="lsec">
+<h2>13. Самопроверка</h2>
+<p class="hint">▶ Ответьте на вопросы: результат виден сразу. Это тренировка, оценка в рейтинг не идёт.</p>
+<div id="quiz"></div>
+<div class="out big" id="q-res" aria-live="polite"></div>
+<p><a class="btn" href="lecture.html">Часть 1: анализ временного ряда</a></p>
+</section>
+
+<section id="src" class="lsec">
+<h2>Источники</h2>
+<ol class="src">
+<li>Тютюнникова М. В. Statistical analysis in business and economics = Статистический анализ в бизнесе и экономике: учебное пособие. — Алматы: ИП «Балауса», 2021. — 223 с., гл. 7, с. 93–108.</li>
+<li>Hyndman R. J., Athanasopoulos G. Forecasting: Principles and Practice. — 3rd ed. — OTexts, 2021, гл. 5, 8, 9. <a href="https://otexts.com/fpp3/" target="_blank" rel="noopener noreferrer">otexts.com/fpp3</a></li>
+<li>Hyndman R. J., Koehler A. B. Another look at measures of forecast accuracy // International Journal of Forecasting. — 2006. — Vol. 22(4). — P. 679–688. <a href="https://doi.org/10.1016/j.ijforecast.2006.03.001" target="_blank" rel="noopener noreferrer">doi.org</a></li>
+<li>Яндекс Образование. Учебник по машинному обучению: временные ряды. <a href="https://education.yandex.ru/handbook/ml/article/vremennye-ryady" target="_blank" rel="noopener noreferrer">education.yandex.ru</a></li>
+<li>Открытый курс машинного обучения: анализ временных рядов с помощью Python. <a href="https://habr.com/ru/companies/ods/articles/327242/" target="_blank" rel="noopener noreferrer">habr.com</a></li>
+<li>Бюро национальной статистики Агентства по стратегическому планированию и реформам РК: ВВП методом производства по кварталам; перевозки грузов всеми видами транспорта по месяцам. <a href="https://stat.gov.kz" target="_blank" rel="noopener noreferrer">stat.gov.kz</a></li>
+</ol>
+<nav class="pn"><a href="lecture.html">← Часть 1</a><a href="index.html">К модулю M5</a></nav>
+</section>
+
+</main>
+</div>
+
+<footer><div class="wrap"><p>Разработано для студентов SE, IS, DS, PM &nbsp;|&nbsp; Курс: Статистический анализ (SEF 2134)</p><p>© Almaty Management University &nbsp;|&nbsp; School of Digital Technologies and Economics &nbsp;|&nbsp; 2026</p></div></footer>
+<script src="../../assets/js/lecture-m5-forecast.js"></script>
+<script src="../../assets/js/site.js"></script>
+<script src="../../assets/js/sigma.js"></script>
+</body>
+</html>
