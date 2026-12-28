@@ -152,3 +152,15 @@ code.py{color:#00E5C0;background:rgba(0,229,192,.08);border:1px solid rgba(0,229
 @media(max-width:560px){.m5 .ctl label{display:block;width:100%}.m5 .ctl select{display:block;width:100%;margin:4px 0 0}.m5 .ctl input[type=range]{display:block;width:100%;margin:6px 0 0}}
 .m5 .lab .gb{margin-bottom:10px}
 .m5 .lab .gb+canvas{margin-top:10px}
+/* Лекция M6 */
+.m6 .lsec>h3{margin:22px 0 8px;font-size:20px}
+.m6 .ctl select{margin-left:8px;max-width:100%;background:var(--ink);color:var(--white);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:15px var(--sans)}
+.m6 .num td:nth-child(n+2),.m6 .num th:nth-child(n+2){text-align:right;white-space:nowrap}
+.m6 .adv{margin:16px 0;padding:14px 18px;border-radius:14px;border:1px solid rgba(139,124,255,.4);background:rgba(139,124,255,.06)}
+.m6 .adv summary{cursor:pointer;font-weight:600;color:var(--white)}
+.m6 .ctl .btn{margin:0}
+.m6 .ctl input[type=number]{margin-left:8px;width:120px;background:var(--ink);color:var(--white);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:15px var(--sans)}
+.m6 .ctl input[type=range]{width:190px}
+@media(max-width:560px){.m6 .ctl label{display:block;width:100%}.m6 .ctl select{display:block;width:100%;margin:4px 0 0}.m6 .ctl input[type=range]{display:block;width:100%;margin:6px 0 0}}
+.m6 .lab .gb{margin-bottom:10px}
+.m6 .lab .gb+canvas{margin-top:10px}
