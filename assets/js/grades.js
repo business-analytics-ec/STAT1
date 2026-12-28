@@ -79,6 +79,21 @@
       $('#m-res5').innerHTML = `<h3>Задание M5</h3><p class="k">Вариант № ${j.variant}, попыток: ${j.attempts}, обновлено: ${esc(j.updated)}.</p><div class="mts">` + Object.keys(T5).map((k, i) => `<div class="mt"><span>Задание ${i + 1}</span><b>${Math.round(j.parts[k] * 10) / 10} / ${j.max[k]}</b></div>`).join('') + `<div class="mt"><span>Итого M5 (лучшая попытка)</span><b>${j.total} / 100</b></div></div>`;
     } catch (e) { }
   }
+  /* ---------- M6 (так же, как M2) ---------- */
+  const T6 = { t1: 'Т1 Метод', t2: 'Т2 Расстояния', t3: 'Т3 k-средних и силуэт', t4: 'Т4 Факторный анализ', t5: 'Т5 Дерево и Джини', t6: 'Т6 Сравнение моделей и вывод' };
+  async function load6() {
+    try {
+      const s = await send({ action: 'm6summary' }); if (!s.ok || !s.perTask) return; $('#g-m6').hidden = false;
+      $('#g6-kpi').innerHTML = [['Получили вариант', s.started, 'студентов'], ['Сдали задание M6', s.submitted, 'студентов'], ['Средний балл', s.avg == null ? '—' : s.avg, s.median == null ? '' : 'медиана ' + s.median + ', максимум ' + s.max]].map(t => `<div class="mt"><span>${t[0]}</span><b>${t[1]}</b><i>${t[2]}</i></div>`).join('');
+      $('#g6-task').innerHTML = s.submitted ? '<div class="bars">' + Object.keys(T6).map(k => `<div class="row"><span class="nm">${T6[k]}</span><span class="tr"><i style="width:${s.perTask[k]}%"></i></span><span class="v">${Math.round(s.perTask[k])}</span></div>`).join('') + '</div>' : '<p class="empty-note">Пока никто не сдал задание.</p>';
+    } catch (e) { }
+  }
+  async function me6(email, code) {
+    try {
+      const j = await send({ action: 'm6me', email, code }); if (!j.ok || !j.parts) return;
+      $('#m-res6').innerHTML = `<h3>Задание M6</h3><p class="k">Вариант № ${j.variant}, попыток: ${j.attempts}, обновлено: ${esc(j.updated)}.</p><div class="mts">` + Object.keys(T6).map((k, i) => `<div class="mt"><span>Задание ${i + 1}</span><b>${Math.round(j.parts[k] * 10) / 10} / ${j.max[k]}</b></div>`).join('') + `<div class="mt"><span>Итого M6 (лучшая попытка)</span><b>${j.total} / 100</b></div></div>`;
+    } catch (e) { }
+  }
   async function load() {
     const e = $('#g-err'); e.hidden = true;
     if (!ok()) { e.hidden = false; e.textContent = 'Сервер оценок пока не подключён.'; $('#g-upd').textContent = ''; return; }
@@ -89,7 +104,7 @@
   async function me() {
     const email = $('#m-email').value.trim().toLowerCase(), code = $('#m-code').value.trim().toUpperCase(), m = $('#m-msg');
     if (!email || !code) { m.textContent = 'Введите e-mail и код.'; return; }
-    m.textContent = 'Проверяем…'; $('#m-res').innerHTML = $('#m-res2').innerHTML = $('#m-res3').innerHTML = ''; $('#m-res4').innerHTML = $('#m-res5').innerHTML = ''; me2(email, code); me3(email, code); me4(email, code); me5(email, code);
+    m.textContent = 'Проверяем…'; $('#m-res').innerHTML = $('#m-res2').innerHTML = $('#m-res3').innerHTML = ''; $('#m-res4').innerHTML = $('#m-res5').innerHTML = $('#m-res6').innerHTML = ''; me2(email, code); me3(email, code); me4(email, code); me5(email, code); me6(email, code);
     try {
       const r = await fetch(cfg.REG_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'me', email, code }) }), j = JSON.parse(await r.text());
       if (!j.ok) { m.textContent = j.msg || 'Не удалось.'; return; }
@@ -99,5 +114,5 @@
       $('#m-res').innerHTML = '<h3>Задание M1</h3><div class="mts">' + Object.keys(N).map(k => `<div class="mt"><span>${N[k]}</span><b>${j.parts[k]} / ${j.max[k]}</b></div>`).join('') + `<div class="mt"><span>Итого (лучшая попытка)</span><b>${j.total} / 100</b></div></div>`;
     } catch (x) { m.textContent = 'Ошибка: ' + x.message; }
   }
-  document.addEventListener('DOMContentLoaded', () => { $('#g-refresh').onclick = () => { load(); if (ok()) { load2(); load3(); load4(); load5(); } }; $('#m-go').onclick = me; load(); if (ok()) { load2(); load3(); load4(); load5(); } });
+  document.addEventListener('DOMContentLoaded', () => { $('#g-refresh').onclick = () => { load(); if (ok()) { load2(); load3(); load4(); load5(); load6(); } }; $('#m-go').onclick = me; load(); if (ok()) { load2(); load3(); load4(); load5(); load6(); } });
 })();
