@@ -14,7 +14,6 @@
     t4: ['Задание 4. Описательная статистика', [['n', 'n'], ['mean', 'Среднее'], ['median', 'Медиана'], ['mode', 'Мода'], ['sd', 'σ (ddof=1)'], ['cv', 'Коэфф. вариации, %'], ['q1', 'Q1'], ['q3', 'Q3'], ['skew', 'Асимметрия']]],
     t5: ['Задание 5. Выбросы', [['n_out', 'Число выбросов'], ['top_out', 'Район с наибольшим выбросом'], ['mean_wo', 'Среднее без выбросов']]]
   };
-  const TEXTKEYS = { top_out: 1 };
   const CELLS = {
     c2: `# r — регионы за ваш год (код Казахстана '00'); REG — код вашего региона.
 # Постройте для пола, места проживания и возрастных групп таблицы частот и относительных частот (структура, %),
@@ -107,9 +106,13 @@ iqr = q3 - q1
   };
   const SETUP = 'import json, math, ast, io, base64\nimport numpy as np, pandas as pd\nimport matplotlib\nmatplotlib.use("agg")\nimport matplotlib.pyplot as plt\nimport warnings\nwarnings.filterwarnings("ignore", message=".*non-GUI backend.*")\ndef _df(s):\n    j = json.loads(s)\n    return pd.DataFrame(j["rows"], columns=j["cols"])\ndistricts = _df(_J_dist); regions = _df(_J_reg)\nd = districts[(districts.region_code == REG) & (districts.year == YEAR)].reset_index(drop=True)\nr = regions[regions.year == YEAR].reset_index(drop=True)\ndkz = districts[districts.year == YEAR].reset_index(drop=True)\nANS = {}\ndef _run(code):\n    tree = ast.parse(code)\n    miss = sorted({n.lineno for n in ast.walk(tree) if isinstance(n, ast.Constant) and n.value is Ellipsis})\n    if miss: print("Не заполнены строки с ... (номера строк в ячейке): " + ", ".join(map(str, miss)) + ". Замените ... своим кодом.\\n")\n    last = None\n    if tree.body and isinstance(tree.body[-1], ast.Expr):\n        last = ast.Expression(tree.body.pop().value)\n    exec(compile(tree, "<cell>", "exec"), globals())\n    if last is not None:\n        v = eval(compile(last, "<cell>", "eval"), globals())\n        if v is not None:\n            print(v.to_string() if hasattr(v, "to_string") else repr(v))\ndef _figs():\n    out = []\n    for n in plt.get_fignums():\n        b = io.BytesIO(); plt.figure(n).savefig(b, format="png", dpi=110, bbox_inches="tight"); out.append(base64.b64encode(b.getvalue()).decode())\n    plt.close("all"); return json.dumps(out)\ndef _export():\n    o = {}\n    for k, v in ANS.items():\n        if isinstance(v, str): o[k] = v\n        else:\n            try:\n                f = float(v)\n                if f == f: o[k] = f\n            except Exception: pass\n    return json.dumps(o)\n';
 
+  /* проверка, что число получено расчётом: код повторяется на таблицах с другими числами */
+  const AUDIT = "import contextlib as _ctx, random as _rnd\nclass _Ans(dict):\n    def __init__(s, *a, **k):\n        dict.__init__(s); s.touched = set(); s.update(*a, **k)\n    def __setitem__(s, k, v):\n        s.touched.add(k); dict.__setitem__(s, k, v)\n    def update(s, *a, **k):\n        for q, v in dict(*a, **k).items(): s[q] = v\n    def setdefault(s, k, v=None):\n        if k not in s: s[k] = v\n        return s[k]\n    def __ior__(s, o):\n        s.update(o); return s\ndef _ans(g):\n    a = g.get(\"ANS\")\n    if not isinstance(a, _Ans): a = _Ans(a if isinstance(a, dict) else {}); g[\"ANS\"] = a\n    return a\ndef _val(v):\n    if v is None or v is Ellipsis: return None\n    if isinstance(v, str): return v.strip() or None\n    try:\n        f = float(v); return f if f == f and abs(f) != float(\"inf\") else None\n    except Exception: return None\ndef _same(a, b):\n    if isinstance(a, str) or isinstance(b, str): return a == b\n    return abs(a - b) <= 1e-9 * max(1, abs(a), abs(b))\ndef _literal(code, key):\n    hit = False\n    try: tree = ast.parse(code)\n    except Exception: return False\n    for n in ast.walk(tree):\n        if isinstance(n, ast.Assign):\n            for t in n.targets:\n                if isinstance(t, ast.Subscript) and isinstance(t.slice, ast.Constant) and t.slice.value == key:\n                    hit = not any(isinstance(x, ast.Name) and x.id not in (\"float\", \"int\", \"round\", \"str\") for x in ast.walk(n.value))\n    return hit\n_SH = None\ndef _before():\n    _ans(globals()).touched.clear()\ndef _audit(code, ok=True):\n    global _SH\n    if _SH is None: _SH = [_make_shadow(i) for i in range(3)]\n    main = _ans(globals()); keys = set(main.touched) if ok else set(); got = {k: [] for k in keys}\n    for g in _SH:\n        a = _ans(g); a.touched.clear()\n        try:\n            with _ctx.redirect_stdout(io.StringIO()), _ctx.redirect_stderr(io.StringIO()): exec(compile(ast.parse(code), \"<cell>\", \"exec\"), g)\n        except BaseException: pass\n        plt.close(\"all\"); a = _ans(g)\n        for k in keys:\n            if k in a.touched and _val(a[k]) is not None: got[k].append(_val(a[k]))\n    res = {\"ok\": {}, \"bad\": {}}\n    for k in keys:\n        v = _val(main[k])\n        if v is None: continue\n        s = got[k]\n        res[\"ok\" if (any(not _same(v, x) for x in s) if s else not _literal(code, k)) else \"bad\"][str(k)] = v\n    return json.dumps(res)\ndef _make_shadow(i):\n    # те же таблицы с изменёнными числами: настоящий расчёт даст другой ответ, вписанное число не изменится\n    R = np.random.default_rng(100 + i); reg = [REG, REG, \"11\" if REG != \"11\" else \"39\"][i]\n    D = districts[districts.year == YEAR].copy(); G = regions.copy()\n    for t, keep in ((D, (\"kato\", \"year\")), (G, (\"year\",))):\n        for c in t.columns:\n            if c in keep or not pd.api.types.is_numeric_dtype(t[c]): continue\n            v = t[c] * np.exp(R.normal(0, .12 + .05 * i, len(t))); t[c] = v.round().astype(\"int64\") if pd.api.types.is_integer_dtype(t[c]) else v.round(4)\n    codes = [c for c in sorted(D.region_code.unique()) if c != reg]; gone = set(R.choice(codes, 3 + i, replace=False))\n    own = D[D.region_code == reg]; top = (own[IND] - own[IND].median()).abs().idxmax()\n    if i and len(own) > 5: own = own.drop(top)\n    own = own.drop(own.index[R.choice(len(own), 1 + i if len(own) > 9 else 1, replace=False)])\n    oth = D[(D.region_code != reg) & ~D.region_code.isin(gone)]; oth = oth.sample(frac=[.42, .5, .36][i], random_state=i)\n    x = own[IND]; q1, q3 = x.quantile(.25), x.quantile(.75); w = own.index[R.choice(len(own), min([1, 3, 4][i], max(1, len(own) // 4)), replace=False)]\n    f = own[IND].astype(float); f[w] = [q3 + (q3 - q1 + abs(q3) * .05) * (6 + 2 * j + R.random()) for j in range(len(w))]; own = own.assign(**{IND: f.round().astype(\"int64\") if IND == \"population\" else f})\n    D = pd.concat([own, oth]).sort_index().reset_index(drop=True); g = {k: v for k, v in globals().items() if k in (\"json\", \"math\", \"np\", \"pd\", \"matplotlib\", \"plt\", \"warnings\")}\n    g.update(__name__=\"__main__\", __builtins__=__builtins__, REG=reg, YEAR=YEAR, IND=IND, districts=D, regions=G, d=D[D.region_code == reg].reset_index(drop=True), r=G[G.year == YEAR].reset_index(drop=True), dkz=D.copy(), ANS=_Ans())\n    return g\n";
+
   let user = null, variant = null, data = null, py = null, regName = {};
   const msg = (t, bad) => { const m = $('#p-msg'); m.textContent = t; m.className = 'k ' + (bad ? 'msg-bad' : 'msg-ok'); };
   const post = async body => {
+    if (window.STAT1_LOCAL) return window.STAT1_LOCAL(body);
     if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(cfg.REG_URL || '')) throw new Error('Сервер заданий не подключён');
     const r = await fetch(cfg.REG_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
     const t = await r.text(); try { return JSON.parse(t); } catch (e) { throw new Error('сервер вернул не ответ, а страницу Google (проверьте развёртывание Apps Script)'); }
@@ -142,8 +145,8 @@ iqr = q3 - q1
       .map(t => `<div class="mt"><span>${t[0]}</span><b style="font-size:16px">${t[1]}</b></div>`).join('');
     $$('.ivar').forEach(e => { e.textContent = IND[v.indicator] + ' (' + v.indicator + ')'; });
     $('#work').hidden = false; $('#login-form').style.display = 'none';
-    $('#att').textContent = 'Осталось попыток: ' + j.attemptsLeft; $('#send').disabled = j.attemptsLeft <= 0;
-    buildT1(); buildAnswers(); buildCells(); wireT6(); $('#t6').dispatchEvent(new Event('input'));
+    $('#att').textContent = 'Осталось попыток: ' + j.attemptsLeft; $('#py-start').disabled = j.attemptsLeft <= 0;
+    buildT1(); buildAnswers(); buildCells(); wireT6(); left = j.attemptsLeft; initGuard(); restore(); setOpen(false); $('#t6').dispatchEvent(new Event('input'));
   }
 
   /* ---------- Задание 1 и ответы ---------- */
@@ -153,8 +156,8 @@ iqr = q3 - q1
   }
   function buildAnswers() {
     const g = $('#agrid'); if (g.children.length) return;
-    Object.keys(GROUPS).forEach(k => { const fs = document.createElement('fieldset'); fs.innerHTML = `<legend>${GROUPS[k][0]}</legend>` + GROUPS[k][1].map(a => `<label>${a[1]}<input data-g="${k}" data-a="${a[0]}" type="text" inputmode="${TEXTKEYS[a[0]] ? 'text' : 'decimal'}" autocomplete="off"></label>`).join(''); g.appendChild(fs); });
-    $('#fill').onclick = fillFromPy; $('#send').onclick = submit;
+    Object.keys(GROUPS).forEach(k => { const fs = document.createElement('fieldset'); fs.innerHTML = `<legend>${GROUPS[k][0]}</legend>` + GROUPS[k][1].map(a => `<label>${a[1]}<output data-g="${k}" data-a="${a[0]}"></output></label>`).join(''); g.appendChild(fs); });
+    $('#send').onclick = () => submit(false);
   }
   /* ---------- Задание 6: текст только набирается вручную ---------- */
   const typing = { typed: 0, blocked: 0, code: 0 }; let clip = null;
@@ -183,29 +186,71 @@ iqr = q3 - q1
   }
   const ranCode = {};
   const stripC = c => String(c || '').split('\n').map(l => l.replace(/#.*$/, '')).join('\n');
-  async function fillFromPy() {
-    if (!py) { $('#s-msg').textContent = 'Сначала запустите Python и выполните ячейки.'; return; }
-    const o = JSON.parse(py.runPython('_export()')); let n = 0;
-    $$('#agrid input').forEach(i => { if (o[i.dataset.a] != null) { i.value = typeof o[i.dataset.a] === 'number' ? +o[i.dataset.a].toFixed(4) : o[i.dataset.a]; n++; } });
-    $('#s-msg').textContent = 'Подставлено значений: ' + n + '. Проверьте их перед отправкой.';
+  /* ---------- числа попадают в ответы только из выполненного кода ---------- */
+  const vals = {}, lit = []; let allCode = [], left = 0, guard = null, open = false, busy = false;
+  const show = v => typeof v === 'number' ? String(+v.toFixed(4)).replace('.', ',') : v;
+  const field = k => $('#agrid output[data-a="' + k + '"]');
+  function take(res, out) {
+    const bad = [];
+    Object.keys(res.ok).forEach(k => { const e = field(k); if (!e) return; vals[k] = res.ok[k]; e.textContent = show(vals[k]); e.className = ''; });
+    Object.keys(res.bad).forEach(k => { const e = field(k); if (!e) return; delete vals[k]; e.textContent = ''; e.className = 'lit'; bad.push(k); const t = k + ' = ' + show(res.bad[k]); if (lit.indexOf(t) < 0) lit.push(t); });
+    if (bad.length) { const p = document.createElement('p'); p.className = 'warn'; p.style.margin = '8px 0 0'; p.textContent = 'Не засчитано: ' + bad.join(', ') + '. Значение не зависит от данных, то есть вписано, а не рассчитано. Это записано. Замените число выражением, например ANS[\'n\'] = len(x), и выполните ячейку снова.'; out.appendChild(p); }
+    save_();
   }
-  async function submit() {
+  /* черновик хранится в этом браузере: после обновления страницы набранный код и текст не пропадают */
+  const dkey = () => 'stat1w_m1_' + user.email + '_' + left;
+  function save_() {
+    if (!open) return; const t1 = $$('#t1tab select').map(x => x.value), cells = {}; $$('.cell').forEach(c => { cells[c.dataset.cell] = $('textarea', c).value; });
+    try { localStorage.setItem(dkey(), JSON.stringify({ t1, cells, text: $('#t6').value, vals, lit, allCode, ranCode, typing })); } catch (e) { }
+  }
+  function restore() {
+    let o = null; try { o = JSON.parse(localStorage.getItem(dkey()) || 'null'); } catch (e) { } if (!o) return;
+    $$('#t1tab select').forEach((x, i) => { x.value = o.t1[i] || ''; }); $$('.cell').forEach(c => { if (o.cells[c.dataset.cell]) $('textarea', c).value = o.cells[c.dataset.cell]; });
+    $('#t6').value = o.text || ''; Object.assign(vals, o.vals); lit.push(...o.lit); allCode = o.allCode; Object.assign(ranCode, o.ranCode); Object.assign(typing, o.typing);
+    Object.keys(vals).forEach(k => { const e = field(k); if (e) e.textContent = show(vals[k]); });
+  }
+  function setOpen(on) {
+    open = on; $('#work').classList.toggle('off', !on);
+    $$('.cell textarea, .cell button, #t1tab select, #t6').forEach(e => { e.disabled = !on; }); $('#send').disabled = !on;
+    $$('#dl-d,#dl-k,#dl-r').forEach(e => { e.disabled = on; });
+  }
+  function initGuard() {
+    if (guard) return;
+    guard = window.STAT1_GUARD.create({ module: 'm1', post, user: () => user, attempt: () => 4 - left, onClose: () => { setOpen(false); submit(true); }, onStale: () => { setOpen(false); STAT1_GUARD.dialog('Работа открыта в другом окне', '<p>Эта страница остановлена: работа продолжается там, где вы начали её позже.</p>', [['Понятно', 1]]); } });
+    $('#work').addEventListener('input', save_); $('#work').addEventListener('change', save_);
+    $('#begin').onclick = begin; $('#rules-ok').onchange = ready;
+  }
+  const ready = () => { $('#begin').disabled = !(py && $('#rules-ok').checked && !open && !busy && left > 0); };
+  async function begin() {
+    const m = $('#b-msg'); $('#begin').disabled = true; busy = true; m.className = 'k'; m.textContent = 'Открываем работу…';
+    try { const st = await guard.begin(); $('#rules').hidden = true; $('#result').innerHTML = ''; $('#s-msg').textContent = ''; $$('#agrid output, #t1tab select').forEach(e => e.classList.remove('ok', 'bad')); m.textContent = ''; if (!st.closed) { setOpen(true); save_(); $('#task1').scrollIntoView({ behavior: 'smooth' }); } }
+    catch (e) { m.textContent = 'Не удалось начать: ' + e.message; m.className = 'k msg-bad'; }
+    busy = false; ready();
+  }
+  async function submit(closed) {
     const ans = { t1: {}, t2: {}, t3: {}, t4: {}, t5: {}, text: $('#t6').value.trim(), typing: { typed: typing.typed, pasteBlocked: typing.blocked, codeBlocked: typing.code }, code: {} };
     ['c2', 'c3', 'c5'].forEach(c => { ans.code[c] = stripC(ranCode[c]); });
     $$('#t1tab select').forEach(s => { (ans.t1[s.dataset.f] = ans.t1[s.dataset.f] || {})[s.dataset.k] = s.value; });
-    $$('#agrid input').forEach(i => { ans[i.dataset.g][i.dataset.a] = i.value.trim(); });
+    const no = []; $$('#agrid output').forEach(i => { const v = vals[i.dataset.a]; ans[i.dataset.g][i.dataset.a] = v == null ? '' : String(v); if (v == null) no.push(i.dataset.a); });
+    ans.guard = { sid: guard.st.sid, closed: !!closed, sec: guard.sec(), lit, code: allCode.join('\n\n').slice(-44000) };
     const sm = $('#s-msg');
-    if (Object.values(ans.t1).some(x => !x.type || !x.scale)) { sm.textContent = 'Заполните тип и шкалу для всех полей в задании 1.'; sm.className = 'k msg-bad'; return; }
-    if ($$('#agrid input').some(i => !i.value.trim() && !(i.dataset.a === 'top_out'))) { sm.textContent = 'Заполните все поля раздела «Ответы».'; sm.className = 'k msg-bad'; return; }
-    if (ans.text.length < 40) { sm.textContent = 'Напишите вывод (задание 6).'; sm.className = 'k msg-bad'; return; }
-    if (!confirm('Отправить ответы на проверку? Это одна из ваших попыток.')) return;
-    $('#send').disabled = true; sm.textContent = 'Проверяем расчёты и вывод. Это может занять до минуты, не закрывайте страницу.'; sm.className = 'k';
+    if (!closed) {
+      if (Object.values(ans.t1).some(x => !x.type || !x.scale)) { sm.textContent = 'Заполните тип и шкалу для всех полей в задании 1.'; sm.className = 'k msg-bad'; return; }
+      if (ans.text.length < 40) { sm.textContent = 'Напишите вывод (задание 6).'; sm.className = 'k msg-bad'; return; }
+      if (!await guard.dialog('Отправить работу?', '<p>Это одна из ваших попыток.' + (no.length ? ' <b>Не рассчитано значений: ' + no.length + '</b> (' + no.join(', ') + '). За них баллов не будет.' : '') + '</p>', [['Отправить', true], ['Вернуться к работе', false]])) return;
+      if (!guard.st.on) return;
+    }
+    const key = dkey(), again = () => { if (closed) { $('#send').textContent = 'Отправить ещё раз'; $('#send').disabled = false; $('#send').onclick = () => submit(true); } else $('#send').disabled = false; };
+    $('#send').disabled = true; sm.textContent = (closed ? 'Третий выход: работа закрыта и отправляется в том виде, в каком есть. ' : '') + 'Проверяем расчёты и вывод. Это может занять до минуты, не закрывайте страницу.'; sm.className = 'k'; if (closed) $('#answers').scrollIntoView();
     try {
-      const j = await post({ action: 'submit', email: user.email, code: user.code, answers: ans });
-      if (!j.ok) { sm.textContent = j.msg || 'Не удалось отправить.'; sm.className = 'k msg-bad'; $('#send').disabled = false; return; }
-      sm.textContent = 'Принято. Попытка ' + j.attempt + '.'; sm.className = 'k msg-ok';
-      showResult(j); $('#att').textContent = 'Осталось попыток: ' + j.attemptsLeft; $('#send').disabled = j.attemptsLeft <= 0;
-    } catch (e) { sm.textContent = 'Ошибка отправки: ' + e.message; sm.className = 'k msg-bad'; $('#send').disabled = false; }
+      await guard.flush(); const j = await post({ action: 'submit', email: user.email, code: user.code, answers: ans });
+      if (!j.ok) { sm.textContent = j.msg || 'Не удалось отправить.'; sm.className = 'k msg-bad'; again(); return; }
+      guard.stop(); $$('.gd-back').forEach(e => e.remove()); setOpen(false); try { localStorage.removeItem(key); } catch (e) { }
+      sm.textContent = 'Принято. Попытка ' + j.attempt + '.' + (closed ? ' Работа закрыта на третьем выходе из окна.' : ''); sm.className = 'k msg-ok'; left = j.attemptsLeft; $('#send').textContent = 'Отправить на проверку'; $('#send').onclick = () => submit(false);
+      showResult(j); $('#att').textContent = 'Осталось попыток: ' + left;
+      allCode = []; lit.length = 0; typing.typed = $('#t6').value.length; typing.blocked = typing.code = 0; // следующая попытка: код и текст остаются на странице
+      if (left > 0) { $('#rules').hidden = false; $('#rules-ok').checked = false; $('#begin').textContent = 'Начать попытку ' + (j.attempt + 1); ready(); }
+    } catch (e) { sm.textContent = 'Ошибка отправки: ' + e.message + '. Проверьте интернет и отправьте ещё раз.'; sm.className = 'k msg-bad'; again(); }
   }
   function chartNote(j) {
     const it = j.items || {}, mk = (k, n) => it[k] === undefined ? '' : (it[k] > 0 ? '✓ ' : '✗ ') + n;
@@ -215,7 +260,7 @@ iqr = q3 - q1
   function showResult(j) {
     const M = j.max, names = { t1: 'Задание 1', t2: 'Задание 2', t3: 'Задание 3', t4: 'Задание 4', t5: 'Задание 5', t6: 'Задание 6 (авто)' };
     $('#result').innerHTML = '<div class="res">' + Object.keys(names).map(k => `<div class="mt"><span>${names[k]}</span><b>${j.parts[k]} / ${M[k]}</b></div>`).join('') + `<div class="mt"><span>Итого за попытку</span><b>${j.total} / 100</b></div><div class="mt"><span>Лучший результат</span><b>${j.best} / 100</b></div></div><p class="k">Верные ответы подсвечены зелёным, неверные — розовым. Верные значения не показываются: исправьте и отправьте снова (если остались попытки). ${chartNote(j)}${j.t6note ? '<br><b>Вывод' + (j.t6text == null ? '' : ': ' + String(j.t6text).replace('.', ',') + ' из 20') + '.</b> ' + String(j.t6note).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])) + '.' : ''}${j.flag === 'вставка' ? '<br><b class="msg-bad">Текст набран не вручную, автооценка вывода — 0. Наберите вывод самостоятельно.</b>' : ''}</p>`;
-    $$('#agrid input').forEach(i => { const p = (j.items || {})[i.dataset.g + '.' + i.dataset.a]; i.classList.toggle('ok', p > 0); i.classList.toggle('bad', p === 0); });
+    $$('#agrid output').forEach(i => { const p = (j.items || {})[i.dataset.g + '.' + i.dataset.a]; i.classList.toggle('ok', p > 0); i.classList.toggle('bad', p === 0); });
     $$('#t1tab select').forEach(s => { const p = (j.items || {})['t1.' + s.dataset.f]; s.classList.toggle('ok', p === 2); s.classList.toggle('bad', p < 2); });
   }
 
@@ -253,20 +298,20 @@ iqr = q3 - q1
       setStatus('Загружаем pandas и matplotlib…'); await py.loadPackage(['numpy', 'pandas', 'matplotlib']);
       py.globals.set('_J_dist', data.dist); py.globals.set('_J_reg', data.reg);
       py.globals.set('REG', variant.variant.regionCode); py.globals.set('YEAR', variant.variant.year); py.globals.set('IND', variant.variant.indicator);
-      await py.runPythonAsync(SETUP);
-      setStatus('Python готов. Доступны: d, dkz, r, REG, YEAR, IND, словарь ANS, pandas как pd, numpy как np, matplotlib как plt.');
-      $$('.run').forEach(x => { x.disabled = false; });
-    } catch (e) { setStatus('Не удалось запустить Python: ' + e.message + '. Проверьте интернет или выполните задание в Excel.'); b.disabled = false; }
+      await py.runPythonAsync(SETUP + '\n' + AUDIT);
+      ready(); setStatus('Python готов. Прочитайте правила и нажмите «Начать работу». Доступны: d, dkz, r, REG, YEAR, IND, словарь ANS, pandas как pd, numpy как np, matplotlib как plt.');
+    } catch (e) { setStatus('Не удалось запустить Python: ' + e.message + '. Подключитесь к другой сети, например к мобильному интернету, и повторите.'); b.disabled = false; }
   }
   async function runCell(code, out, btn, cid) {
-    if (!py) return; btn.disabled = true; out.innerHTML = '';
+    if (!py || !open) return; btn.disabled = true; out.innerHTML = '';
     const buf = []; py.setStdout({ batched: s => buf.push(s) }); py.setStderr({ batched: s => buf.push(s) });
     let err = null;
-    try { py.globals.set('_code', code); await py.runPythonAsync('_run(_code)'); } catch (e) { err = String(e.message || e).split('\n').slice(-6).join('\n'); if (/ellipsis|Ellipsis/.test(err)) err = 'Подсказка: в ячейке остались многоточия ... — замените каждое своим кодом или значением (шаблон нужно заполнить).\n\n' + err; }
+    try { py.runPython('_before()'); py.globals.set('_code', code); await py.runPythonAsync('_run(_code)'); } catch (e) { err = String(e.message || e).split('\n').slice(-6).join('\n'); if (/ellipsis|Ellipsis/.test(err)) err = 'Подсказка: в ячейке остались многоточия ... — замените каждое своим кодом или значением (шаблон нужно заполнить).\n\n' + err; }
     const pre = document.createElement('pre'); pre.className = 'out' + (err ? ' err' : ''); pre.textContent = (buf.join('\n') + (err ? '\n' + err : '')).trim() || (err ? '' : '(готово)'); out.appendChild(pre);
     try { JSON.parse(py.runPython('_figs()')).forEach(b64 => { const im = document.createElement('img'); im.alt = 'График'; im.src = 'data:image/png;base64,' + b64; out.appendChild(im); }); } catch (e) { }
-    if (!err && cid) ranCode[cid] = (ranCode[cid] || '') + '\n' + code;
-    btn.disabled = false;
+    if (!err && cid) { ranCode[cid] = (ranCode[cid] || '') + '\n' + code; const t = '# [' + cid + ']\n' + stripC(code).split('\n').filter(l => l.trim()).join('\n'); if (allCode[allCode.length - 1] !== t) allCode.push(t); }
+    try { take(JSON.parse(py.runPython('_audit(_code, ' + (err ? 'False' : 'True') + ')')), out); } catch (e) { }
+    btn.disabled = !open;
   }
 
   document.addEventListener('DOMContentLoaded', () => {

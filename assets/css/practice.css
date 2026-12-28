@@ -43,3 +43,27 @@ input:focus-visible,textarea:focus-visible{outline:2px solid var(--teal);outline
 .tw{overflow-x:auto}
 @media(max-width:760px){#t1tab.m2 thead{display:none}#t1tab.m2 tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}#t1tab.m2 td{display:block;border:0;padding:4px 0}#t1tab.m2 td:first-child::before{content:"Ситуация "}#t1tab.m2 select{width:100%;max-width:none}}
 @media(max-width:600px){.cell .bar{flex-wrap:wrap}.cell .bar>.k{display:none}.cell .hbtns{margin-left:0;flex-wrap:wrap}.hbtns .btn{white-space:nowrap}.agrid.one{grid-template-columns:1fr}.agrid input{width:110px}.agrid select{max-width:150px}}
+
+/* Контроль самостоятельной работы */
+.gd-bar{position:sticky;top:0;z-index:40;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:0 0 16px;padding:10px 16px;border-radius:12px;background:#061B40;border:1px solid var(--teal);font-size:14px;box-shadow:0 8px 24px rgba(3,14,36,.5)}
+.gd-bar[hidden]{display:none}.gd-bar.warnd{border-color:var(--pink)}.gd-bar.closed{background:#2a0f2c;border-color:var(--pink)}
+.gd-dots{display:inline-flex;gap:5px}.gd-dots i{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--teal)}.gd-dots i.x{background:var(--pink);border-color:var(--pink)}
+.gd-time{margin-left:auto;font:13px var(--mono);color:var(--mute)}
+.gd-back{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;background:rgba(3,10,26,.86)}
+.gd-win{width:min(520px,100%);max-height:90vh;overflow:auto;padding:22px 24px;border-radius:16px;background:#0A2150;border:1px solid var(--pink)}.gd-win h2{margin:0 0 10px;font-size:22px}.gd-win p{margin:0 0 10px}
+.rules{margin:0 0 12px;padding-left:20px}.rules li{margin:6px 0}
+.agrid output{min-width:110px;max-width:170px;min-height:20px;text-align:right;font:600 13.5px var(--mono);padding:5px 9px;border:1px solid var(--line);border-radius:9px;background:#030E24;color:var(--white);overflow-wrap:anywhere}
+.agrid output:empty::before{content:"нет расчёта";color:var(--mute);font-weight:400;font-size:12px}
+.agrid output.ok{border-color:var(--teal);background:rgba(0,229,192,.14)}.agrid output.bad{border-color:var(--pink);background:rgba(255,79,145,.14)}
+.agrid output.lit{border-color:var(--pink)}.agrid output.lit:empty::before{content:"вписано вручную";color:#ffb3cf}
+.off textarea,.off select{opacity:.5}
+@media(max-width:600px){.gd-time{margin-left:0;width:100%}.gd-bar{padding:8px 12px;gap:4px 12px}}
+.gd-win .ctl{border:0;background:none;box-shadow:none;padding:6px 0 0;margin:0}
+.hl{color:var(--teal)}
+.rulebox{margin-top:18px;padding:16px 18px;border-radius:14px;border:1px solid var(--pink);background:rgba(255,79,145,.09)}
+.rulebox[hidden]{display:none}.rulebox h3{margin:0 0 10px;color:#ffb3cf;font-size:19px}
+.rulebox .rules{list-style:none;padding:0;counter-reset:r}.rulebox .rules li{counter-increment:r;position:relative;padding-left:40px;margin:12px 0}
+.rulebox .rules li::before{content:counter(r);position:absolute;left:0;top:0;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:var(--pink);color:var(--ink);font:700 14px var(--mono)}
+.rulebox .rules li>b:first-child{color:var(--teal)}.rulebox .rules code{color:#ffb3cf}
+.rulebox .ctl label{color:var(--white);font-size:15px}
+.rulebox .no{color:#ffb3cf}.rulebox .rules code.good{color:var(--teal)}
