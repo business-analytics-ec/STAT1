@@ -140,3 +140,15 @@ code.py{color:#00E5C0;background:rgba(0,229,192,.08);border:1px solid rgba(0,229
 .cc{padding:12px 8px;border-radius:12px;border:1px solid var(--line);text-align:center}
 .cc i{display:block;font:normal 600 12px var(--mono);color:var(--white)}.cc b{display:block;font-size:28px;line-height:1.2;color:var(--white)}.cc span{font-size:12px;color:#D3E1F7}
 @media(max-width:700px){.cm2{grid-template-columns:1fr}}
+/* Лекция M5 */
+.m5 .lsec>h3{margin:22px 0 8px;font-size:20px}
+.m5 .ctl select{margin-left:8px;max-width:100%;background:var(--ink);color:var(--white);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:15px var(--sans)}
+.m5 .num td:nth-child(n+2),.m5 .num th:nth-child(n+2){text-align:right;white-space:nowrap}
+.m5 .adv{margin:16px 0;padding:14px 18px;border-radius:14px;border:1px solid rgba(139,124,255,.4);background:rgba(139,124,255,.06)}
+.m5 .adv summary{cursor:pointer;font-weight:600;color:var(--white)}
+.m5 .ctl .btn{margin:0}
+.m5 .ctl input[type=number]{margin-left:8px;width:120px;background:var(--ink);color:var(--white);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:15px var(--sans)}
+.m5 .ctl input[type=range]{width:190px}
+@media(max-width:560px){.m5 .ctl label{display:block;width:100%}.m5 .ctl select{display:block;width:100%;margin:4px 0 0}.m5 .ctl input[type=range]{display:block;width:100%;margin:6px 0 0}}
+.m5 .lab .gb{margin-bottom:10px}
+.m5 .lab .gb+canvas{margin-top:10px}
