@@ -180,7 +180,8 @@
     var mod = D.mods[t.m - 1];
     var tools = ['Excel', 'R', 'Python'].filter(function (k) { return t.tools[k]; });
     var curTool = dr._tool && tools.indexOf(dr._tool) >= 0 ? dr._tool : (tools.indexOf(lang === 'r' ? 'R' : 'Python') >= 0 ? (lang === 'r' ? 'R' : 'Python') : tools[0]);
-    var h = '<button class="dr-mod" data-mod="' + t.m + '">M' + t.m + ' · ' + esc(mod.title) + '</button>' +
+    var lc = t.lec, lcHref = lc ? 'modules/' + lc.p + '.html#' + lc.s : '';
+    var h = (lc ? '<a class="dr-mod" href="' + lcHref + '" title="Открыть раздел лекции"><span class="dm-top">M' + t.m + ' · ' + esc(mod.title) + '</span><span class="dm-lec">' + (lc.x ? 'Близкий раздел лекции' : 'Раздел лекции') + ' «' + esc(D.lecs[lc.p]) + '» · ' + esc(lc.t) + ' <b aria-hidden="true">→</b></span></a>' : '<span class="dr-mod"><span class="dm-top">M' + t.m + ' · ' + esc(mod.title) + '</span></span>') +
       '<div class="dr-id"><span class="tid">' + t.id + '</span>' + (t.adv ? '<span class="advb">◆ Углублённый материал</span>' : '') + '</div>' +
       '<h2 id="dr-title">' + esc(t.ru) + '</h2><p class="en">' + esc(t.en) + '</p>' +
       '<p class="dr-def">' + linkify(t.def) + '</p>';
@@ -405,7 +406,6 @@
       var mf = e.target.closest('[data-modfilter]');
       if (mf) { st.mod = +mf.dataset.modfilter; showView('terms'); renderMods(); renderList(); window.scrollTo({ top: $('#mods').offsetTop - 10, behavior: 'smooth' }); return; }
       var sf = e.target.closest('[data-srcf]'); if (sf) { st.src = +sf.dataset.srcf; showView('terms'); renderList(); window.scrollTo({ top: $('#bar').offsetTop - 10, behavior: 'smooth' }); return; }
-      var dm = e.target.closest('.dr-mod'); if (dm) { st.mod = +dm.dataset.mod; closeDrawer(); renderMods(); renderList(); return; }
       var qb = e.target.closest('[data-q]'); if (qb) { answerQuiz(qb.dataset.q); return; }
     });
     $('#scrim').onclick = closeDrawer; $('#dr-close').onclick = closeDrawer;

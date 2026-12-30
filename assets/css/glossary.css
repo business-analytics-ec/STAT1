@@ -119,7 +119,12 @@ body.lock{overflow:hidden}
 .dr-b:hover:not(:disabled){border-color:var(--teal)}
 .dr-b:disabled{opacity:.3;cursor:default}
 .dr-body{padding:6px 26px 32px;overflow-y:auto;flex:1}
-.dr-mod{border:1px solid color-mix(in srgb,var(--mc) 55%,transparent);background:color-mix(in srgb,var(--mc) 14%,transparent);color:var(--mc);padding:4px 12px;border-radius:99px;cursor:pointer;font-weight:600;font-size:13px}
+.dr-mod{display:inline-flex;flex-direction:column;gap:2px;max-width:100%;border:1px solid color-mix(in srgb,var(--mc) 55%,transparent);background:color-mix(in srgb,var(--mc) 14%,transparent);color:var(--mc);padding:7px 14px;border-radius:16px;font-weight:600;font-size:13px;text-decoration:none;line-height:1.35;transition:.2s}
+a.dr-mod{cursor:pointer}
+a.dr-mod:hover{background:color-mix(in srgb,var(--mc) 26%,transparent);transform:translateY(-1px)}
+a.dr-mod:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.dm-lec{font-weight:500;font-size:12px;color:var(--white);opacity:.9}
+.dm-lec b{color:var(--mc)}
 .dr-id{display:flex;gap:10px;align-items:center;margin:14px 0 6px}
 .dr-body h2{margin:0;font-size:28px;line-height:1.2}
 .dr-body .en{font-size:16px;margin-bottom:14px}
