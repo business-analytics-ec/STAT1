@@ -164,3 +164,11 @@ code.py{color:#00E5C0;background:rgba(0,229,192,.08);border:1px solid rgba(0,229
 @media(max-width:560px){.m6 .ctl label{display:block;width:100%}.m6 .ctl select{display:block;width:100%;margin:4px 0 0}.m6 .ctl input[type=range]{display:block;width:100%;margin:6px 0 0}}
 .m6 .lab .gb{margin-bottom:10px}
 .m6 .lab .gb+canvas{margin-top:10px}
+
+/* Развёрнутый блок внутри раздела лекции (не карточка каталога) */
+.lbox{display:block;margin:16px 0;padding:18px 22px;border-radius:14px;border:1px solid var(--line);background:rgba(10,38,88,.45);overflow:visible}
+.lbox h3{margin:0 0 10px;color:var(--teal);font-size:20px}
+.lbox p{margin:0 0 10px;color:#B7C9E8;font-size:15px}
+.lbox pre{margin:12px 0;overflow-x:auto}
+.lbox .k{margin-top:12px}
+@media(max-width:600px){.lbox{padding:14px 14px}}
