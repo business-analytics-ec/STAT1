@@ -111,3 +111,4 @@
 .as-prim{display:grid;grid-template-columns:1fr auto;gap:12px 28px;align-items:center;border-color:rgba(0,229,192,.5)}.as-prim .as-act{margin:0}
 @media (max-width:900px){.as-prim{grid-template-columns:1fr}}
 .as-prim+.as-prim{margin-top:14px}
+.as-rules .as-warn{grid-column:1/-1}
