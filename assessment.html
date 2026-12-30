@@ -4,18 +4,205 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Текущий контроль · Статистический анализ с Excel и R/Python</title>
-<meta name="description" content="Интерактивный курс «Статистический анализ с Excel и R/Python». Almaty Management University.">
+<meta name="description" content="Рубежные контроли РК1 и РК2, экзамен и тренировочные тесты курса «Статистический анализ с Excel и R/Python». Almaty Management University.">
 <meta name="theme-color" content="#061B40">
 <script>document.documentElement.classList.add("js")</script>
 <link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/assessment.css">
 </head>
 <body>
 <a class="skip" href="#main">К содержанию</a>
 <header class="top"><div class="wrap"><a class="logo" href="index.html" aria-label="На главную"><img src="assets/img/almau-white.png" alt="Almaty Management University" onerror="this.parentNode.style.opacity=0"></a><div class="ttl"><span class="eyebrow c">Статистический анализ с Excel и R/Python</span></div><a class="back" href="index.html">← На главную</a></div></header>
 <main id="main" class="wrap page">
 <h1 style="font-size:clamp(28px,4vw,44px)">Текущий контроль</h1>
-<p class="lead">Тренировочные тесты и задания; РК1, РК2 и экзамен проходят в аудитории</p>
-<div class="stub"><h3>Раздел в разработке</h3><p>Здесь появятся материалы раздела «Текущий контроль».</p></div>
+<p class="lead">Подготовка к рубежным контролям и экзамену, тренировочные тесты по шести модулям</p>
+
+<div class="as-tabs" role="tablist" aria-label="Разделы">
+<button role="tab" id="as-t-rk" aria-controls="rk" aria-selected="true" type="button"><b>РК1 и РК2</b><span>групповой проект с защитой</span></button>
+<button role="tab" id="as-t-exam" aria-controls="exam" aria-selected="false" type="button" tabindex="-1"><b>Экзамен</b><span>тест и контрольная работа в Colab</span></button>
+<button role="tab" id="as-t-tests" aria-controls="tests" aria-selected="false" type="button" tabindex="-1"><b>Тренировочные тесты</b><span>M1–M6, попытки не ограничены</span></button>
+</div>
+
+<section id="rk" class="as-panel" role="tabpanel" aria-labelledby="as-t-rk">
+<div class="as-sw" role="group" aria-label="Рубежный контроль">
+<button type="button" data-rk="1" aria-pressed="true">РК1, неделя 8</button><button type="button" data-rk="2" aria-pressed="false">РК2, неделя 15</button>
+</div>
+<div class="as-box as-intro">
+<h2 id="as-rk-h">Рубежный контроль 1</h2>
+<p id="as-rk-p"></p>
+<dl class="as-facts" id="as-rk-f"></dl>
+<p class="as-small">Дату защиты и срок сдачи смотрите в Platonus/Moodle. Шкала и описание уровней: <a href="syllabus.html#rubrics">силлабус, приложение 1</a>.</p>
+</div>
+
+<h2>Примеры проектов</h2>
+<p class="as-lead">Два примера со всеми обязательными методами: код по шагам, пояснение и вывод после каждого шага. Это образцы оформления, тему и данные выберите свои.</p>
+<div class="as-box as-prim"><div><h3>Молодёжь без работы и учёбы: что с этим связано</h3><p>37 стран за 2004–2022 годы, панельные данные. Регрессия предсказывает долю такой молодёжи, классификация — достигнута ли цель. Временной ряд: рождаемость в Казахстане.</p></div>
+<div class="as-act"><a class="as-btn" href="primer-proekta.html">Читать пример</a><a class="as-btn g" href="https://colab.research.google.com/github/business-analytics-ec/STAT1/blob/main/notebooks/Primer_proekta.ipynb" target="_blank" rel="noopener">Открыть в Colab</a></div></div>
+<div class="as-box as-prim"><div><h3>Продолжительность жизни и вакцинация: что отличает страны</h3><p>164 страны, по одной строке на страну. Регрессия предсказывает продолжительность жизни, классификация — охват вакцинацией не ниже 90%. Временной ряд: рождаемость в Казахстане.</p></div>
+<div class="as-act"><a class="as-btn" href="primer-proekta-2.html">Читать пример</a><a class="as-btn g" href="https://colab.research.google.com/github/business-analytics-ec/STAT1/blob/main/notebooks/Primer_proekta_2.ipynb" target="_blank" rel="noopener">Открыть в Colab</a></div></div>
+
+<h2>Как выбрать тему</h2>
+<p class="as-lead">В команде 3 человека. Тема проекта должна быть близка к темам их диссертаций. Если темы разные, найдите общий объект: сотрудники, клиенты, компании, договоры. В отчёте напишите, как проект связан с диссертацией каждого участника.</p>
+<div class="as-tw"><table class="as-tab as-ex"><thead><tr><th>Направление</th><th>Пример темы</th><th>Число, которое предсказывают</th><th>Ответ «да/нет», который предсказывают</th><th>Временной ряд для РК2</th></tr></thead><tbody>
+<tr><td>Менеджмент, УП</td><td>Удержание сотрудников</td><td data-l="Число">Индекс удовлетворённости работой</td><td data-l="Да/нет">Планирует ли сотрудник уволиться</td><td data-l="Ряд">Средняя зарплата в отрасли по кварталам</td></tr>
+<tr><td>Финансы</td><td>Кредитный риск малого бизнеса</td><td data-l="Число">Сумма кредита</td><td data-l="Да/нет">Была ли просрочка</td><td data-l="Ряд">Объём кредитов бизнесу по месяцам</td></tr>
+<tr><td>Маркетинг</td><td>Лояльность покупателей</td><td data-l="Число">Расходы клиента за год</td><td data-l="Да/нет">Купит ли клиент снова</td><td data-l="Ряд">Розничный товарооборот по месяцам</td></tr>
+<tr><td>SChM</td><td>Надёжность поставок</td><td data-l="Число">Срок доставки, дней</td><td data-l="Да/нет">Был ли брак в партии</td><td data-l="Ряд">Перевозки грузов по месяцам</td></tr>
+<tr><td>Юриспруденция</td><td>Рассмотрение споров</td><td data-l="Число">Длительность дела, дней</td><td data-l="Да/нет">Удовлетворён ли иск</td><td data-l="Ряд">Число поступивших дел по месяцам</td></tr>
+</tbody></table></div>
+
+<h2>Требования к данным</h2>
+<p class="as-lead">Проекту нужны основной набор и временной ряд. Основной набор служит и для РК1, и для РК2, ряд понадобится в РК2. Проверьте данные до начала расчётов: если нужной переменной нет, часть обязательных методов выполнить не получится.</p>
+<div class="as-two as-req">
+<div class="as-box"><h3>Количественные переменные: 5–7 факторов и зависимая</h3><ul><li>Зависимую переменную предсказывают регрессия и деревья. Например, доход, срок, расходы.</li><li>По факторам строят также кластеры и факторный анализ.</li><li>Номер, код и телефон количественными не считаются.</li></ul></div>
+<div class="as-box"><h3>Качественные переменные: 2–5</h3><ul><li>Хотя бы одна с ответом «да/нет»: её предсказывают логистическая регрессия и модели классификации.</li><li>Хотя бы одна с двумя группами: мужчина/женщина, город/село. Это может быть и сам ответ «да/нет».</li><li>Хотя бы одна с тремя группами и больше: отрасль, формат работы. Она нужна для ANOVA.</li><li>В каждой переменной лучше не больше 5 категорий. Редкие категории объедините.</li></ul></div>
+<div class="as-box"><h3>Объём: от 150 строк</h3><ul><li>Одна строка — один объект: человек, компания, договор, страна. Средние по группам и один объект за разные годы не подходят.</li><li>Панельные данные, где много объектов за несколько лет, брать можно. Тогда train и test делят по времени или по объектам, а не случайно.</li><li>Более редкий из ответов «да/нет» встречается не менее 50 раз.</li><li>Пропусков в каждой переменной мало, лучше до 5%.</li></ul></div>
+<div class="as-box"><h3>Источник и защита данных</h3><ul><li>Укажите источник: опрос, открытая база, отчётность, данные организации с разрешением. Идеи есть в разделе <a href="data.html">«Данные»</a>.</li><li>Удалите имена, ИИН, телефоны и адреса.</li><li>Придуманные и сгенерированные данные использовать нельзя.</li></ul></div>
+</div>
+<div class="as-box as-gap as-req"><h3>Временной ряд для РК2</h3><ul><li>Один показатель по той же теме, измеренный через равные промежутки: не менее 60 месяцев или 40 кварталов подряд, без пропусков.</li><li>Методика расчёта показателя за это время не менялась. Если менялась, укажите когда.</li><li>Основной набор для этого не подходит: в нём строки — разные объекты, а в ряду — один объект в разные периоды. Ряд возьмите из официальной статистики или отчётности.</li></ul></div>
+<div class="as-box as-warn as-gap"><h3>Не делайте ответ «да/нет» из другой переменной набора</h3><p>Если «высокий доход: да/нет» получен из дохода, а доход остался среди факторов, модель угадает ответ почти без ошибок. Это утечка данных: уберите доход из факторов.</p></div>
+
+<h3 class="as-h3">Образец описания основного набора</h3>
+<p class="as-lead">Тема «Удержание сотрудников». Пример условный. Такую таблицу поместите в начало отчёта.</p>
+<div class="as-tw"><table class="as-tab as-ex"><thead><tr><th>Переменная</th><th>Тип</th><th>Значения</th><th>Роль в проекте</th></tr></thead><tbody>
+<tr><td>Удовлетворённость работой</td><td>Количественная</td><td>индекс от 0 до 100</td><td>Зависимая для регрессии</td></tr>
+<tr><td>Возраст</td><td>Количественная</td><td>лет</td><td>Фактор</td></tr>
+<tr><td>Стаж в компании</td><td>Количественная</td><td>лет</td><td>Фактор</td></tr>
+<tr><td>Зарплата</td><td>Количественная</td><td>тыс. тенге в месяц</td><td>Фактор</td></tr>
+<tr><td>Переработка</td><td>Количественная</td><td>часов в месяц</td><td>Фактор</td></tr>
+<tr><td>Обучение</td><td>Количественная</td><td>часов за год</td><td>Фактор</td></tr>
+<tr><td>Планирует уволиться</td><td>Качественная</td><td>да / нет</td><td>Зависимая для классификации</td></tr>
+<tr><td>Пол</td><td>Качественная</td><td>мужчина / женщина</td><td>Фиктивная переменная</td></tr>
+<tr><td>Формат работы</td><td>Качественная</td><td>офис / гибрид / удалённо</td><td>Две фиктивные переменные</td></tr>
+</tbody></table></div>
+
+<h2 id="as-rk-mh">Обязательные методы</h2>
+<p class="as-lead" id="as-rk-mp"></p>
+<div class="as-tw"><table class="as-tab"><thead><tr><th>Метод</th><th>Что показать в отчёте</th><th>Где повторить</th></tr></thead><tbody id="as-rk-m"></tbody></table></div>
+
+<h2>Метрики качества моделей</h2>
+<p class="as-lead">Все метрики обязательны для моделей на основном наборе. Каждую считают дважды: на обучающей выборке (train) и на тестовой (test).</p>
+<div class="as-two as-req">
+<div class="as-box"><h3>Регрессия: предсказываем число</h3><dl class="as-met">
+<div><dt>MAE</dt><dd>Σ|y − ŷ| / n<span>средняя ошибка в единицах y</span></dd></div>
+<div><dt>MSE</dt><dd>Σ(y − ŷ)² / n<span>сильнее штрафует крупные ошибки</span></dd></div>
+<div><dt>RMSE</dt><dd>√MSE<span>та же ошибка, но в единицах y</span></dd></div>
+<div><dt>R²</dt><dd>1 − Σ(y − ŷ)² / Σ(y − ȳ)²<span>доля объяснённой вариации; на test может быть меньше нуля</span></dd></div>
+<div><dt>R² adj</dt><dd>1 − (1 − R²)(n − 1) / (n − k − 1)<span>R² с поправкой на число факторов k; n — размер той выборки, на которой считают</span></dd></div>
+</dl></div>
+<div class="as-box"><h3>Классификация: предсказываем «да/нет»</h3><dl class="as-met">
+<div><dt>Accuracy</dt><dd>(TP + TN) / n<span>доля верных ответов</span></dd></div>
+<div><dt>Precision</dt><dd>TP / (TP + FP)<span>сколько ответов «да» оказались верными</span></dd></div>
+<div><dt>Recall</dt><dd>TP / (TP + FN)<span>какую долю настоящих «да» модель нашла</span></dd></div>
+<div><dt>F1</dt><dd>2 · P · R / (P + R)<span>баланс precision и recall</span></dd></div>
+<div><dt>ROC и AUC</dt><dd>график и площадь под кривой<span>кривые train и test на одном рисунке; 0,5 — случайное угадывание, 1 — идеально</span></dd></div>
+</dl></div>
+</div>
+
+<h3 class="as-h3">Итоговые таблицы отчёта</h3>
+<p class="as-lead" id="as-rk-tp"></p>
+<div class="as-tw as-gap" id="as-rk-t1" tabindex="0" role="region" aria-label="Таблица метрик регрессии"></div>
+<div class="as-tw as-gap" id="as-rk-t2" tabindex="0" role="region" aria-label="Таблица метрик классификации"></div>
+<ul class="as-notes">
+<li>Разделите данные один раз, например 70% и 30%, и используйте это разделение для всех моделей. Запишите random_state. Панельные данные делите по времени или по объектам.</li>
+<li>Для классификации сохраните в обеих частях одинаковую долю ответов «да» (stratify).</li>
+<li>Сравните train и test. Если на train результат намного лучше, модель переобучена.</li>
+<li>Модель для вывода выбирайте с учётом test, а настройки подбирайте только на train.</li>
+<li>Временной ряд делят по времени: test — последние периоды. Случайно перемешивать его нельзя. Для прогноза считают MAE, RMSE и MAPE на test и сравнивают с наивным прогнозом.</li>
+</ul>
+<p class="as-small">Повторить: <a href="modules/m4-logit/lecture-quality.html">качество классификации (M4)</a>, <a href="modules/m3-regression/lecture-multiple.html">R² и скорректированный R² (M3)</a>, <a href="modules/m6-ml/lecture-trees.html">сравнение моделей (M6)</a>.</p>
+
+<h2>Из чего состоит отчёт</h2>
+<ol class="as-steps" id="as-rk-s"></ol>
+
+<h2>Как сдать проект</h2>
+<div class="as-two as-req">
+<div class="as-box"><h3>Две ссылки с доступом редактора</h3><ul><li>Блокнот Google Colab с кодом, графиками, пояснениями и выводами.</li><li>Презентация для защиты.</li><li>Для обеих ссылок дайте преподавателю доступ «Редактор». Перед отправкой проверьте, что ссылки открываются.</li></ul></div>
+<div class="as-box"><h3>ИИ в проекте</h3><ul><li>ИИ использовать можно.</li><li>Модели и диаграммы стройте по шагам, а не одним готовым блоком кода.</li><li>Каждый шаг пропишите и объясните: что делаете, зачем и что получилось. Выводы обязательны.</li></ul></div>
+</div>
+
+<h2>Проверьте проект перед сдачей</h2>
+<p class="as-lead">Пункты разложены по критериям силлабуса. Процент показывает вес критерия в оценке. Отметки хранятся только в этом браузере и на оценку не влияют.</p>
+<div class="as-prog"><div class="as-pb"><i id="as-rk-bar"></i></div><span id="as-rk-n" aria-live="polite"></span><button type="button" class="as-link" id="as-rk-x">Снять отметки</button></div>
+<div class="as-chk" id="as-rk-c"></div>
+
+<h2>О чём спрашивают на защите</h2>
+<p class="as-lead">На эти вопросы должен ответить любой участник группы, а не только тот, кто считал.</p>
+<ul class="as-ask" id="as-rk-q"></ul>
+</section>
+
+<section id="exam" class="as-panel" role="tabpanel" aria-labelledby="as-t-exam" hidden>
+<div class="as-box as-intro">
+<h2>Комплексный экзамен, недели 16–17</h2>
+<p>Экзамен проходит в аудитории и состоит из двух частей: теста на сайте курса и контрольной работы в Google Colab. Оценка за экзамен входит в итог с коэффициентом 0,4. Рассчитать свой результат можно в <a href="syllabus.html#grading">калькуляторе силлабуса</a>.</p>
+<div class="as-split" role="img" aria-label="Тест 30 процентов, контрольная работа 70 процентов"><div style="flex:30"><b>30%</b><span>Тест</span></div><div style="flex:70"><b>70%</b><span>Контрольная работа</span></div></div>
+<div class="as-two">
+<div><h3>Тест</h3><p>Теоретические вопросы и небольшие задачи по модулям M1–M6. Похожий формат есть в разделе <a href="#tests">«Тренировочные тесты»</a>, но вопросы на экзамене будут другими.</p></div>
+<div><h3>Контрольная работа</h3><p>Студент получает билет с вариантом и файл с данными. В билете указан один из десяти методов из списка ниже. Работу выполняют на Python в Google Colab. Опыт дают практические задания в <a href="modules.html">модулях</a> и групповой проект.</p></div>
+</div>
+</div>
+
+<h2>Методы контрольной работы</h2>
+<p class="as-lead">Метод определяет билет, поэтому подготовить нужно все десять.</p>
+<div class="as-tw"><table class="as-tab"><thead><tr><th>Метод</th><th>Что нужно уметь</th><th>Лекция</th></tr></thead><tbody>
+<tr class="as-grp"><th colspan="3" scope="rowgroup">Кластеризация</th></tr>
+<tr><td><b>Иерархическая кластеризация</b></td><td>Стандартизировать данные, выбрать метод связи, построить дендрограмму, обосновать число кластеров, описать их профили</td><td><a href="modules/m6-ml/lecture.html">кластеризация</a></td></tr>
+<tr><td><b>Кластеризация методом k-means</b></td><td>Стандартизировать данные, выбрать k по локтю и силуэту, описать профили кластеров</td><td><a href="modules/m6-ml/lecture.html">кластеризация</a></td></tr>
+<tr class="as-grp"><th colspan="3" scope="rowgroup">Регрессия: предсказать число</th></tr>
+<tr><td><b>Линейная множественная регрессия</b></td><td>Построить уравнение, прочитать коэффициенты, проверить VIF и остатки. MAE, MSE, RMSE, R² и R² adj на train и test</td><td><a href="modules/m3-regression/lecture-multiple.html">множественная регрессия</a></td></tr>
+<tr><td><b>ANCOVA</b></td><td>Включить группу и количественный фактор, проверить равенство наклонов, сравнить скорректированные средние. MAE, MSE, RMSE, R² и R² adj на train и test</td><td><a href="modules/m3-regression/lecture-dummy.html">ANCOVA</a></td></tr>
+<tr><td><b>Дерево решений</b></td><td>Подобрать глубину, показать дерево, объяснить главные правила. MAE, MSE, RMSE, R² и R² adj на train и test</td><td><a href="modules/m6-ml/lecture-trees.html">деревья и лес</a></td></tr>
+<tr><td><b>Случайный лес</b></td><td>Подобрать настройки, показать важность признаков. MAE, MSE, RMSE, R² и R² adj на train и test</td><td><a href="modules/m6-ml/lecture-trees.html">деревья и лес</a></td></tr>
+<tr class="as-grp"><th colspan="3" scope="rowgroup">Классификация: предсказать «да/нет»</th></tr>
+<tr><td><b>Логистическая регрессия</b></td><td>Прочитать отношения шансов, построить матрицу ошибок. Accuracy, precision, recall, F1, ROC-кривая и AUC на train и test</td><td><a href="modules/m4-logit/lecture.html">логистическая регрессия</a></td></tr>
+<tr><td><b>Дерево решений</b></td><td>Подобрать глубину, показать дерево, объяснить главные правила. Accuracy, precision, recall, F1, ROC-кривая и AUC на train и test</td><td><a href="modules/m6-ml/lecture-trees.html">деревья и лес</a></td></tr>
+<tr><td><b>Случайный лес</b></td><td>Подобрать настройки, показать важность признаков. Accuracy, precision, recall, F1, ROC-кривая и AUC на train и test</td><td><a href="modules/m6-ml/lecture-trees.html">деревья и лес</a></td></tr>
+<tr class="as-grp"><th colspan="3" scope="rowgroup">Скрытые факторы</th></tr>
+<tr><td><b>Факторный анализ</b></td><td>Проверить KMO и критерий Бартлетта, выбрать число факторов, выполнить вращение, назвать факторы по нагрузкам</td><td><a href="modules/m6-ml/lecture-factor.html">факторный анализ</a></td></tr>
+</tbody></table></div>
+
+<h2>Как построить работу в Colab</h2>
+<ol class="as-steps">
+<li><b>Задача.</b> Запишите номер билета, вопрос и метод.</li>
+<li><b>Данные.</b> Загрузите выданный файл, проверьте типы переменных, пропуски и выбросы.</li>
+<li><b>Подготовка.</b> Закодируйте качественные переменные. Для кластеризации и факторного анализа стандартизируйте количественные.</li>
+<li><b>Модель.</b> Для регрессии и классификации сначала разделите данные на train и test.</li>
+<li><b>Качество.</b> Посчитайте метрики или обоснуйте число кластеров и факторов, постройте нужный график.</li>
+<li><b>Вывод.</b> Объясните результат словами: ответ, числа, ограничения. Код без вывода не показывает понимания.</li>
+</ol>
+
+<h2>За что ставят баллы в контрольной работе</h2>
+<div class="as-w" id="as-ex-w"></div>
+<p class="as-small">Описание уровней от «неудовлетворительно» до «отлично»: <a href="syllabus.html#rubrics">силлабус, приложение 3</a>.</p>
+
+<h2>Правила</h2>
+<div class="as-rules">
+<div class="as-box"><h3>Приходите вовремя</h3><p>Опоздание на экзамен недопустимо. Возьмите ноутбук и зарядное устройство, заранее проверьте вход на сайт.</p></div>
+<div class="as-box"><h3>Уберите телефон</h3><p>Пользоваться мобильным телефоном во время экзамена нельзя. Войдите в аккаунт Google на ноутбуке заранее: при входе может понадобиться код с телефона.</p></div>
+<div class="as-box"><h3>Данные выдаёт преподаватель</h3><p>Используйте только файл своего варианта. Данные группового проекта на контрольной не подходят.</p></div>
+<div class="as-box"><h3>ИИ: только для исправления ошибок</h3><p>В контрольной работе можно спросить у ИИ, почему ваш код не запускается и как исправить ошибку. Нельзя поручать ему написать решение или сформулировать вывод.</p></div>
+<div class="as-box as-warn"><h3>Работайте самостоятельно</h3><p>За списывание студента удаляют из аудитории, оформляют акт и ставят 0 баллов (F) за весь курс.</p></div>
+<div class="as-box"><h3>Если не смогли прийти</h3><p>При уважительной причине работу можно пройти во время СРОП по согласованию с преподавателем. Иначе ставится 0 баллов.</p></div>
+</div>
+<p class="as-small">Правила о списывании и пропуске действуют на любом контрольном мероприятии. Полный текст: <a href="syllabus.html#policy">силлабус, «Этика экзамена»</a>. Время работы и число попыток в тесте преподаватель объявит до экзамена.</p>
+
+<h2>Готовы ли вы к экзамену</h2>
+<p class="as-lead">Отметки хранятся только в этом браузере.</p>
+<div class="as-prog"><div class="as-pb"><i id="as-ex-bar"></i></div><span id="as-ex-n" aria-live="polite"></span><button type="button" class="as-link" id="as-ex-x">Снять отметки</button></div>
+<div class="as-chk" id="as-ex-c"></div>
+</section>
+
+<section id="tests" class="as-panel" role="tabpanel" aria-labelledby="as-t-tests" hidden>
+<div id="as-set">
+<p class="as-lead">Ответ и пояснение видны сразу. Результат не идёт в рейтинг и хранится только в этом браузере.</p>
+<div class="as-mods" id="as-mods" role="group" aria-label="Модуль"></div>
+<div class="as-go"><div class="as-sw" role="group" aria-label="Число вопросов"><button type="button" data-n="10" aria-pressed="true">10 вопросов</button><button type="button" data-n="20" aria-pressed="false">20 вопросов</button></div><button type="button" class="as-btn" id="as-start" disabled>Начать тест</button></div>
+<p class="as-small" id="as-info" aria-live="polite">Загрузка вопросов…</p>
+</div>
+<div id="as-play" hidden></div>
+<p class="as-small">Определения терминов удобно повторять в <a href="glossary.html">тренажёре глоссария</a>. Результаты практических заданий: страница <a href="grades.html">«Оценки»</a>. Официальные оценки выставляются в Platonus/Moodle.</p>
+</section>
+<noscript><p class="stub">Для этого раздела нужен JavaScript.</p></noscript>
 </main>
 <footer>
 <div class="wrap">
@@ -24,6 +211,7 @@
 </div>
 </footer>
 <script src="assets/js/site.js"></script>
+<script src="assets/js/assessment.js"></script>
 <script src="assets/js/sigma.js"></script>
 </body>
 </html>
