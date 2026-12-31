@@ -21,3 +21,4 @@
 @media(max-width:860px){.gr-2{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.gr-ch.gr-l{display:none}.gr-ch.gr-s{display:block}.gr-pn{padding:12px 10px}.gr-q>div{grid-template-columns:1fr auto;gap:2px 8px}.gr-q em{text-align:right}.gr-q>div>b{text-align:right}}
 #g-kpi{margin-bottom:16px}.gr-grp .bars .nm{white-space:normal;line-height:1.3}#gr-demo{margin-top:14px}
+.gr-hn{margin:6px 0 0}
