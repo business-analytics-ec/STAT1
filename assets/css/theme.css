@@ -8,3 +8,8 @@ h1,h2,h3,h4,h5,h6{color:var(--hd)!important}
 /* Главный заголовок страницы (h1) белый; выделенное слово <em> сохраняет исходный градиент */
 h1{color:var(--white,#EAF2FF)!important}
 h1 em{background:linear-gradient(95deg,var(--blue),var(--teal) 55%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent!important}
+
+/* Кнопки в шапке внутри модулей: «На главную» и «Назад» */
+.navs{display:flex;flex-direction:column;gap:8px;align-items:stretch;justify-self:end}
+.navs .back{text-align:center}
+@media(max-width:900px){.navs{flex-direction:row;flex-wrap:wrap;justify-self:start}}
