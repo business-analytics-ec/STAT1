@@ -1,8 +1,18 @@
 /* Единые цвета: заголовки зелёные (teal), термины в лекциях фиолетовые. Подключается последним. */
 :root{--hd:#00E5C0;--term:#A99CFF}
 h1,h2,h3,h4,h5,h6{color:var(--hd)!important}
-/* градиентное слово в заглавии остаётся градиентным */
-h1 em{color:transparent!important}
 /* термины в тексте лекций (выделенные жирным) */
 .lsec b:not(.keep),.lsec strong:not(.keep){color:var(--term)}
 .lsec .ctl b,.lsec button b,.lsec .btn b,.lsec pre b,.lsec code b,.lsec h2 b,.lsec h3 b,.lsec .res b,.lsec .out b{color:inherit}
+
+/* Главный заголовок страницы (h1, в том числе название курса): белый с плавными переходами цвета */
+h1{
+  color:transparent!important;
+  background:linear-gradient(100deg,#FFFFFF 0%,#EAF2FF 25%,#9FE8FF 50%,#C9C2FF 72%,#FFFFFF 100%);
+  background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;
+  animation:h1flow 9s ease-in-out infinite alternate;
+}
+h1 em{background:none;color:inherit!important;-webkit-text-fill-color:transparent}
+@keyframes h1flow{from{background-position:0% 50%}to{background-position:100% 50%}}
+@media (prefers-reduced-motion:reduce){h1{animation:none;background-size:100% 100%}}
