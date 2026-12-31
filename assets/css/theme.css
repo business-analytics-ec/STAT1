@@ -1,0 +1,8 @@
+/* Единые цвета: заголовки зелёные (teal), термины в лекциях фиолетовые. Подключается последним. */
+:root{--hd:#00E5C0;--term:#A99CFF}
+h1,h2,h3,h4,h5,h6{color:var(--hd)!important}
+/* градиентное слово в заглавии остаётся градиентным */
+h1 em{color:transparent!important}
+/* термины в тексте лекций (выделенные жирным) */
+.lsec b:not(.keep),.lsec strong:not(.keep){color:var(--term)}
+.lsec .ctl b,.lsec button b,.lsec .btn b,.lsec pre b,.lsec code b,.lsec h2 b,.lsec h3 b,.lsec .res b,.lsec .out b{color:inherit}
