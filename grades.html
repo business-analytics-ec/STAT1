@@ -21,15 +21,13 @@
 <div id="g-err" class="warn" hidden></div>
 <div class="ctl"><button type="button" class="ghost" id="g-refresh">Обновить</button><span class="k" id="g-upd" role="status">Загрузка…</span></div>
 <h2 class="gr-h">РК1, РК2 и экзамен</h2>
-<div class="mts" id="gr-kpi"></div>
 <p class="gr-f"><b>Рейтинг допуска</b> = (РК1 + РК2) / 2. <b>Итог</b> = рейтинг × 0,6 + экзамен × 0,4. Свой балл можно рассчитать в <a href="syllabus.html#grading">калькуляторе силлабуса</a>.</p>
 <section class="card" id="bell" aria-labelledby="bell-h"><h2 id="bell-h">Распределение оценок: Bell Curve</h2>
 <p class="gr-p">Столбцы показывают, сколько студентов попало в каждый интервал баллов. Кривая показывает, как выглядело бы нормальное распределение.</p>
-<div class="gr-top"><div class="gr-sw" id="gr-sw" role="group" aria-label="Какие баллы показать"></div><div class="gr-ms" id="gr-ms"></div></div>
 <p class="gr-demo" id="gr-demo" hidden><b>Учебный пример.</b> Группа из 40 человек придумана, это не ваши оценки.</p>
 <p class="k" id="gr-note" role="status"></p>
-<div class="gr-ch gr-l" id="gr-l"></div><div class="gr-ch gr-s" id="gr-s"></div><div class="gr-lg" id="gr-lg"></div>
-<div id="gr-q"></div>
+<div class="gr-lg" id="gr-lg"></div>
+<div class="gr-2" id="gr-all"></div>
 <p class="gr-p">По норме AlmaU (п. 8.2 регламента) оценок A и A- должно быть не больше 15%, FX и F тоже не больше 15%. Кривая описывает группу целиком. Ваш балл по ней не пересчитывается.</p>
 <button type="button" class="ghost" id="gr-try">Показать учебный пример</button></section>
 <section class="card" id="my"><h2>Мой результат</h2><p class="k">Введите e-mail и код доступа из регистрации.</p>
@@ -37,15 +35,16 @@
 <p id="m-msg" class="k" role="status"></p><div id="m-rk"></div><div id="m-res"></div><div id="m-res2"></div><div id="m-res3"></div><div id="m-res4"></div><div id="m-res5"></div><div id="m-res6"></div></section>
 <h2 class="gr-h">Задания модулей</h2>
 <section aria-label="Сводка"><div class="mts" id="g-kpi"></div></section>
-<div class="g2">
-<section class="card"><h2>Состав группы</h2><div id="g-prog"></div><h3>Уровень Excel</h3><div id="g-excel"></div><h3>Уровень Python/R</h3><div id="g-py"></div><h3>Занятость</h3><div id="g-emp"></div></section>
-<section class="card"><h2>Задание M1: разведочный анализ</h2><p class="k">Тренировочное задание с оценкой, 100 баллов. Показаны только обобщённые данные без имён.</p><h3>Распределение итоговых баллов</h3><div id="g-hist"></div><h3>Средний результат по заданиям, % от максимума</h3><div id="g-task"></div></section>
+<section class="card"><h2>Состав группы</h2><div class="gr-grp"><div><h3>Программа</h3><div id="g-prog"></div></div><div><h3>Уровень Excel</h3><div id="g-excel"></div></div><div><h3>Уровень Python/R</h3><div id="g-py"></div></div><div><h3>Занятость</h3><div id="g-emp"></div></div></div></section>
+<p class="k">Тренировочные задания с оценкой, по 100 баллов. Показаны только обобщённые данные без имён.</p>
+<div class="gr-2">
+<section class="card"><h2>Задание M1: разведочный анализ</h2><div id="g-c1"></div></section>
+<section class="card"><h2>Задание M2: от выборки к решению</h2><div id="g-c2"></div></section>
+<section class="card"><h2>Задание M3: от связи к решению</h2><div id="g-c3"></div></section>
+<section class="card"><h2>Задание M4: от вероятности к решению</h2><div id="g-c4"></div></section>
+<section class="card"><h2>Задание M5: от ряда к прогнозу</h2><div id="g-c5"></div></section>
+<section class="card"><h2>Задание M6: от групп к прогнозу</h2><div id="g-c6"></div></section>
 </div>
-<section class="card" id="g-m2" hidden><h2>Задание M2: от выборки к решению</h2><p class="k">Тренировочное задание с оценкой, 100 баллов. Показаны только обобщённые данные без имён.</p><div class="mts" id="g2-kpi"></div><h3>Средний результат по заданиям, % от максимума</h3><div id="g2-task"></div></section>
-<section class="card" id="g-m3" hidden><h2>Задание M3: от связи к решению</h2><p class="k">Тренировочное задание с оценкой, 100 баллов. Показаны только обобщённые данные без имён.</p><div class="mts" id="g3-kpi"></div><h3>Средний результат по заданиям, % от максимума</h3><div id="g3-task"></div></section>
-<section class="card" id="g-m4" hidden><h2>Задание M4: от вероятности к решению</h2><p class="k">Тренировочное задание с оценкой, 100 баллов. Показаны только обобщённые данные без имён.</p><div class="mts" id="g4-kpi"></div><h3>Средний результат по заданиям, % от максимума</h3><div id="g4-task"></div></section>
-<section class="card" id="g-m5" hidden><h2>Задание M5: от ряда к прогнозу</h2><p class="k">Тренировочное задание с оценкой, 100 баллов. Показаны только обобщённые данные без имён.</p><div class="mts" id="g5-kpi"></div><h3>Средний результат по заданиям, % от максимума</h3><div id="g5-task"></div></section>
-<section class="card" id="g-m6" hidden><h2>Задание M6: от групп к прогнозу</h2><p class="k">Тренировочное задание с оценкой, 100 баллов. Показаны только обобщённые данные без имён.</p><div class="mts" id="g6-kpi"></div><h3>Средний результат по заданиям, % от максимума</h3><div id="g6-task"></div></section>
 <p class="src">Официальные оценки выставляются в Platonus/Moodle. Ведомость со списком студентов хранится в закрытой папке преподавателя и на сайт не выгружается.</p>
 </main>
 <footer>

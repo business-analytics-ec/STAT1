@@ -7,11 +7,11 @@
   const LET = ['F', 'F', 'F/FX', 'FX', 'FX', 'D, D+', 'C-, C', 'C+, B-', 'B, B+', 'A-, A'], REF = { m: 70, s: 14.5 };
   /* Учебный пример: придуманная группа из 40 человек, к реальным оценкам отношения не имеет */
   const DEMO = { rk1: { n: 40, mean: 71.4, sd: 14.2, median: 72, hist: [0, 0, 0, 1, 2, 5, 9, 12, 8, 3], low: 3, high: 3 }, rk2: { n: 40, mean: 74.8, sd: 13.1, median: 75.5, hist: [0, 0, 0, 0, 2, 3, 8, 12, 10, 5], low: 2, high: 5 }, exam: { n: 40, mean: 68.9, sd: 15.6, median: 69.5, hist: [0, 0, 0, 2, 3, 6, 10, 9, 7, 3], low: 5, high: 3 }, total: { n: 40, mean: 71.4, sd: 12.3, median: 71.8, hist: [0, 0, 0, 0, 2, 5, 11, 12, 8, 2], low: 2, high: 2 } };
-  let data = null, mine = null, cur = 'rk1', demo = false, note = 'Загрузка…';
+  let data = null, mine = null, demo = false, note = 'Загрузка…';
   const pdf = (x, m, s) => Math.exp(-.5 * ((x - m) / s) ** 2) / (s * Math.sqrt(2 * Math.PI));
 
-  function chart(d, small) {
-    const W = small ? 380 : 960, H = small ? 330 : 380, L = small ? 30 : 46, R = 10, T = 26, B = small ? 46 : 58, fs = small ? 11 : 13, has = d && d.hist;
+  function chart(d, cur, small) {
+    const W = small ? 380 : 560, H = small ? 290 : 320, L = small ? 30 : 38, R = 10, T = 26, B = small ? 46 : 56, fs = small ? 11 : 13, has = d && d.hist;
     const n = has ? d.n : 40, top0 = Math.max(4, ...(has ? d.hist : [0]), n * 10 * pdf(REF.m, REF.m, REF.s), has && d.sd > 1 ? n * 10 * pdf(d.mean, d.mean, d.sd) : 0) * 1.12;
     const st = [1, 2, 5, 10, 20, 50, 100].find(s => top0 / s <= 6) || 200, top = Math.ceil(top0 / st) * st;
     const X = v => L + v / 100 * (W - L - R), Y = v => H - B - v / top * (H - T - B), cw = X(10) - X(0);
@@ -32,18 +32,19 @@
     return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${lab}">${s}</svg>`;
   }
   function quota(d) {
-    const q = [['Отлично: A и A- (90–100)', d.high, 15], ['Неудовлетворительно: FX и F (ниже 50)', d.low, 15], ['Оба края вместе', d.high + d.low, 30]];
-    return '<div class="gr-q">' + q.map(([t, c, lim]) => { const p = c / d.n * 100, st = p <= lim ? ['gr-ok', 'в норме'] : p <= lim + 5 ? ['gr-mid', 'в пределах допуска'] : ['gr-bad', 'выше нормы']; return `<div>${t}<b>${f(p)}% (${c} чел.)</b>Норма: до ${lim}%, допуск +5%. <em class="${st[0]}">${st[1]}</em></div>`; }).join('') + '</div>';
+    const q = [['A и A- (90–100)', d.high, 15], ['FX и F (ниже 50)', d.low, 15], ['Оба края вместе', d.high + d.low, 30]];
+    return '<div class="gr-q">' + q.map(([t, c, lim]) => { const p = c / d.n * 100, st = p <= lim ? ['gr-ok', 'в норме'] : p <= lim + 5 ? ['gr-mid', 'в допуске'] : ['gr-bad', 'выше нормы']; return `<div><span>${t}</span><b>${f(p)}% (${c} чел.)</b><span>норма до ${lim}%</span><em class="${st[0]}">${st[1]}</em></div>`; }).join('') + '</div>';
+  }
+  function panel(k, d) {
+    const has = d && d.hist;
+    return `<section class="gr-pn" aria-label="${N[k]}"><h3>${N[k]}${k === 'total' ? ' за курс' : ''}</h3><div class="gr-ms">` + (has ? `<span>Средний балл μ = <b>${f(d.mean)}</b></span><span>σ = <b>${f(d.sd)}</b></span><span>медиана <b>${f(d.median)}</b></span><span>n = <b>${d.n}</b></span>` : `<span>${d && d.n ? `Оценено: ${d.n}. График появится от ${MIN} оценок.` : 'Баллов пока нет, показан только ориентир.'}</span>`)
+      + `</div><div class="gr-ch gr-l">${chart(d, k, false)}</div><div class="gr-ch gr-s">${chart(d, k, true)}</div>${has ? quota(d) : ''}</section>`;
   }
   function draw() {
-    const D = demo ? DEMO : data, d = D && D[cur], has = d && d.hist;
-    $('#gr-kpi').innerHTML = KEYS.map(k => { const x = data && data[k], h = x && x.hist; return `<div class="mt"><span>${N[k]}${k === 'total' ? ' за курс' : ''}, средний балл</span><b>${h ? f(x.mean) : '—'}</b><i>${h ? `медиана ${f(x.median)}, оценено: ${x.n}` : x && x.n ? `оценено: ${x.n}, нужно от ${MIN}` : 'баллов пока нет'}</i></div>`; }).join('');
-    document.querySelectorAll('#gr-sw button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === cur));
-    $('#gr-demo').hidden = !demo; $('#gr-try').textContent = demo ? 'Скрыть учебный пример' : 'Показать учебный пример'; $('#gr-try').hidden = !demo && !!has;
-    $('#gr-ms').innerHTML = has ? `<span>Средний балл μ = <b>${f(d.mean)}</b></span><span>Стандартное отклонение σ = <b>${f(d.sd)}</b></span><span>n = <b>${d.n}</b></span>` : '';
-    $('#gr-note').textContent = has ? '' : D ? (d && d.n ? `${N[cur]}: оценено ${d.n}. График появится, когда оценок будет не меньше ${MIN}: в маленькой группе по нему можно узнать чужой балл.` : `${N[cur]}: баллов пока нет. Показан только ориентир.`) : note;
-    $('#gr-l').innerHTML = chart(d, false); $('#gr-s').innerHTML = chart(d, true); $('#gr-q').innerHTML = has ? quota(d) : '';
-    $('#gr-lg').innerHTML = (has ? '<span><i style="background:#00BFFF"></i>Число студентов</span><span><i class="l" style="border-color:#fff"></i>Нормальная кривая с μ и σ группы</span>' : '') + '<span><i class="l" style="border-color:#FFC24B;border-top-style:dashed"></i>Ориентир: μ = 70, σ = 14,5</span>';
+    const D = demo ? DEMO : data, any = D && KEYS.some(k => D[k] && D[k].hist), real = data && KEYS.some(k => data[k] && data[k].hist);
+    $('#gr-demo').hidden = !demo; $('#gr-try').textContent = demo ? 'Скрыть учебный пример' : 'Показать учебный пример'; $('#gr-try').hidden = !demo && !!real;
+    $('#gr-note').textContent = D ? '' : note; $('#gr-note').hidden = !!D; $('#gr-all').innerHTML = KEYS.map(k => panel(k, D && D[k])).join('');
+    $('#gr-lg').innerHTML = (any ? '<span><i style="background:#00BFFF"></i>Число студентов</span><span><i class="l" style="border-color:#fff"></i>Нормальная кривая с μ и σ группы</span>' : '') + '<span><i class="l" style="border-color:#FFC24B;border-top-style:dashed"></i>Ориентир: μ = 70, σ = 14,5</span>';
   }
   const send = b => fetch(cfg.REG_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) }).then(r => r.text()).then(JSON.parse);
   async function load() {
@@ -64,8 +65,6 @@
     try { const j = await send({ action: 'rkme', email, code }); if (j.ok && j.rk) { mine = j; h.innerHTML = card(j); draw(); } } catch (e) { h.innerHTML = '<p class="k">Не удалось получить баллы РК и экзамена. Попробуйте ещё раз.</p>'; }
   }
   document.addEventListener('DOMContentLoaded', () => {
-    $('#gr-sw').innerHTML = KEYS.map(k => `<button type="button" data-k="${k}">${N[k]}</button>`).join('');
-    $('#gr-sw').onclick = e => { const b = e.target.closest('button'); if (b) { cur = b.dataset.k; draw(); } };
     $('#gr-try').onclick = () => { demo = !demo; draw(); };
     $('#m-go').addEventListener('click', me); $('#g-refresh').addEventListener('click', load); draw(); load();
   });
